@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@300..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,300,0..1,0&display=block">
+<style>
+body{margin:0;-webkit-font-smoothing:antialiased;background:#E7E5DF}
+a{color:#2449B8;text-decoration:none}
+a:hover{color:#3366E6;text-decoration:underline}
+@keyframes pcKen{from{transform:scale(calc(var(--z,1)*1.02)) translate3d(0,0,0)}to{transform:scale(calc(var(--z,1)*1.16)) translate3d(-2.5%,-2%,0)}}
+@keyframes pcHead{from{left:var(--a)}to{left:var(--b)}}
+</style>
+</helmet>
+<div style="color-scheme:{{ scheme }};min-height:100vh;box-sizing:border-box;padding:28px 28px 48px;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:36px 56px;background:light-dark(#E7E5DF,#08090B);color:light-dark(#17181C,#F1F0EC);font-family:'Space Grotesk',system-ui,sans-serif">
+
+<sc-if value="{{ showNotes }}" hint-placeholder-val="{{ true }}">
+<aside style="flex:1 1 230px;max-width:270px;display:flex;flex-direction:column;gap:32px;padding-top:6px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:light-dark(#5E6068,#A3A5AD)">Prototipo · Android</div>
+<div style="font-size:46px;font-weight:600;letter-spacing:-.05em;line-height:.92">Paper<br>Cliff</div>
+<p style="margin:0;font-size:15px;line-height:1.45;color:light-dark(#5E6068,#A3A5AD);text-wrap:pretty">Fondos que cambian solos: carrusel cada 10 minutos, videos, horarios y reglas por clima.</p>
+</div>
+<div style="display:flex;flex-direction:column">
+<div style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:light-dark(#5E6068,#A3A5AD);margin-bottom:10px">Pantallas</div>
+<sc-for list="{{ index }}" as="s" hint-placeholder-count="8">
+<div onClick="{{ s.go }}" style="display:flex;align-items:center;gap:14px;padding:11px 0;border-top:1px solid light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14));cursor:pointer;color:{{ s.fg }}">
+<span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;width:20px">{{ s.n }}</span>
+<span style="flex:1;font-size:15px;font-weight:{{ s.fw }}">{{ s.label }}</span>
+<span style="width:7px;height:7px;border-radius:4px;background:{{ s.mark }}"></span>
+</div>
+</sc-for>
+</div>
+</aside>
+</sc-if>
+
+<div style="flex:none;zoom:{{ zoom }}">
+<div style="width:432px;height:912px;box-sizing:border-box;padding:10px;border-radius:52px;background:#0E0F11;box-shadow:0 0 0 1.5px #2B2C31,0 60px 100px -40px rgba(0,0,0,.5)">
+<div style="position:relative;width:412px;height:892px;border-radius:42px;overflow:hidden;isolation:isolate;background:light-dark(#F6F5F1,#111215);color:light-dark(#17181C,#F1F0EC)">
+
+<sc-if value="{{ is.home }}" hint-placeholder-val="{{ true }}">
+<div data-screen-label="02 Inicio" style="position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:36px 0 112px;box-sizing:border-box">
+<div style="height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 20px">
+<div style="font-size:21px;font-weight:600;letter-spacing:-.035em">Paper Cliff</div>
+<div onClick="{{ goCreate }}" style="width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:light-dark(#ECEBE5,#25262B)"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1;letter-spacing:normal">add</span></div>
+</div>
+<div style="display:flex;align-items:center;justify-content:space-between;padding:2px 20px 14px">
+<div style="display:flex;padding:3px;border-radius:12px;background:light-dark(#ECEBE5,#25262B)">
+<sc-for list="{{ targetSeg }}" as="o" hint-placeholder-count="2">
+<div onClick="{{ o.onClick }}" style="display:flex;align-items:center;gap:6px;height:34px;padding:0 14px 0 11px;border-radius:9px;cursor:pointer;font-size:14px;font-weight:500;background:{{ o.bg }};color:{{ o.fg }};box-shadow:{{ o.sh }};transition:background .2s">
+<span style="font-family:'Material Symbols Rounded';font-size:18px;line-height:1;letter-spacing:normal">{{ o.icon }}</span><span>{{ o.label }}</span>
+</div>
+</sc-for>
+</div>
+<div style="display:flex;align-items:center;gap:7px">
+<span style="width:7px;height:7px;border-radius:4px;background:{{ liveDot }}"></span>
+<span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:light-dark(#5E6068,#A3A5AD)">{{ liveLabel }}</span>
+</div>
+</div>
+<div style="display:flex;gap:12px;padding:0 20px;height:468px">
+<div onClick="{{ heroClick }}" onDoubleClick="{{ heroDbl }}" style="position:relative;flex:none;width:238px;height:100%;border-radius:24px;overflow:hidden;background:light-dark(#ECEBE5,#25262B);cursor:pointer;user-select:none">
+<sc-for list="{{ hero }}" as="h" hint-placeholder-count="1">
+<img src="{{ h.src }}" alt="" draggable="false" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:{{ h.op }};filter:{{ h.f }};transform:scale({{ h.s }});transform-origin:{{ h.o }};transition:opacity 1.1s ease">
+</sc-for>
+{{ heroMotion }}
+<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 72%,rgba(0,0,0,.3) 100%);pointer-events:none"></div>
+<sc-if value="{{ isLockTarget }}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;left:0;right:0;top:48px;text-align:center;color:#fff;pointer-events:none">
+<div style="font-size:11.5px;font-weight:500">jueves, 27 nov</div>
+<div style="font-size:62px;font-weight:400;letter-spacing:-.05em;line-height:1;margin-top:2px">9:41</div>
+</div>
+</sc-if>
+<sc-if value="{{ isHomeTarget }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:18px;right:18px;top:52px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px 14px;pointer-events:none">
+<sc-for list="{{ grid16 }}" as="g" hint-placeholder-count="16"><div style="aspect-ratio:1;border-radius:10px;background:rgba(255,255,255,.26)"></div></sc-for>
+</div>
+<div style="position:absolute;left:18px;right:18px;bottom:46px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;pointer-events:none">
+<sc-for list="{{ dock4 }}" as="g" hint-placeholder-count="4"><div style="aspect-ratio:1;border-radius:10px;background:rgba(255,255,255,.34)"></div></sc-for>
+</div>
+<div style="position:absolute;left:18px;right:18px;bottom:16px;height:20px;border-radius:10px;background:rgba(255,255,255,.3);pointer-events:none"></div>
+</sc-if>
+<div style="position:absolute;left:12px;right:12px;top:12px;display:flex;align-items:center;gap:6px;pointer-events:none">
+<span style="padding:5px 8px;border-radius:8px;background:rgba(0,0,0,.34);color:#fff;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;font-weight:500;letter-spacing:.1em">AHORA</span>
+<sc-if value="{{ heroIsVideo }}" hint-placeholder-val="{{ false }}"><span style="padding:5px 8px;border-radius:8px;background:rgba(0,0,0,.34);color:#fff;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;font-weight:500;letter-spacing:.1em">VIVO</span></sc-if>
+<span style="flex:1"></span>
+<span style="color:#fff;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;text-shadow:0 1px 4px rgba(0,0,0,.4)">{{ heroPos }}</span>
+</div>
+</div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px">
+<div onClick="{{ skip }}" style="position:relative;flex:none;height:268px;border-radius:18px;overflow:hidden;background:light-dark(#ECEBE5,#25262B);cursor:pointer">
+<sc-for list="{{ nextStack }}" as="h" hint-placeholder-count="1">
+<img src="{{ h.src }}" alt="" draggable="false" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:{{ h.op }};filter:{{ h.f }};transition:opacity 1.1s ease">
+</sc-for>
+<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,0) 35%,rgba(0,0,0,0) 65%,rgba(0,0,0,.4));pointer-events:none"></div>
+<span style="position:absolute;left:10px;top:10px;padding:5px 7px;border-radius:8px;background:rgba(0,0,0,.34);color:#fff;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;font-weight:500;letter-spacing:.1em">SIGUIENTE</span>
+<div style="position:absolute;left:10px;right:8px;bottom:9px;display:flex;align-items:center;justify-content:space-between;color:#fff">
+<span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px">{{ nextIn }}</span>
+<span style="font-family:'Material Symbols Rounded';font-size:20px;line-height:1;letter-spacing:normal;font-variation-settings:'FILL' 1">skip_next</span>
+</div>
+</div>
+<div style="position:relative;flex:1;border-radius:18px;overflow:hidden;background:light-dark(#ECEBE5,#25262B)">
+<sc-for list="{{ afterStack }}" as="h" hint-placeholder-count="1">
+<img src="{{ h.src }}" alt="" draggable="false" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:{{ h.op }};filter:{{ h.f }};transition:opacity 1.1s ease">
+</sc-for>
+<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,0) 40%,rgba(0,0,0,0) 60%,rgba(0,0,0,.4));pointer-events:none"></div>
+<span style="position:absolute;left:10px;top:10px;padding:5px 7px;border-radius:8px;background:rgba(0,0,0,.34);color:#fff;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;font-weight:500;letter-spacing:.1em">DESPUÉS</span>
+<span style="position:absolute;left:10px;bottom:10px;color:#fff;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px">{{ afterIn }}</span>
+</div>
+</div>
+</div>
+<div style="padding:22px 20px 0">
+<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px">
+<div style="min-width:0">
+<div style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:light-dark(#5E6068,#A3A5AD)">{{ cdLabel }}</div>
+<div style="font-size:60px;font-weight:500;letter-spacing:-.05em;line-height:1;margin-top:8px;font-variant-numeric:tabular-nums">{{ cd }}</div>
+</div>
+<div style="display:flex;gap:10px;padding-bottom:4px">
+<div onClick="{{ togglePause }}" style="width:54px;height:54px;box-sizing:border-box;border-radius:27px;border:1px solid light-dark(rgba(23,24,28,.16),rgba(241,240,236,.18));display:flex;align-items:center;justify-content:center;cursor:pointer"><span style="font-family:'Material Symbols Rounded';font-size:26px;line-height:1;letter-spacing:normal">{{ pauseIcon }}</span></div>
+<div onClick="{{ skip }}" style="width:54px;height:54px;border-radius:27px;background:light-dark(#17181C,#F1F0EC);color:light-dark(#F6F5F1,#111215);display:flex;align-items:center;justify-content:center;cursor:pointer"><span style="font-family:'Material Symbols Rounded';font-size:26px;line-height:1;letter-spacing:normal;font-variation-settings:'FILL' 1">skip_next</span></div>
+</div>
+</div>
+<div style="margin-top:16px;height:3px;border-radius:2px;background:light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14));overflow:hidden"><div style="height:100%;width:{{ prog }};background:light-dark(#3366E6,#5B8CFF);border-radius:2px"></div></div>
+<div style="margin-top:10px;display:flex;justify-content:space-between;gap:10px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;color:light-dark(#5E6068,#A3A5AD)"><span>{{ homeMeta }}</span><span>{{ dblHint }}</span></div>
+</div>
+<div style="padding:34px 20px 0;display:flex;flex-direction:column;gap:32px">
+<section style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:baseline;justify-content:space-between">
+<h3 style="margin:0;font-size:20px;font-weight:600;letter-spacing:-.025em">{{ carTitle }}</h3>
+<span onClick="{{ editCar }}" style="font-size:14px;font-weight:600;color:light-dark(#2449B8,#8FB0FF);cursor:pointer">Editar</span>
+</div>
+<div onClick="{{ editCar }}" style="display:flex;align-items:center;gap:14px;padding:12px 14px 12px 12px;border-radius:18px;background:light-dark(#FFFFFF,#1A1B1F);border:1px solid light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14));cursor:pointer">
+<div style="position:relative;flex:none;width:66px;height:58px">
+<sc-for list="{{ carThumbs }}" as="t" hint-placeholder-count="3">
+<img src="{{ t.src }}" alt="" style="position:absolute;top:{{ t.y }};left:{{ t.x }};width:34px;height:50px;box-sizing:border-box;border-radius:8px;object-fit:cover;border:2px solid light-dark(#FFFFFF,#1A1B1F)">
+</sc-for>
+</div>
+<div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ carName }}</div><div style="font-size:13px;color:light-dark(#5E6068,#A3A5AD);margin-top:3px">{{ carMeta }}</div></div>
+<span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;letter-spacing:normal;color:light-dark(#5E6068,#A3A5AD)">chevron_right</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{ trigChips }}" as="c" hint-placeholder-count="3">
+<div onClick="{{ c.onClick }}" style="display:flex;align-items:center;gap:6px;height:36px;box-sizing:border-box;padding:0 13px 0 10px;border-radius:18px;font-size:13.5px;font-weight:500;cursor:pointer;background:{{ c.bg }};color:{{ c.fg }};border:1px solid {{ c.bd }};transition:all .2s">
+<span style="font-family:'Material Symbols Rounded';font-size:18px;line-height:1;letter-spacing:normal">{{ c.ic }}</span><span>{{ c.l }}</span>
+</div>
+</sc-for>
+</div>
+</section>
+<section style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:baseline;justify-content:space-between">
+<h3 style="margin:0;font-size:20px;font-weight:600;letter-spacing:-.025em">Hoy</h3>
+<span onClick="{{ goSchedule }}" style="font-size:14px;font-weight:600;color:light-dark(#2449B8,#8FB0FF);cursor:pointer">Horario</span>
+</div>
+<div onClick="{{ goSchedule }}" style="position:relative;height:60px;border-radius:14px;overflow:hidden;display:flex;gap:2px;cursor:pointer">
+<sc-for list="{{ daySegs }}" as="g" hint-placeholder-count="4">
+<div style="position:relative;flex:{{ g.grow }} 1 0px;min-width:0;height:100%;overflow:hidden;background:light-dark(#ECEBE5,#25262B)">
+<img src="{{ g.src }}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:{{ g.f }}">
+<div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.5),rgba(0,0,0,0) 75%)"></div>
+<span style="position:absolute;left:8px;bottom:7px;color:#fff;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap">{{ g.label }}</span>
+</div>
+</sc-for>
+<div style="position:absolute;top:0;bottom:0;left:{{ nowX }};width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.2)"></div>
+</div>
+<div style="display:flex;justify-content:space-between;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:light-dark(#5E6068,#A3A5AD)"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+</section>
+<section style="display:flex;flex-direction:column;gap:12px">
+<h3 style="margin:0;font-size:20px;font-weight:600;letter-spacing:-.025em">Mis carruseles</h3>
+<div style="display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:4px 20px">
+<sc-for list="{{ myCars }}" as="m" hint-placeholder-count="4">
+<div onClick="{{ m.onClick }}" style="flex:none;width:118px;display:flex;flex-direction:column;gap:8px;cursor:pointer">
+<div style="position:relative;height:168px;border-radius:16px;overflow:hidden;background:light-dark(#ECEBE5,#25262B);outline:{{ m.ring }};outline-offset:2px">
+<img src="{{ m.src }}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+<sc-if value="{{ m.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:8px;top:8px;padding:4px 7px;border-radius:7px;background:light-dark(#3366E6,#5B8CFF);color:light-dark(#FFFFFF,#0A0F1F);font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;font-weight:500;letter-spacing:.06em;text-transform:uppercase">{{ m.badge }}</span></sc-if>
+</div>
+<div style="min-width:0"><div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ m.name }}</div><div style="font-size:12.5px;color:light-dark(#5E6068,#A3A5AD);margin-top:2px">{{ m.count }}</div></div>
+</div>
+</sc-for>
+<div onClick="{{ goCreate }}" style="flex:none;width:118px;height:168px;box-sizing:border-box;border-radius:16px;border:1.5px dashed light-dark(rgba(23,24,28,.25),rgba(241,240,236,.25));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:light-dark(#5E6068,#A3A5AD);cursor:pointer;font-size:14px;font-weight:500"><span style="font-family:'Material Symbols Rounded';font-size:26px;line-height:1;letter-spacing:normal">add</span>Nuevo</div>
+</div>
+</section>
+<div onClick="{{ goSettings }}" style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:light-dark(#ECEBE5,#25262B);cursor:pointer">
+<span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;letter-spacing:normal;color:light-dark(#2449B8,#8FB0FF);font-variation-settings:'FILL' 1">eco</span>
+<span style="flex:1;font-size:14px;line-height:1.35">Hoy, <b style="font-weight:600">0,6 %</b> de batería · ahorro inteligente activo</span>
+<span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;letter-spacing:normal;color:light-dark(#5E6068,#A3A5AD)">chevron_right</span>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ is.welcome }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="01 Bienvenida" style="position:absolute;inset:0;display:flex;flex-direction:column;padding-top:36px;box-sizing:border-box">
+<div style="flex:none;display:flex;align-items:center;justify-content:space-between;padding:14px 20px 0">
+<span style="font-size:18px;font-weight:600;letter-spacing:-.035em">Paper Cliff</span>
+<span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.1em;color:light-dark(#5E6068,#A3A5AD)">01 / 03</span>
+</div>
+<div style="position:relative;flex:none;height:448px;margin-top:14px;overflow:hidden">
+<sc-for list="{{ wCards }}" as="w" hint-placeholder-count="3">
+<div style="position:absolute;top:12px;left:106px;width:200px;height:424px;border-radius:26px;overflow:hidden;background:light-dark(#ECEBE5,#25262B);transform:{{ w.tf }};opacity:{{ w.op }};z-index:{{ w.z }};transition:transform .9s cubic-bezier(.2,.75,.2,1),opacity .9s ease;box-shadow:0 26px 50px -26px rgba(0,0,0,.5)">
+<img src="{{ w.src }}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,0) 35%)"></div>
+<div style="position:absolute;left:0;right:0;top:44px;text-align:center;color:#fff;opacity:{{ w.clock }};transition:opacity .6s">
+<div style="font-size:11px;font-weight:500">jueves, 27 nov</div>
+<div style="font-size:54px;letter-spacing:-.05em;line-height:1;margin-top:2px">9:41</div>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;padding:22px 20px 36px">
+<h1 style="margin:0;font-size:40px;font-weight:500;letter-spacing:-.05em;line-height:1;text-wrap:balance">Un fondo nuevo cada diez minutos.</h1>
+<p style="margin:14px 0 0;font-size:16px;line-height:1.45;color:light-dark(#5E6068,#A3A5AD);text-wrap:pretty">Rota tus fotos, videos y colecciones en la pantalla de bloqueo y de inicio. Tú eliges el ritmo.</p>
+<div style="flex:1"></div>
+<div onClick="{{ goPerms }}" style="height:56px;border-radius:16px;background:light-dark(#17181C,#F1F0EC);color:light-dark(#F6F5F1,#111215);display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:600;cursor:pointer">Empezar<span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;letter-spacing:normal">arrow_forward</span></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ is.perms }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="01 Permisos" style="position:absolute;inset:0;display:flex;flex-direction:column;padding-top:36px;box-sizing:border-box">
+<div style="flex:none;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 20px 0 8px">
+<div onClick="{{ toWelcome }}" style="width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;cursor:pointer"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1;letter-spacing:normal">arrow_back</span></div>
+<span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.1em;color:light-dark(#5E6068,#A3A5AD)">02 / 03</span>
+</div>
+<div style="flex:1;overflow-y:auto;scrollbar-width:none;padding:10px 20px 20px">
+<h1 style="margin:0;font-size:40px;font-weight:500;letter-spacing:-.05em;line-height:1">Dos permisos y listo.</h1>
+<p style="margin:12px 0 0;font-size:16px;line-height:1.45;color:light-dark(#5E6068,#A3A5AD);text-wrap:pretty">Paper Cliff cambia tu fondo aunque la app esté cerrada. Para eso necesita:</p>
+<div style="margin-top:22px;border-top:1px solid light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14))">
+<sc-for list="{{ permReq }}" as="p" hint-placeholder-count="2">
+<div style="display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14))">
+<span style="flex:none;width:22px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:light-dark(#5E6068,#A3A5AD)">{{ p.n }}</span>
+<div style="flex:1;min-width:0">
+<div style="font-size:17px;font-weight:600;letter-spacing:-.01em">{{ p.title }}</div>
+<div style="font-size:14px;line-height:1.4;color:light-dark(#5E6068,#A3A5AD);margin-top:3px;text-wrap:pretty">{{ p.why }}</div>
+</div>
+<div onClick="{{ p.onClick }}" style="flex:none;height:40px;min-width:92px;box-sizing:border-box;padding:0 14px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:14px;font-weight:600;cursor:pointer;background:{{ p.bg }};color:{{ p.fg }};border:1px solid {{ p.bd }};transition:all .2s">
+<sc-if value="{{ p.ok }}" hint-placeholder-val="{{ false }}"><span style="font-family:'Material Symbols Rounded';font-size:18px;line-height:1;letter-spacing:normal">check</span></sc-if>
+<span>{{ p.btn }}</span>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="margin-top:28px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:light-dark(#5E6068,#A3A5AD)">Opcional</div>
+<div style="margin-top:8px;border-top:1px solid light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14))">
+<sc-for list="{{ permOpt }}" as="p" hint-placeholder-count="2">
+<div style="display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14))">
+<span style="flex:none;width:22px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:light-dark(#5E6068,#A3A5AD)">{{ p.n }}</span>
+<div style="flex:1;min-width:0">
+<div style="font-size:17px;font-weight:600;letter-spacing:-.01em">{{ p.title }}</div>
+<div style="font-size:14px;line-height:1.4;color:light-dark(#5E6068,#A3A5AD);margin-top:3px;text-wrap:pretty">{{ p.why }}</div>
+</div>
+<div onClick="{{ p.onClick }}" style="flex:none;height:40px;min-width:92px;box-sizing:border-box;padding:0 14px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:14px;font-weight:600;cursor:pointer;background:{{ p.bg }};color:{{ p.fg }};border:1px solid {{ p.bd }};transition:all .2s">
+<sc-if value="{{ p.ok }}" hint-placeholder-val="{{ false }}"><span style="font-family:'Material Symbols Rounded';font-size:18px;line-height:1;letter-spacing:normal">check</span></sc-if>
+<span>{{ p.btn }}</span>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="margin-top:20px;display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.45;color:light-dark(#5E6068,#A3A5AD)"><span style="font-family:'Material Symbols Rounded';font-size:18px;line-height:1;letter-spacing:normal">info</span><span>Cambiar el fondo no necesita permiso en Android. Puedes revisarlo todo luego en Ajustes.</span></div>
+</div>
+<div style="flex:none;padding:12px 20px 34px;display:flex;flex-direction:column;gap:10px">
+<div onClick="{{ permsNext }}" style="height:56px;border-radius:16px;background:light-dark(#17181C,#F1F0EC);color:light-dark(#F6F5F1,#111215);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;cursor:pointer;opacity:{{ permsNextOp }};transition:opacity .2s">Continuar</div>
+<div style="text-align:center;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;color:light-dark(#5E6068,#A3A5AD)">{{ permsFoot }}</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ is.start }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="01 Primer paso" style="position:absolute;inset:0;display:flex;flex-direction:column;padding-top:36px;box-sizing:border-box">
+<div style="flex:none;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 20px 0 8px">
+<div onClick="{{ toPerms }}" style="width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;cursor:pointer"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1;letter-spacing:normal">arrow_back</span></div>
+<span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.1em;color:light-dark(#5E6068,#A3A5AD)">03 / 03</span>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;padding:10px 20px 34px">
+<h1 style="margin:0;font-size:40px;font-weight:500;letter-spacing:-.05em;line-height:1;text-wrap:balance">¿Por dónde empezamos?</h1>
+<p style="margin:12px 0 0;font-size:16px;line-height:1.45;color:light-dark(#5E6068,#A3A5AD)">Luego puedes combinarlo todo.</p>
+<div style="margin-top:26px;display:flex;flex-direction:column;gap:12px">
+<sc-for list="{{ startOpts }}" as="o" hint-placeholder-count="3">
+<div onClick="{{ o.onClick }}" style="display:flex;align-items:center;gap:16px;padding:12px 16px 12px 12px;border-radius:20px;background:light-dark(#FFFFFF,#1A1B1F);border:1px solid light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14));cursor:pointer">
+<div style="position:relative;flex:none;width:68px;height:96px;border-radius:12px;overflow:hidden;background:light-dark(#ECEBE5,#25262B)">
+<img src="{{ o.src }}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+<sc-if value="{{ o.video }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:6px;bottom:6px;width:24px;height:24px;border-radius:12px;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;color:#fff"><span style="font-family:'Material Symbols Rounded';font-size:16px;line-height:1;letter-spacing:normal;font-variation-settings:'FILL' 1">play_arrow</span></div></sc-if>
+</div>
+<div style="flex:1;min-width:0"><div style="font-size:18px;font-weight:600;letter-spacing:-.015em">{{ o.title }}</div><div style="font-size:14px;line-height:1.4;color:light-dark(#5E6068,#A3A5AD);margin-top:4px;text-wrap:pretty">{{ o.desc }}</div></div>
+<span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;letter-spacing:normal">arrow_forward</span>
+</div>
+</sc-for>
+</div>
+<div style="flex:1"></div>
+<div onClick="{{ skipOnboarding }}" style="height:52px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:500;color:light-dark(#5E6068,#A3A5AD);cursor:pointer">Saltar por ahora</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasDialog }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;z-index:55;display:flex;align-items:center;justify-content:center;padding:0 28px;background:rgba(0,0,0,.5)">
+<div style="width:100%;box-sizing:border-box;padding:24px 24px 14px;border-radius:28px;background:light-dark(#EEF0F5,#2A2C31);color:light-dark(#1A1C20,#E3E5EA);font-family:Roboto,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center">
+<span style="font-family:'Material Symbols Rounded';font-size:28px;line-height:1;letter-spacing:normal;color:light-dark(#3A5BA0,#A9C3FF)">{{ dlg.icon }}</span>
+<div style="font-size:20px;line-height:1.3">¿Permitir que <b style="font-weight:600">Paper Cliff</b>{{ dlg.post }}</div>
+<sc-if value="{{ dlg.hasNote }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px;line-height:1.45;color:light-dark(#44474E,#C4C6CF)">{{ dlg.note }}</div></sc-if>
+<div style="width:100%;display:flex;flex-direction:column;gap:6px;margin-top:4px">
+<sc-for list="{{ dlg.btns }}" as="b" hint-placeholder-count="2">
+<div onClick="{{ b.onClick }}" style="height:48px;display:flex;align-items:center;justify-content:center;border-radius:24px;font-size:15px;font-weight:500;color:light-dark(#2F4C8A,#A9C3FF);background:light-dark(rgba(58,91,160,.1),rgba(169,195,255,.12));cursor:pointer">{{ b.label }}</div>
+</sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ is.explore }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="06 Explorar" style="position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:36px 0 112px;box-sizing:border-box">
+<div style="display:flex;align-items:flex-end;justify-content:space-between;padding:22px 14px 0 20px">
+<h1 style="margin:0;font-size:46px;font-weight:500;letter-spacing:-.05em;line-height:.95">Explorar</h1>
+<div style="width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:light-dark(#ECEBE5,#25262B);cursor:pointer"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1;letter-spacing:normal">search</span></div>
+</div>
+<div style="display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:20px 20px 0">
+<sc-for list="{{ cats }}" as="c" hint-placeholder-count="6">
+<div onClick="{{ c.onClick }}" style="flex:none;height:38px;box-sizing:border-box;padding:0 16px;border-radius:19px;display:flex;align-items:center;font-size:14px;font-weight:500;cursor:pointer;background:{{ c.bg }};color:{{ c.fg }};border:1px solid {{ c.bd }};transition:all .2s">{{ c.label }}</div>
+</sc-for>
+</div>
+<div style="margin:20px 20px 0;padding:18px;border-radius:22px;background:light-dark(#FFFFFF,#1A1B1F);border:1px solid light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14));display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+<div>
+<div style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:light-dark(#2449B8,#8FB0FF)">Nuevo · IA</div>
+<div style="font-size:21px;font-weight:600;letter-spacing:-.025em;margin-top:6px;line-height:1.15">Describe un fondo y lo creamos</div>
+</div>
+<span style="font-family:'Material Symbols Rounded';font-size:28px;line-height:1;letter-spacing:normal;color:light-dark(#2449B8,#8FB0FF)">auto_awesome</span>
+</div>
+<div onClick="{{ openAI }}" style="display:flex;align-items:center;gap:10px;height:52px;padding:0 6px 0 16px;border-radius:14px;background:light-dark(#ECEBE5,#25262B);cursor:text">
+<span style="flex:1;min-width:0;font-size:15px;color:light-dark(#5E6068,#A3A5AD);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ aiPrompt }}</span>
+<div style="flex:none;height:40px;padding:0 14px;border-radius:10px;background:light-dark(#17181C,#F1F0EC);color:light-dark(#F6F5F1,#111215);display:flex;align-items:center;font-size:14px;font-weight:600;cursor:pointer">Generar</div>
+</div>
+</div>
+<div style="padding:30px 20px 0">
+<div style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:light-dark(#5E6068,#A3A5AD)">Colección de la semana</div>
+<div onClick="{{ openFeatured }}" style="position:relative;margin-top:12px;height:300px;border-radius:24px;overflow:hidden;cursor:pointer;background:light-dark(#ECEBE5,#25262B)">
+<img src="img/1043.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%">
+<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.62))"></div>
+<div style="position:absolute;left:18px;right:16px;bottom:18px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;color:#fff">
+<div><div style="font-size:36px;font-weight:500;letter-spacing:-.045em;line-height:1">Acantilados</div><div style="font-size:13.5px;margin-top:6px;opacity:.92">6 fondos · costa y roca</div></div>
+<div onClick="{{ rotateFeatured }}" style="flex:none;height:42px;padding:0 16px 0 12px;border-radius:21px;background:#fff;color:#17181C;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;cursor:pointer"><span style="font-family:'Material Symbols Rounded';font-size:20px;line-height:1;letter-spacing:normal">autorenew</span>Rotar</div>
+</div>
+</div>
+</div>
+<div style="padding:30px 20px 0">
+<div style="display:flex;align-items:baseline;justify-content:space-between"><h3 style="margin:0;font-size:20px;font-weight:600;letter-spacing:-.025em">{{ gridTitle }}</h3><span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:light-dark(#5E6068,#A3A5AD)">{{ gridCount }}</span></div>
+<div style="display:flex;gap:12px;margin-top:14px;align-items:flex-start">
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px">
+<sc-for list="{{ colA }}" as="it" hint-placeholder-count="3">
+<div onClick="{{ it.onClick }}" style="position:relative;height:{{ it.h }};border-radius:18px;overflow:hidden;background:light-dark(#ECEBE5,#25262B);cursor:pointer">
+<img src="{{ it.src }}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 60%,rgba(0,0,0,.45))"></div>
+<sc-if value="{{ it.video }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:3px;height:24px;padding:0 8px 0 5px;border-radius:8px;background:rgba(0,0,0,.38);color:#fff"><span style="font-family:'Material Symbols Rounded';font-size:16px;line-height:1;letter-spacing:normal;font-variation-settings:'FILL' 1">play_arrow</span><span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;font-weight:500;letter-spacing:.08em">VIVO</span></div></sc-if>
+<span style="position:absolute;left:12px;bottom:10px;color:#fff;font-size:14px;font-weight:500">{{ it.name }}</span>
+</div>
+</sc-for>
+</div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px">
+<sc-for list="{{ colB }}" as="it" hint-placeholder-count="3">
+<div onClick="{{ it.onClick }}" style="position:relative;height:{{ it.h }};border-radius:18px;overflow:hidden;background:light-dark(#ECEBE5,#25262B);cursor:pointer">
+<img src="{{ it.src }}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 60%,rgba(0,0,0,.45))"></div>
+<sc-if value="{{ it.video }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:3px;height:24px;padding:0 8px 0 5px;border-radius:8px;background:rgba(0,0,0,.38);color:#fff"><span style="font-family:'Material Symbols Rounded';font-size:16px;line-height:1;letter-spacing:normal;font-variation-settings:'FILL' 1">play_arrow</span><span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;font-weight:500;letter-spacing:.08em">VIVO</span></div></sc-if>
+<span style="position:absolute;left:12px;bottom:10px;color:#fff;font-size:14px;font-weight:500">{{ it.name }}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ aiOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;z-index:45;display:flex;flex-direction:column;background:rgba(8,9,11,.48)">
+<div onClick="{{ closeAI }}" style="flex:1"></div>
+<div style="flex:none;background:light-dark(#FFFFFF,#1A1B1F);border-radius:28px 28px 0 0;padding:10px 20px 34px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;justify-content:center"><div style="width:36px;height:4px;border-radius:2px;background:light-dark(rgba(23,24,28,.2),rgba(241,240,236,.25))"></div></div>
+<div style="display:flex;align-items:center;justify-content:space-between">
+<h2 style="margin:0;font-size:28px;font-weight:500;letter-spacing:-.04em">Crear con IA</h2>
+<div onClick="{{ closeAI }}" style="width:40px;height:40px;border-radius:20px;background:light-dark(#ECEBE5,#25262B);display:flex;align-items:center;justify-content:center;cursor:pointer"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;letter-spacing:normal">close</span></div>
+</div>
+<textarea value="{{ aiPrompt }}" onChange="{{ onPrompt }}" rows="3" style="resize:none;box-sizing:border-box;width:100%;border:1px solid light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14));border-radius:16px;background:light-dark(#ECEBE5,#25262B);padding:14px 16px;font-family:'Space Grotesk',system-ui,sans-serif;font-size:16px;line-height:1.4;color:light-dark(#17181C,#F1F0EC);outline:none"></textarea>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<sc-for list="{{ aiStyles }}" as="c" hint-placeholder-count="4">
+<div onClick="{{ c.onClick }}" style="height:36px;box-sizing:border-box;padding:0 14px;border-radius:18px;display:flex;align-items:center;font-size:14px;font-weight:500;cursor:pointer;background:{{ c.bg }};color:{{ c.fg }};border:1px solid {{ c.bd }}">{{ c.label }}</div>
+</sc-for>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+<sc-for list="{{ aiTiles }}" as="t" hint-placeholder-count="4">
+<div onClick="{{ t.onClick }}" style="position:relative;aspect-ratio:9/19.5;border-radius:12px;overflow:hidden;background:{{ t.bg }};outline:{{ t.ring }};outline-offset:2px;cursor:pointer">
+<img src="{{ t.src }}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:{{ t.op }};transition:opacity .7s ease">
+</div>
+</sc-for>
+</div>
+<div style="display:flex;justify-content:space-between;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;color:light-dark(#5E6068,#A3A5AD)"><span>{{ aiStatus }}</span><span>1080 × 2340</span></div>
+<div style="display:flex;gap:10px">
+<sc-if value="{{ aiDone }}" hint-placeholder-val="{{ false }}"><div onClick="{{ aiRedo }}" style="flex:none;width:56px;height:56px;box-sizing:border-box;border-radius:16px;border:1px solid light-dark(rgba(23,24,28,.16),rgba(241,240,236,.18));display:flex;align-items:center;justify-content:center;cursor:pointer"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1;letter-spacing:normal">refresh</span></div></sc-if>
+<div onClick="{{ aiPrimary }}" style="flex:1;height:56px;border-radius:16px;background:light-dark(#17181C,#F1F0EC);color:light-dark(#F6F5F1,#111215);display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600;cursor:pointer;opacity:{{ aiBtnOp }}"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;letter-spacing:normal">{{ aiBtnIcon }}</span><span>{{ aiBtnLabel }}</span></div>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ is.preview }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="05 Vista previa" style="position:absolute;inset:0;overflow:hidden;background:#000">
+<div onPointerDown="{{ pvDown }}" onPointerMove="{{ pvMove }}" onPointerUp="{{ pvUp }}" onPointerCancel="{{ pvUp }}" style="position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:{{ pvCursor }}">
+<img src="{{ pv.src }}" alt="" draggable="false" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:{{ pv.filter }};transform:scale({{ pv.scale }});transform-origin:{{ pv.pos }};transition:filter .3s">
+{{ pvMotion }}
+<div style="position:absolute;inset:0;background:#000;opacity:{{ pv.dim }};pointer-events:none"></div>
+</div>
+<sc-if value="{{ pvLock }}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;left:0;right:0;top:224px;text-align:center;color:#fff;pointer-events:none">
+<div style="font-size:15px;font-weight:500;letter-spacing:.01em">jueves, 27 de noviembre</div>
+<div style="font-size:118px;font-weight:400;letter-spacing:-.06em;line-height:1;margin-top:4px">9:41</div>
+</div>
+<sc-if value="{{ pvDepthOn }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,transparent 0%,transparent 32%,#000 40%);mask-image:linear-gradient(180deg,transparent 0%,transparent 32%,#000 40%)">
+<img src="{{ pv.src }}" alt="" draggable="false" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:{{ pv.filter }};transform:scale({{ pv.scale }});transform-origin:{{ pv.pos }}">
+<div style="position:absolute;inset:0;background:#000;opacity:{{ pv.dim }}"></div>
+</div>
+</sc-if>
+<sc-if value="{{ pvCollapsed }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:28px;right:28px;bottom:132px;display:flex;justify-content:space-between;pointer-events:none">
+<div style="width:52px;height:52px;border-radius:26px;background:rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;color:#fff"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1;letter-spacing:normal">flashlight_on</span></div>
+<div style="width:52px;height:52px;border-radius:26px;background:rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;color:#fff"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1;letter-spacing:normal">photo_camera</span></div>
+</div>
+</sc-if>
+</sc-if>
+<sc-if value="{{ pvHome }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:20px;right:20px;top:104px;height:156px;box-sizing:border-box;border-radius:28px;padding:18px;background:rgba(15,16,20,.4);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#fff;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none">
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10.5px;font-weight:500;letter-spacing:.12em">PAPER CLIFF</span><span style="font-size:12px;opacity:.85">{{ carShort }}</span></div>
+<div style="display:flex;align-items:flex-end;justify-content:space-between">
+<div><div style="font-size:13px;opacity:.88">Siguiente fondo en</div><div style="font-size:46px;font-weight:500;letter-spacing:-.05em;line-height:1;margin-top:4px;font-variant-numeric:tabular-nums">{{ cd }}</div></div>
+<div style="width:52px;height:52px;border-radius:26px;background:#fff;color:#17181C;display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:26px;line-height:1;letter-spacing:normal;font-variation-settings:'FILL' 1">skip_next</span></div>
+</div>
+</div>
+<div style="position:absolute;left:30px;right:30px;top:292px;display:grid;grid-template-columns:repeat(4,1fr);gap:28px 34px;pointer-events:none">
+<sc-for list="{{ grid8 }}" as="g" hint-placeholder-count="8"><div style="aspect-ratio:1;border-radius:18px;background:rgba(255,255,255,.26)"></div></sc-for>
+</div>
+<sc-if value="{{ pvCollapsed }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:30px;right:30px;bottom:196px;display:grid;grid-template-columns:repeat(4,1fr);gap:34px;pointer-events:none">
+<sc-for list="{{ dock4 }}" as="g" hint-placeholder-count="4"><div style="aspect-ratio:1;border-radius:18px;background:rgba(255,255,255,.34)"></div></sc-for>
+</div>
+<div style="position:absolute;left:24px;right:24px;bottom:130px;height:52px;border-radius:26px;background:rgba(255,255,255,.3);pointer-events:none"></div>
+</sc-if>
+</sc-if>
+<div style="position:absolute;z-index:5;top:46px;left:16px;right:16px;display:flex;align-items:center;justify-content:space-between">
+<div onClick="{{ back }}" style="width:44px;height:44px;border-radius:22px;background:rgba(0,0,0,.32);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;letter-spacing:normal">arrow_back</span></div>
+<div style="display:flex;padding:3px;border-radius:14px;background:rgba(0,0,0,.32);backdrop-filter:blur(12px)">
+<sc-for list="{{ pvSegs }}" as="o" hint-placeholder-count="2">
+<div onClick="{{ o.onClick }}" style="height:34px;padding:0 14px;border-radius:11px;display:flex;align-items:center;font-size:14px;font-weight:500;cursor:pointer;background:{{ o.bg }};color:{{ o.fg }};transition:all .2s">{{ o.label }}</div>
+</sc-for>
+</div>
+<div style="width:44px;height:44px;display:flex;align-items:center;justify-content:center">
+<sc-if value="{{ pvIsVideo }}" hint-placeholder-val="{{ false }}"><span style="padding:5px 7px;border-radius:8px;background:rgba(0,0,0,.32);color:#fff;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;font-weight:500;letter-spacing:.1em">VIVO</span></sc-if>
+</div>
+</div>
+<div style="position:absolute;z-index:6;left:0;right:0;bottom:0;background:light-dark(#FFFFFF,#1A1B1F);color:light-dark(#17181C,#F1F0EC);border-radius:28px 28px 0 0;padding:0 20px 30px;box-shadow:0 -10px 40px -20px rgba(0,0,0,.4)">
+<div onClick="{{ toggleSheet }}" style="height:26px;display:flex;align-items:center;justify-content:center;cursor:pointer"><div style="width:36px;height:4px;border-radius:2px;background:light-dark(rgba(23,24,28,.2),rgba(241,240,236,.25))"></div></div>
+<sc-if value="{{ pvSheetOpen }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;gap:6px">
+<sc-for list="{{ pvTools }}" as="t" hint-placeholder-count="4">
+<div onClick="{{ t.onClick }}" style="flex:1;height:60px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;background:{{ t.bg }};color:{{ t.fg }};transition:all .2s">
+<span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;letter-spacing:normal">{{ t.icon }}</span><span style="font-size:12px;font-weight:500">{{ t.label }}</span>
+</div>
+</sc-for>
+</div>
+<div style="height:108px;display:flex;flex-direction:column;justify-content:center">
+<sc-if value="{{ pvT.frame }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;font-size:14px;font-weight:500"><span>Zoom</span><span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:light-dark(#5E6068,#A3A5AD)">{{ pvZoomLbl }}</span></div>
+<input type="range" min="100" max="200" step="1" value="{{ pvZoom }}" onChange="{{ onPvZoom }}" style="width:100%;margin:0;accent-color:light-dark(#3366E6,#5B8CFF)">
+<div style="font-size:13px;color:light-dark(#5E6068,#A3A5AD)">{{ pvFrameHint }}</div>
+</div>
+</sc-if>
+<sc-if value="{{ pvT.filt }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:4px 20px">
+<sc-for list="{{ pvFilters }}" as="f" hint-placeholder-count="6">
+<div onClick="{{ f.onClick }}" style="flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer">
+<div style="width:52px;height:68px;border-radius:12px;overflow:hidden;outline:{{ f.ring }};outline-offset:2px"><img src="{{ f.src }}" alt="" style="width:100%;height:100%;object-fit:cover;filter:{{ f.f }}"></div>
+<span style="font-size:12px;font-weight:{{ f.fw }};color:{{ f.fg }}">{{ f.name }}</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ pvT.blur }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;align-items:center;gap:14px"><span style="width:86px;font-size:14px;font-weight:500">Desenfoque</span><input type="range" min="0" max="24" step="1" value="{{ pvBlur }}" onChange="{{ onPvBlur }}" style="flex:1;margin:0;accent-color:light-dark(#3366E6,#5B8CFF)"><span style="width:44px;text-align:right;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:light-dark(#5E6068,#A3A5AD)">{{ pvBlurLbl }}</span></div>
+<div style="display:flex;align-items:center;gap:14px"><span style="width:86px;font-size:14px;font-weight:500">Atenuar</span><input type="range" min="0" max="60" step="1" value="{{ pvDimV }}" onChange="{{ onPvDim }}" style="flex:1;margin:0;accent-color:light-dark(#3366E6,#5B8CFF)"><span style="width:44px;text-align:right;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:light-dark(#5E6068,#A3A5AD)">{{ pvDimLbl }}</span></div>
+</div>
+</sc-if>
+<sc-if value="{{ pvT.depth }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ depthSw.toggle }}" style="display:flex;align-items:center;gap:14px;cursor:pointer">
+<div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:600">Efecto de profundidad</div><div style="font-size:13px;line-height:1.4;color:light-dark(#5E6068,#A3A5AD);margin-top:3px;text-wrap:pretty">{{ pvDepthNote }}</div></div>
+<div style="flex:none;position:relative;width:46px;height:28px;border-radius:14px;background:{{ depthSw.bg }};transition:background .2s"><div style="position:absolute;top:3px;left:{{ depthSw.k }};width:22px;height:22px;border-radius:11px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s"></div></div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+<div onClick="{{ openApply }}" style="height:54px;border-radius:16px;background:light-dark(#17181C,#F1F0EC);color:light-dark(#F6F5F1,#111215);display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600;cursor:pointer">Aplicar fondo</div>
+</div>
+<sc-if value="{{ applyOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;background:rgba(8,9,11,.5)">
+<div onClick="{{ closeApply }}" style="flex:1"></div>
+<div style="background:light-dark(#FFFFFF,#1A1B1F);color:light-dark(#17181C,#F1F0EC);border-radius:28px 28px 0 0;padding:10px 20px 32px;display:flex;flex-direction:column">
+<div style="display:flex;justify-content:center"><div style="width:36px;height:4px;border-radius:2px;background:light-dark(rgba(23,24,28,.2),rgba(241,240,236,.25))"></div></div>
+<h2 style="margin:18px 0 8px;font-size:28px;font-weight:500;letter-spacing:-.04em">Aplicar en</h2>
+<sc-for list="{{ applyOpts }}" as="o" hint-placeholder-count="3">
+<div onClick="{{ o.onClick }}" style="display:flex;align-items:center;gap:14px;min-height:60px;border-bottom:1px solid light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14));cursor:pointer">
+<span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1;letter-spacing:normal;color:light-dark(#5E6068,#A3A5AD)">{{ o.icon }}</span>
+<span style="flex:1;font-size:16px;font-weight:500">{{ o.label }}</span>
+<div style="width:22px;height:22px;box-sizing:border-box;border-radius:11px;border:2px solid {{ o.ring }};display:flex;align-items:center;justify-content:center"><div style="width:10px;height:10px;border-radius:5px;background:{{ o.dot }}"></div></div>
+</div>
+</sc-for>
+<div onClick="{{ applyAddSw.toggle }}" style="display:flex;align-items:center;gap:14px;min-height:66px;cursor:pointer">
+<span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1;letter-spacing:normal;color:light-dark(#5E6068,#A3A5AD)">playlist_add</span>
+<span style="flex:1;font-size:15px;line-height:1.35">{{ applyAddLabel }}</span>
+<div style="flex:none;position:relative;width:46px;height:28px;border-radius:14px;background:{{ applyAddSw.bg }};transition:background .2s"><div style="position:absolute;top:3px;left:{{ applyAddSw.k }};width:22px;height:22px;border-radius:11px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s"></div></div>
+</div>
+<sc-if value="{{ pvIsVideo }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;padding:12px 14px;border-radius:14px;background:light-dark(#ECEBE5,#25262B);font-size:13px;line-height:1.4;color:light-dark(#5E6068,#A3A5AD);margin-bottom:8px"><span style="font-family:'Material Symbols Rounded';font-size:18px;line-height:1;letter-spacing:normal">info</span><span>Android te pedirá confirmar el fondo animado la primera vez.</span></div></sc-if>
+<div onClick="{{ doApply }}" style="margin-top:8px;height:56px;border-radius:16px;background:light-dark(#17181C,#F1F0EC);color:light-dark(#F6F5F1,#111215);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;cursor:pointer">Aplicar</div>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ is.video }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="04 Editor de video" style="position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:36px 0 30px;box-sizing:border-box">
+<div style="height:56px;display:flex;align-items:center;gap:6px;padding:0 16px 0 8px">
+<div onClick="{{ vClose }}" style="width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;cursor:pointer"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1;letter-spacing:normal">close</span></div>
+<span style="flex:1;font-size:18px;font-weight:600;letter-spacing:-.02em">Fondo de video</span>
+<div onClick="{{ vDone }}" style="height:40px;padding:0 18px;border-radius:12px;background:light-dark(#17181C,#F1F0EC);color:light-dark(#F6F5F1,#111215);display:flex;align-items:center;font-size:15px;font-weight:600;cursor:pointer">Listo</div>
+</div>
+<div style="display:flex;justify-content:center;padding-top:6px">
+<div onClick="{{ vTogglePlay }}" style="position:relative;width:200px;height:432px;border-radius:26px;overflow:hidden;background:#000;cursor:pointer;box-shadow:0 24px 48px -24px rgba(0,0,0,.5)">
+{{ vMotion }}
+<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,0) 30%);pointer-events:none"></div>
+<div style="position:absolute;left:0;right:0;top:44px;text-align:center;color:#fff;pointer-events:none"><div style="font-size:10.5px;font-weight:500">jueves, 27 nov</div><div style="font-size:52px;letter-spacing:-.05em;line-height:1;margin-top:2px">9:41</div></div>
+<sc-if value="{{ vPaused }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:28px;background:rgba(0,0,0,.4);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;color:#fff"><span style="font-family:'Material Symbols Rounded';font-size:30px;line-height:1;letter-spacing:normal;font-variation-settings:'FILL' 1">play_arrow</span></div></sc-if>
+<div style="position:absolute;left:10px;bottom:10px;display:flex;align-items:center;gap:4px;height:24px;padding:0 8px 0 6px;border-radius:8px;background:rgba(0,0,0,.38);color:#fff"><span style="font-family:'Material Symbols Rounded';font-size:15px;line-height:1;letter-spacing:normal">volume_off</span><span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;font-weight:500">{{ vLenLbl }}</span></div>
+</div>
+</div>
+<div style="display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:16px 16px 0;border-bottom:1px solid light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14))">
+<sc-for list="{{ vTabs }}" as="t" hint-placeholder-count="6">
+<div onClick="{{ t.onClick }}" style="flex:none;height:44px;box-sizing:border-box;padding:0 10px;display:flex;align-items:center;font-size:14.5px;font-weight:{{ t.fw }};color:{{ t.fg }};border-bottom:2px solid {{ t.bd }};margin-bottom:-1px;cursor:pointer">{{ t.label }}</div>
+</sc-for>
+</div>
+<div style="padding:18px 20px 0;min-height:124px;box-sizing:border-box">
+<sc-if value="{{ vT.trim }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:14.5px;font-weight:600">{{ vRange }}</span><span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;color:light-dark(#5E6068,#A3A5AD)">Máx. 15 s</span></div>
+<div ref="{{ stripRef }}" style="position:relative;height:60px;margin:4px 22px;touch-action:none">
+<div style="position:absolute;inset:0;display:flex;gap:2px;overflow:hidden">
+<sc-for list="{{ frames }}" as="f" hint-placeholder-count="9"><img src="{{ f.src }}" alt="" draggable="false" style="flex:1;min-width:0;height:100%;object-fit:cover;object-position:{{ f.pos }}"></sc-for>
+</div>
+<div style="position:absolute;top:0;bottom:0;left:0;width:{{ trim.a }};background:light-dark(rgba(246,245,241,.78),rgba(17,18,21,.78));pointer-events:none"></div>
+<div style="position:absolute;top:0;bottom:0;right:0;width:{{ trim.rb }};background:light-dark(rgba(246,245,241,.78),rgba(17,18,21,.78));pointer-events:none"></div>
+<div style="position:absolute;top:-3px;bottom:-3px;left:{{ trim.a }};width:{{ trim.w }};box-sizing:border-box;border-top:3px solid light-dark(#3366E6,#5B8CFF);border-bottom:3px solid light-dark(#3366E6,#5B8CFF);pointer-events:none"></div>
+{{ vHead }}
+<div onPointerDown="{{ trimDownA }}" onPointerMove="{{ trimMove }}" onPointerUp="{{ trimUp }}" onPointerCancel="{{ trimUp }}" style="position:absolute;top:-3px;bottom:-3px;left:{{ trim.a }};width:22px;margin-left:-22px;border-radius:10px 0 0 10px;background:light-dark(#3366E6,#5B8CFF);display:flex;align-items:center;justify-content:center;cursor:ew-resize;touch-action:none"><div style="width:3px;height:22px;border-radius:2px;background:light-dark(#FFFFFF,#0A0F1F)"></div></div>
+<div onPointerDown="{{ trimDownB }}" onPointerMove="{{ trimMove }}" onPointerUp="{{ trimUp }}" onPointerCancel="{{ trimUp }}" style="position:absolute;top:-3px;bottom:-3px;left:{{ trim.b }};width:22px;border-radius:0 10px 10px 0;background:light-dark(#3366E6,#5B8CFF);display:flex;align-items:center;justify-content:center;cursor:ew-resize;touch-action:none"><div style="width:3px;height:22px;border-radius:2px;background:light-dark(#FFFFFF,#0A0F1F)"></div></div>
+</div>
+<div style="display:flex;justify-content:space-between;padding:0 22px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;color:light-dark(#5E6068,#A3A5AD)"><span>0:00</span><span>0:24</span></div>
+</div>
+</sc-if>
+<sc-if value="{{ vT.frame }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;font-size:14.5px;font-weight:600"><span>Zoom</span><span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;font-weight:400;color:light-dark(#5E6068,#A3A5AD)">{{ vZoomLbl }}</span></div>
+<input type="range" min="100" max="180" step="1" value="{{ vZoom }}" onChange="{{ onVZoom }}" style="width:100%;margin:0;accent-color:light-dark(#3366E6,#5B8CFF)">
+<div style="font-size:13px;line-height:1.4;color:light-dark(#5E6068,#A3A5AD)">El video llena la pantalla, sin bandas negras.</div>
+</div>
+</sc-if>
+<sc-if value="{{ vT.filt }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:4px 20px">
+<sc-for list="{{ vFilters }}" as="f" hint-placeholder-count="6">
+<div onClick="{{ f.onClick }}" style="flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer">
+<div style="width:52px;height:68px;border-radius:12px;overflow:hidden;outline:{{ f.ring }};outline-offset:2px"><img src="{{ f.src }}" alt="" style="width:100%;height:100%;object-fit:cover;filter:{{ f.f }}"></div>
+<span style="font-size:12px;font-weight:{{ f.fw }};color:{{ f.fg }}">{{ f.name }}</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ vT.blur }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;font-size:14.5px;font-weight:600"><span>Desenfoque</span><span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;font-weight:400;color:light-dark(#5E6068,#A3A5AD)">{{ vBlurLbl }}</span></div>
+<input type="range" min="0" max="20" step="1" value="{{ vBlur }}" onChange="{{ onVBlur }}" style="width:100%;margin:0;accent-color:light-dark(#3366E6,#5B8CFF)">
+<div style="font-size:13px;line-height:1.4;color:light-dark(#5E6068,#A3A5AD)">Ayuda a leer los iconos sobre videos con mucho detalle.</div>
+</div>
+</sc-if>
+<sc-if value="{{ vT.speed }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;gap:8px">
+<sc-for list="{{ vSpeeds }}" as="c" hint-placeholder-count="4">
+<div onClick="{{ c.onClick }}" style="flex:1;height:44px;box-sizing:border-box;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;cursor:pointer;background:{{ c.bg }};color:{{ c.fg }};border:1px solid {{ c.bd }}">{{ c.label }}</div>
+</sc-for>
+</div>
+<div style="font-size:13px;color:light-dark(#5E6068,#A3A5AD)">{{ vSpeedNote }}</div>
+</div>
+</sc-if>
+<sc-if value="{{ vT.loop }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;padding:3px;border-radius:12px;background:light-dark(#ECEBE5,#25262B)">
+<sc-for list="{{ vLoops }}" as="o" hint-placeholder-count="2">
+<div onClick="{{ o.onClick }}" style="flex:1;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;cursor:pointer;background:{{ o.bg }};color:{{ o.fg }};box-shadow:{{ o.sh }}">{{ o.label }}</div>
+</sc-for>
+</div>
+<div onClick="{{ vFadeSw.toggle }}" style="display:flex;align-items:center;gap:14px;cursor:pointer">
+<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:600">Fundido en el corte</div><div style="font-size:13px;color:light-dark(#5E6068,#A3A5AD);margin-top:2px">Suaviza el salto al volver al inicio</div></div>
+<div style="flex:none;position:relative;width:46px;height:28px;border-radius:14px;background:{{ vFadeSw.bg }};transition:background .2s"><div style="position:absolute;top:3px;left:{{ vFadeSw.k }};width:22px;height:22px;border-radius:11px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s"></div></div>
+</div>
+</div>
+</sc-if>
+</div>
+<div style="margin:16px 20px 0;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:light-dark(#ECEBE5,#25262B)">
+<span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1;letter-spacing:normal;color:light-dark(#2449B8,#8FB0FF);font-variation-settings:'FILL' 1">eco</span>
+<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:600">Impacto en batería: {{ vImpact }}</div><div style="font-size:12.5px;color:light-dark(#5E6068,#A3A5AD);margin-top:2px">{{ vEst }}</div></div>
+</div>
+<div onClick="{{ vEcoSw.toggle }}" style="margin:4px 20px 0;display:flex;align-items:center;gap:14px;min-height:56px;cursor:pointer">
+<span style="flex:1;font-size:15px">Pausar con Ahorro de batería</span>
+<div style="flex:none;position:relative;width:46px;height:28px;border-radius:14px;background:{{ vEcoSw.bg }};transition:background .2s"><div style="position:absolute;top:3px;left:{{ vEcoSw.k }};width:22px;height:22px;border-radius:11px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s"></div></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ is.create }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="03 Crear carrusel" style="position:absolute;inset:0;display:flex;flex-direction:column;padding-top:36px;box-sizing:border-box">
+<div style="flex:none;height:56px;display:flex;align-items:center;gap:6px;padding:0 20px 0 8px">
+<div onClick="{{ cClose }}" style="width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;cursor:pointer"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1;letter-spacing:normal">close</span></div>
+<span style="flex:1;min-width:0;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:light-dark(#5E6068,#A3A5AD);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ cKicker }}</span>
+</div>
+<div style="flex:none;display:flex;gap:6px;padding:2px 20px 0">
+<sc-for list="{{ cProg }}" as="p" hint-placeholder-count="3"><div style="flex:1;height:3px;border-radius:2px;background:{{ p.bg }};transition:background .3s"></div></sc-for>
+</div>
+<div style="flex:1;overflow-y:auto;scrollbar-width:none;padding:22px 20px 24px">
+<h1 style="margin:0;font-size:38px;font-weight:500;letter-spacing:-.05em;line-height:1">{{ cTitle }}</h1>
+<p style="margin:10px 0 0;font-size:15px;line-height:1.45;color:light-dark(#5E6068,#A3A5AD);text-wrap:pretty">{{ cSub }}</p>
+
+<sc-if value="{{ cIs1 }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:16px;margin-top:22px">
+<sc-if value="{{ cShowSrc }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;padding:3px;border-radius:12px;background:light-dark(#ECEBE5,#25262B)">
+<sc-for list="{{ cSrcSeg }}" as="o" hint-placeholder-count="3">
+<div onClick="{{ o.onClick }}" style="flex:1;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;cursor:pointer;background:{{ o.bg }};color:{{ o.fg }};box-shadow:{{ o.sh }}">{{ o.label }}</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ cIsPhotos }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px">
+<sc-for list="{{ cAlbums }}" as="c" hint-placeholder-count="3">
+<div onClick="{{ c.onClick }}" style="flex:none;height:36px;box-sizing:border-box;padding:0 14px;border-radius:18px;display:flex;align-items:center;gap:7px;font-size:14px;font-weight:500;cursor:pointer;background:{{ c.bg }};color:{{ c.fg }};border:1px solid {{ c.bd }}"><span>{{ c.label }}</span><span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;opacity:.7">{{ c.count }}</span></div>
+</sc-for>
+</div>
+<div onClick="{{ cAllSw.toggle }}" style="display:flex;align-items:center;gap:14px;cursor:pointer">
+<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:600">Usar todo el álbum</div><div style="font-size:13px;color:light-dark(#5E6068,#A3A5AD);margin-top:2px">Las fotos nuevas se suman solas</div></div>
+<div style="flex:none;position:relative;width:46px;height:28px;border-radius:14px;background:{{ cAllSw.bg }};transition:background .2s"><div style="position:absolute;top:3px;left:{{ cAllSw.k }};width:22px;height:22px;border-radius:11px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s"></div></div>
+</div>
+</sc-if>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+<sc-for list="{{ cGrid }}" as="g" hint-placeholder-count="9">
+<div onClick="{{ g.onClick }}" style="position:relative;aspect-ratio:3/4;border-radius:10px;overflow:hidden;cursor:pointer;background:light-dark(#E4EBFD,#1E2742)">
+<img src="{{ g.src }}" alt="" draggable="false" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:8px;transform:scale({{ g.sc }});transition:transform .18s ease">
+<div style="position:absolute;inset:0;border-radius:10px;box-shadow:{{ g.ring }};pointer-events:none"></div>
+<div style="position:absolute;top:7px;right:7px;width:24px;height:24px;box-sizing:border-box;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;background:{{ g.bBg }};border:{{ g.bBd }};color:light-dark(#FFFFFF,#0A0F1F)">{{ g.num }}</div>
+<sc-if value="{{ g.video }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:7px;bottom:7px;display:flex;align-items:center;gap:2px;height:20px;padding:0 6px 0 3px;border-radius:6px;background:rgba(0,0,0,.45);color:#fff"><span style="font-family:'Material Symbols Rounded';font-size:14px;line-height:1;letter-spacing:normal;font-variation-settings:'FILL' 1">play_arrow</span><span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px">{{ g.dur }}</span></div></sc-if>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ cIs2 }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:28px;margin-top:24px">
+<div>
+<div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:92px;font-weight:500;letter-spacing:-.065em;line-height:.85">{{ cIntNum }}</span><span style="font-size:22px;font-weight:500;color:light-dark(#5E6068,#A3A5AD)">{{ cIntUnit }}</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:20px">
+<sc-for list="{{ cPresets }}" as="c" hint-placeholder-count="8">
+<div onClick="{{ c.onClick }}" style="height:38px;box-sizing:border-box;padding:0 14px;border-radius:19px;display:flex;align-items:center;font-size:14px;font-weight:500;cursor:pointer;background:{{ c.bg }};color:{{ c.fg }};border:1px solid {{ c.bd }};transition:all .15s">{{ c.label }}</div>
+</sc-for>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:light-dark(#5E6068,#A3A5AD)">Orden</div>
+<div style="display:flex;padding:3px;border-radius:12px;background:light-dark(#ECEBE5,#25262B)">
+<sc-for list="{{ cOrderSeg }}" as="o" hint-placeholder-count="2">
+<div onClick="{{ o.onClick }}" style="flex:1;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;cursor:pointer;background:{{ o.bg }};color:{{ o.fg }};box-shadow:{{ o.sh }}">{{ o.label }}</div>
+</sc-for>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:light-dark(#5E6068,#A3A5AD)">Transición</div>
+<div style="display:flex;padding:3px;border-radius:12px;background:light-dark(#ECEBE5,#25262B)">
+<sc-for list="{{ cTransSeg }}" as="o" hint-placeholder-count="3">
+<div onClick="{{ o.onClick }}" style="flex:1;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;cursor:pointer;background:{{ o.bg }};color:{{ o.fg }};box-shadow:{{ o.sh }}">{{ o.label }}</div>
+</sc-for>
+</div>
+</div>
+<div style="display:flex;flex-direction:column">
+<div style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:light-dark(#5E6068,#A3A5AD);margin-bottom:4px">También cambia</div>
+<sc-for list="{{ cTrigRows }}" as="r" hint-placeholder-count="4">
+<div onClick="{{ r.toggle }}" style="display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14));cursor:pointer">
+<div style="flex:none;width:40px;height:40px;border-radius:12px;background:light-dark(#ECEBE5,#25262B);display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:21px;line-height:1;letter-spacing:normal">{{ r.icon }}</span></div>
+<div style="flex:1;min-width:0"><div style="font-size:15.5px;font-weight:600">{{ r.title }}</div><div style="font-size:13px;line-height:1.35;color:light-dark(#5E6068,#A3A5AD);margin-top:2px">{{ r.desc }}</div></div>
+<div style="flex:none;position:relative;width:46px;height:28px;border-radius:14px;background:{{ r.bg }};transition:background .2s"><div style="position:absolute;top:3px;left:{{ r.k }};width:22px;height:22px;border-radius:11px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s"></div></div>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ cIs3 }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:26px;margin-top:24px">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<sc-for list="{{ cTargets }}" as="t" hint-placeholder-count="4">
+<div onClick="{{ t.onClick }}" style="padding:14px;border-radius:18px;border:1.5px solid {{ t.bd }};background:{{ t.bg }};cursor:pointer;display:flex;flex-direction:column;gap:12px;transition:all .2s">
+<div style="display:flex;gap:6px;height:78px">
+<div style="position:relative;width:36px;box-sizing:border-box;border-radius:8px;overflow:hidden;border:1.5px dashed light-dark(rgba(23,24,28,.22),rgba(241,240,236,.22));display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px">
+<sc-if value="{{ t.lockOn }}" hint-placeholder-val="{{ true }}"><img src="{{ t.lockSrc }}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></sc-if>
+<span style="position:relative;font-family:'Material Symbols Rounded';font-size:14px;line-height:1;letter-spacing:normal;color:{{ t.lockIc }}">lock</span>
+</div>
+<div style="position:relative;width:36px;box-sizing:border-box;border-radius:8px;overflow:hidden;border:1.5px dashed light-dark(rgba(23,24,28,.22),rgba(241,240,236,.22));display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px">
+<sc-if value="{{ t.homeOn }}" hint-placeholder-val="{{ true }}"><img src="{{ t.homeSrc }}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></sc-if>
+<span style="position:relative;font-family:'Material Symbols Rounded';font-size:14px;line-height:1;letter-spacing:normal;color:{{ t.homeIc }}">home</span>
+</div>
+</div>
+<div><div style="font-size:15px;font-weight:600;line-height:1.2">{{ t.label }}</div><div style="font-size:12.5px;line-height:1.35;color:light-dark(#5E6068,#A3A5AD);margin-top:4px">{{ t.desc }}</div></div>
+</div>
+</sc-for>
+</div>
+<label style="display:flex;flex-direction:column;gap:8px">
+<span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:light-dark(#5E6068,#A3A5AD)">Nombre</span>
+<input value="{{ cName }}" onChange="{{ onCName }}" style="height:54px;box-sizing:border-box;border-radius:14px;border:1px solid light-dark(rgba(23,24,28,.16),rgba(241,240,236,.18));background:light-dark(#FFFFFF,#1A1B1F);padding:0 16px;font-family:'Space Grotesk',system-ui,sans-serif;font-size:17px;font-weight:500;color:light-dark(#17181C,#F1F0EC);outline:none">
+</label>
+<div style="display:flex;flex-direction:column">
+<div onClick="{{ cDepthSw.toggle }}" style="display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14));cursor:pointer">
+<div style="flex:1;min-width:0"><div style="font-size:15.5px;font-weight:600">Profundidad en el bloqueo</div><div style="font-size:13px;color:light-dark(#5E6068,#A3A5AD);margin-top:2px">El reloj detrás del paisaje, si la foto lo permite</div></div>
+<div style="flex:none;position:relative;width:46px;height:28px;border-radius:14px;background:{{ cDepthSw.bg }};transition:background .2s"><div style="position:absolute;top:3px;left:{{ cDepthSw.k }};width:22px;height:22px;border-radius:11px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s"></div></div>
+</div>
+<div onClick="{{ cBlurSw.toggle }}" style="display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14));cursor:pointer">
+<div style="flex:1;min-width:0"><div style="font-size:15.5px;font-weight:600">Desenfocar en el inicio</div><div style="font-size:13px;color:light-dark(#5E6068,#A3A5AD);margin-top:2px">Los iconos se leen mejor</div></div>
+<div style="flex:none;position:relative;width:46px;height:28px;border-radius:14px;background:{{ cBlurSw.bg }};transition:background .2s"><div style="position:absolute;top:3px;left:{{ cBlurSw.k }};width:22px;height:22px;border-radius:11px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s"></div></div>
+</div>
+</div>
+<div style="padding:14px 16px;border-radius:14px;background:light-dark(#ECEBE5,#25262B);font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;line-height:1.5;color:light-dark(#5E6068,#A3A5AD)">{{ cSummary }}</div>
+</div>
+</sc-if>
+</div>
+<div style="flex:none;display:flex;align-items:center;gap:12px;padding:12px 20px 32px;border-top:1px solid light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14));background:light-dark(#F6F5F1,#111215)">
+<sc-if value="{{ cHasBack }}" hint-placeholder-val="{{ false }}"><div onClick="{{ cBack }}" style="flex:none;width:54px;height:54px;box-sizing:border-box;border-radius:16px;border:1px solid light-dark(rgba(23,24,28,.16),rgba(241,240,236,.18));display:flex;align-items:center;justify-content:center;cursor:pointer"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1;letter-spacing:normal">arrow_back</span></div></sc-if>
+<div style="flex:1;min-width:0;font-size:14px;color:light-dark(#5E6068,#A3A5AD)">{{ cFootNote }}</div>
+<div onClick="{{ cNext }}" style="flex:none;height:54px;padding:0 20px 0 22px;border-radius:16px;background:light-dark(#17181C,#F1F0EC);color:light-dark(#F6F5F1,#111215);display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;cursor:pointer;opacity:{{ cNextOp }}"><span>{{ cNextLabel }}</span><span style="font-family:'Material Symbols Rounded';font-size:20px;line-height:1;letter-spacing:normal">{{ cNextIcon }}</span></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ is.schedule }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="07 Horario" style="position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:36px 0 112px;box-sizing:border-box">
+<div style="display:flex;align-items:flex-end;justify-content:space-between;padding:22px 20px 0">
+<h1 style="margin:0;font-size:46px;font-weight:500;letter-spacing:-.05em;line-height:.95">Horario</h1>
+<div onClick="{{ sOnSw.toggle }}" style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:6px 0">
+<span style="font-size:14px;color:light-dark(#5E6068,#A3A5AD)">{{ sOnLbl }}</span>
+<div style="flex:none;position:relative;width:46px;height:28px;border-radius:14px;background:{{ sOnSw.bg }};transition:background .2s"><div style="position:absolute;top:3px;left:{{ sOnSw.k }};width:22px;height:22px;border-radius:11px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s"></div></div>
+</div>
+</div>
+<p style="margin:12px 20px 0;font-size:15px;line-height:1.45;color:light-dark(#5E6068,#A3A5AD);text-wrap:pretty">Cada parte del día con su carrusel. El clima y el lugar mandan sobre el horario.</p>
+<div style="padding:22px 20px 0;opacity:{{ sOp }};transition:opacity .2s">
+<div style="position:relative;height:96px;border-radius:18px;overflow:hidden;display:flex;gap:2px">
+<sc-for list="{{ daySegs }}" as="g" hint-placeholder-count="4">
+<div style="position:relative;flex:{{ g.grow }} 1 0px;min-width:0;height:100%;overflow:hidden;background:light-dark(#ECEBE5,#25262B)">
+<img src="{{ g.src }}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:{{ g.f }}">
+<div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.55),rgba(0,0,0,0) 70%)"></div>
+<div style="position:absolute;left:8px;right:4px;bottom:8px;color:#fff;white-space:nowrap;overflow:hidden">
+<div style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase">{{ g.label }}</div>
+<div style="font-size:13px;font-weight:500;margin-top:2px">{{ g.t }}</div>
+</div>
+</div>
+</sc-for>
+<div style="position:absolute;top:0;bottom:0;left:{{ nowX }};width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.2)"></div>
+<div style="position:absolute;top:8px;left:{{ nowX }};transform:translateX(-50%);padding:3px 6px;border-radius:6px;background:#fff;color:#17181C;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;font-weight:500">9:41</div>
+</div>
+<div style="display:flex;justify-content:space-between;margin-top:8px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:light-dark(#5E6068,#A3A5AD)"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+</div>
+<div onClick="{{ sunSw.toggle }}" style="margin:18px 20px 0;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:light-dark(#FFFFFF,#1A1B1F);border:1px solid light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14));cursor:pointer">
+<span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1;letter-spacing:normal;color:light-dark(#2449B8,#8FB0FF)">wb_twilight</span>
+<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:600">Seguir el sol</div><div style="font-size:13px;color:light-dark(#5E6068,#A3A5AD);margin-top:2px">Amanecer 08:12 · atardecer 17:51 · Madrid</div></div>
+<div style="flex:none;position:relative;width:46px;height:28px;border-radius:14px;background:{{ sunSw.bg }};transition:background .2s"><div style="position:absolute;top:3px;left:{{ sunSw.k }};width:22px;height:22px;border-radius:11px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s"></div></div>
+</div>
+<div style="padding:8px 20px 0">
+<sc-for list="{{ slotRows }}" as="r" hint-placeholder-count="3">
+<div onClick="{{ r.onClick }}" style="display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14));cursor:pointer">
+<div style="flex:none;width:76px"><div style="font-size:26px;font-weight:500;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums">{{ r.t }}</div><div style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:light-dark(#5E6068,#A3A5AD);margin-top:6px">{{ r.label }}</div></div>
+<img src="{{ r.src }}" alt="" style="flex:none;width:42px;height:60px;border-radius:10px;object-fit:cover">
+<div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.car }}</div><div style="font-size:13px;color:light-dark(#5E6068,#A3A5AD);margin-top:3px">{{ r.meta }}</div></div>
+<sc-if value="{{ r.now }}" hint-placeholder-val="{{ false }}"><span style="flex:none;padding:4px 8px;border-radius:8px;background:light-dark(#E4EBFD,#1E2742);color:light-dark(#2449B8,#8FB0FF);font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase">Ahora</span></sc-if>
+<span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;letter-spacing:normal;color:light-dark(#5E6068,#A3A5AD)">chevron_right</span>
+</div>
+</sc-for>
+<div onClick="{{ addSlot }}" style="margin-top:14px;height:50px;box-sizing:border-box;border-radius:14px;border:1.5px dashed light-dark(rgba(23,24,28,.25),rgba(241,240,236,.25));display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:500;color:light-dark(#5E6068,#A3A5AD);cursor:pointer"><span style="font-family:'Material Symbols Rounded';font-size:20px;line-height:1;letter-spacing:normal">add</span>Añadir franja</div>
+</div>
+<div style="padding:36px 20px 0">
+<div style="display:flex;align-items:baseline;justify-content:space-between"><h3 style="margin:0;font-size:20px;font-weight:600;letter-spacing:-.025em">Reglas</h3><span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:light-dark(#5E6068,#A3A5AD)">Tienen prioridad</span></div>
+<div style="margin-top:12px;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:light-dark(#ECEBE5,#25262B)">
+<span style="font-family:'Material Symbols Rounded';font-size:26px;line-height:1;letter-spacing:normal">cloud</span>
+<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:600">Ahora: 14° · nublado</div><div style="font-size:13px;color:light-dark(#5E6068,#A3A5AD);margin-top:2px">Madrid · actualizado hace 5 min</div></div>
+</div>
+<sc-for list="{{ ruleRows }}" as="r" hint-placeholder-count="3">
+<div onClick="{{ r.toggle }}" style="display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14));cursor:pointer">
+<div style="flex:none;width:44px;height:44px;border-radius:14px;background:light-dark(#ECEBE5,#25262B);display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;letter-spacing:normal">{{ r.icon }}</span></div>
+<div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:600">{{ r.title }}</div><div style="font-size:13px;color:light-dark(#5E6068,#A3A5AD);margin-top:3px">{{ r.desc }}</div></div>
+<div style="flex:none;position:relative;width:46px;height:28px;border-radius:14px;background:{{ r.bg }};transition:background .2s"><div style="position:absolute;top:3px;left:{{ r.k }};width:22px;height:22px;border-radius:11px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s"></div></div>
+</div>
+</sc-for>
+<div onClick="{{ addRule }}" style="margin-top:14px;height:50px;box-sizing:border-box;border-radius:14px;border:1.5px dashed light-dark(rgba(23,24,28,.25),rgba(241,240,236,.25));display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:500;color:light-dark(#5E6068,#A3A5AD);cursor:pointer"><span style="font-family:'Material Symbols Rounded';font-size:20px;line-height:1;letter-spacing:normal">add</span>Nueva regla</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ slotOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;z-index:45;display:flex;flex-direction:column;background:rgba(8,9,11,.48)">
+<div onClick="{{ closeSlot }}" style="flex:1"></div>
+<div style="background:light-dark(#FFFFFF,#1A1B1F);border-radius:28px 28px 0 0;padding:10px 20px 34px">
+<div style="display:flex;justify-content:center"><div style="width:36px;height:4px;border-radius:2px;background:light-dark(rgba(23,24,28,.2),rgba(241,240,236,.25))"></div></div>
+<div style="margin-top:18px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:light-dark(#5E6068,#A3A5AD)">{{ slotKicker }}</div>
+<h2 style="margin:6px 0 8px;font-size:28px;font-weight:500;letter-spacing:-.04em">Elige el carrusel</h2>
+<sc-for list="{{ slotOpts }}" as="o" hint-placeholder-count="5">
+<div onClick="{{ o.onClick }}" style="display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14));cursor:pointer">
+<img src="{{ o.src }}" alt="" style="flex:none;width:40px;height:56px;border-radius:9px;object-fit:cover">
+<div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:600">{{ o.name }}</div><div style="font-size:13px;color:light-dark(#5E6068,#A3A5AD);margin-top:2px">{{ o.count }}</div></div>
+<div style="width:22px;height:22px;box-sizing:border-box;border-radius:11px;border:2px solid {{ o.ring }};display:flex;align-items:center;justify-content:center"><div style="width:10px;height:10px;border-radius:5px;background:{{ o.dot }}"></div></div>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ is.settings }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="08 Ajustes" style="position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:36px 0 112px;box-sizing:border-box">
+<h1 style="margin:0;padding:22px 20px 0;font-size:46px;font-weight:500;letter-spacing:-.05em;line-height:.95">Ajustes</h1>
+<div style="margin:22px 20px 0;padding:18px;border-radius:22px;background:light-dark(#FFFFFF,#1A1B1F);border:1px solid light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14))">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+<span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:light-dark(#5E6068,#A3A5AD)">Batería · 24 h</span>
+<span style="display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:light-dark(#2449B8,#8FB0FF)"><span style="font-family:'Material Symbols Rounded';font-size:16px;line-height:1;letter-spacing:normal;font-variation-settings:'FILL' 1">eco</span>Ahorro activo</span>
+</div>
+<div style="display:flex;align-items:baseline;gap:12px;margin-top:12px"><span style="font-size:54px;font-weight:500;letter-spacing:-.055em;line-height:1">0,6 %</span><span style="font-size:13.5px;line-height:1.35;color:light-dark(#5E6068,#A3A5AD)">de la batería del día.<br>Como 4 min de pantalla.</span></div>
+<div style="display:flex;align-items:flex-end;gap:3px;height:56px;margin-top:18px">
+<sc-for list="{{ bars }}" as="b" hint-placeholder-count="24"><div style="flex:1;height:{{ b.h }};border-radius:2px;background:{{ b.bg }}"></div></sc-for>
+</div>
+<div style="display:flex;justify-content:space-between;margin-top:8px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10.5px;color:light-dark(#5E6068,#A3A5AD)"><span>10:00</span><span>16:00</span><span>22:00</span><span>04:00</span><span>Ahora</span></div>
+</div>
+<div style="padding:32px 20px 0">
+<div style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:light-dark(#5E6068,#A3A5AD)">Ahorro de batería</div>
+<div onClick="{{ lowSw.toggle }}" style="display:flex;align-items:center;gap:14px;padding:14px 0;cursor:pointer">
+<div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:600">Pausar con batería baja</div><div style="font-size:13px;color:light-dark(#5E6068,#A3A5AD);margin-top:3px">{{ lowDesc }}</div></div>
+<div style="flex:none;position:relative;width:46px;height:28px;border-radius:14px;background:{{ lowSw.bg }};transition:background .2s"><div style="position:absolute;top:3px;left:{{ lowSw.k }};width:22px;height:22px;border-radius:11px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s"></div></div>
+</div>
+<sc-if value="{{ lowOn }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;gap:8px;padding-bottom:14px">
+<sc-for list="{{ lowChips }}" as="c" hint-placeholder-count="4"><div onClick="{{ c.onClick }}" style="flex:1;height:36px;box-sizing:border-box;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;cursor:pointer;background:{{ c.bg }};color:{{ c.fg }};border:1px solid {{ c.bd }}">{{ c.label }}</div></sc-for>
+</div>
+</sc-if>
+<div onClick="{{ ecoSw.toggle }}" style="display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14));cursor:pointer">
+<div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:600">Videos en pausa con Ahorro de batería</div><div style="font-size:13px;color:light-dark(#5E6068,#A3A5AD);margin-top:3px">Se queda un fotograma fijo</div></div>
+<div style="flex:none;position:relative;width:46px;height:28px;border-radius:14px;background:{{ ecoSw.bg }};transition:background .2s"><div style="position:absolute;top:3px;left:{{ ecoSw.k }};width:22px;height:22px;border-radius:11px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s"></div></div>
+</div>
+<div onClick="{{ offSw.toggle }}" style="display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14));cursor:pointer">
+<div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:600">Cambiar solo con la pantalla apagada</div><div style="font-size:13px;color:light-dark(#5E6068,#A3A5AD);margin-top:3px">Nunca cambia mientras usas el móvil</div></div>
+<div style="flex:none;position:relative;width:46px;height:28px;border-radius:14px;background:{{ offSw.bg }};transition:background .2s"><div style="position:absolute;top:3px;left:{{ offSw.k }};width:22px;height:22px;border-radius:11px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s"></div></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px;padding:14px 0;border-top:1px solid light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14))">
+<div style="font-size:16px;font-weight:600">Calidad de video</div>
+<div style="display:flex;padding:3px;border-radius:12px;background:light-dark(#ECEBE5,#25262B)">
+<sc-for list="{{ qualSeg }}" as="o" hint-placeholder-count="3">
+<div onClick="{{ o.onClick }}" style="flex:1;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;cursor:pointer;background:{{ o.bg }};color:{{ o.fg }};box-shadow:{{ o.sh }}">{{ o.label }}</div>
+</sc-for>
+</div>
+</div>
+<div onClick="{{ wifiSw.toggle }}" style="display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14));border-bottom:1px solid light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14));cursor:pointer">
+<div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:600">Descargar solo con Wi-Fi</div><div style="font-size:13px;color:light-dark(#5E6068,#A3A5AD);margin-top:3px">Galería, videos e IA</div></div>
+<div style="flex:none;position:relative;width:46px;height:28px;border-radius:14px;background:{{ wifiSw.bg }};transition:background .2s"><div style="position:absolute;top:3px;left:{{ wifiSw.k }};width:22px;height:22px;border-radius:11px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s"></div></div>
+</div>
+</div>
+<div style="padding:32px 20px 0">
+<div style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:light-dark(#5E6068,#A3A5AD)">Accesos rápidos</div>
+<div style="margin-top:12px;position:relative;height:164px;border-radius:26px;overflow:hidden;color:#fff;background:#222">
+<img src="{{ widgetSrc }}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+<div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.58),rgba(0,0,0,.12))"></div>
+<div style="position:absolute;inset:0;padding:18px;display:flex;flex-direction:column;justify-content:space-between">
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10.5px;font-weight:500;letter-spacing:.12em">PAPER CLIFF</span><span style="font-size:12px;opacity:.9">{{ carShort }}</span></div>
+<div style="display:flex;align-items:flex-end;justify-content:space-between">
+<div><div style="font-size:13px;opacity:.9">Siguiente fondo en</div><div style="font-size:44px;font-weight:500;letter-spacing:-.05em;line-height:1;margin-top:4px;font-variant-numeric:tabular-nums">{{ cd }}</div></div>
+<div onClick="{{ skip }}" style="width:52px;height:52px;border-radius:26px;background:#fff;color:#17181C;display:flex;align-items:center;justify-content:center;cursor:pointer"><span style="font-family:'Material Symbols Rounded';font-size:26px;line-height:1;letter-spacing:normal;font-variation-settings:'FILL' 1">skip_next</span></div>
+</div>
+</div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0 16px;border-bottom:1px solid light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14))">
+<span style="font-size:14px;color:light-dark(#5E6068,#A3A5AD)">Widget 4 × 2</span>
+<div onClick="{{ addWidget }}" style="height:38px;padding:0 14px;border-radius:12px;background:light-dark(#ECEBE5,#25262B);display:flex;align-items:center;font-size:14px;font-weight:600;cursor:pointer">Añadir al inicio</div>
+</div>
+<div style="display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14))">
+<div style="flex:none;display:flex;align-items:center;gap:10px;height:56px;padding:0 16px 0 12px;border-radius:20px;background:light-dark(#E4EBFD,#1E2742);color:light-dark(#2449B8,#8FB0FF)"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;letter-spacing:normal">autorenew</span><div><div style="font-size:13px;font-weight:600;line-height:1.2">Cambiar fondo</div><div style="font-size:11.5px;line-height:1.25;opacity:.9">{{ carShort }}</div></div></div>
+<span style="flex:1;min-width:0;font-size:13px;line-height:1.35;color:light-dark(#5E6068,#A3A5AD)">Mosaico de Ajustes rápidos</span>
+<div onClick="{{ addTile }}" style="flex:none;height:38px;padding:0 14px;border-radius:12px;background:light-dark(#ECEBE5,#25262B);display:flex;align-items:center;font-size:14px;font-weight:600;cursor:pointer">Añadir</div>
+</div>
+<div onClick="{{ dblSw.toggle }}" style="display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14));cursor:pointer">
+<div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:600">Doble toque para cambiar</div><div style="font-size:13px;color:light-dark(#5E6068,#A3A5AD);margin-top:3px">En un espacio vacío del inicio</div></div>
+<div style="flex:none;position:relative;width:46px;height:28px;border-radius:14px;background:{{ dblSw.bg }};transition:background .2s"><div style="position:absolute;top:3px;left:{{ dblSw.k }};width:22px;height:22px;border-radius:11px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s"></div></div>
+</div>
+</div>
+<div style="padding:32px 20px 0">
+<div style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:light-dark(#5E6068,#A3A5AD)">Apariencia</div>
+<div style="display:flex;flex-direction:column;gap:10px;padding:14px 0;border-bottom:1px solid light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14))">
+<div style="font-size:16px;font-weight:600">Tema</div>
+<div style="display:flex;padding:3px;border-radius:12px;background:light-dark(#ECEBE5,#25262B)">
+<sc-for list="{{ themeSegApp }}" as="o" hint-placeholder-count="3">
+<div onClick="{{ o.onClick }}" style="flex:1;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;cursor:pointer;background:{{ o.bg }};color:{{ o.fg }};box-shadow:{{ o.sh }}">{{ o.label }}</div>
+</sc-for>
+</div>
+</div>
+</div>
+<div style="padding:32px 20px 0">
+<div style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:light-dark(#5E6068,#A3A5AD)">Permisos</div>
+<sc-for list="{{ permStatus }}" as="p" hint-placeholder-count="4">
+<div onClick="{{ p.onClick }}" style="display:flex;align-items:center;justify-content:space-between;min-height:52px;border-bottom:1px solid light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14));cursor:pointer"><span style="font-size:15px">{{ p.label }}</span><span style="font-size:14px;font-weight:500;color:{{ p.fg }}">{{ p.val }}</span></div>
+</sc-for>
+</div>
+<div style="padding:28px 20px 0;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.06em;color:light-dark(#5E6068,#A3A5AD)">PAPER CLIFF 1.0 · ANDROID 10+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ showNav }}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;z-index:30;left:0;right:0;bottom:0;height:86px;box-sizing:border-box;padding:8px 10px 24px;display:flex;background:light-dark(rgba(246,245,241,.94),rgba(17,18,21,.94));backdrop-filter:blur(16px);border-top:1px solid light-dark(rgba(23,24,28,.1),rgba(241,240,236,.1))">
+<sc-for list="{{ nav }}" as="t" hint-placeholder-count="4">
+<div onClick="{{ t.go }}" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer">
+<div style="width:60px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:{{ t.bg }};transition:background .2s">
+<span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;letter-spacing:normal;color:{{ t.ifg }};font-variation-settings:{{ t.fvs }}">{{ t.icon }}</span>
+</div>
+<span style="font-size:12px;font-weight:{{ t.fw }};color:{{ t.fg }}">{{ t.label }}</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;z-index:50;left:16px;right:16px;bottom:{{ toastBottom }};display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:light-dark(#17181C,#F1F0EC);color:light-dark(#F6F5F1,#111215);box-shadow:0 14px 30px -12px rgba(0,0,0,.4);font-size:14px;line-height:1.35">
+<span style="font-family:'Material Symbols Rounded';font-size:20px;line-height:1;letter-spacing:normal;font-variation-settings:'FILL' 1">check_circle</span>
+<span style="flex:1">{{ toast }}</span>
+</div>
+</sc-if>
+
+<div style="position:absolute;z-index:60;top:0;left:0;right:0;height:36px;display:flex;align-items:center;justify-content:space-between;padding:0 22px 0 26px;pointer-events:none;color:{{ sbColor }}">
+<span style="font-size:14px;font-weight:500;letter-spacing:.01em">9:41</span>
+<div style="position:absolute;left:50%;top:11px;width:14px;height:14px;margin-left:-7px;border-radius:7px;background:#050506"></div>
+<div style="display:flex;align-items:center;gap:3px">
+<span style="font-family:'Material Symbols Rounded';font-size:17px;line-height:1;letter-spacing:normal;font-variation-settings:'FILL' 1">signal_cellular_alt</span>
+<span style="font-family:'Material Symbols Rounded';font-size:17px;line-height:1;letter-spacing:normal;font-variation-settings:'FILL' 1">wifi</span>
+<span style="font-family:'Material Symbols Rounded';font-size:17px;line-height:1;letter-spacing:normal;font-variation-settings:'FILL' 1">battery_full</span>
+</div>
+</div>
+<div style="position:absolute;z-index:60;bottom:8px;left:50%;width:110px;height:4px;margin-left:-55px;border-radius:2px;background:{{ sbColor }};opacity:.5;pointer-events:none"></div>
+
+</div>
+</div>
+</div>
+
+<sc-if value="{{ showNotes }}" hint-placeholder-val="{{ true }}">
+<aside style="flex:1 1 230px;max-width:280px;display:flex;flex-direction:column;gap:20px;padding-top:6px">
+<div style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:light-dark(#5E6068,#A3A5AD)">Notas de diseño</div>
+<div style="font-size:26px;font-weight:500;letter-spacing:-.035em;line-height:1.05">{{ note.title }}</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<sc-for list="{{ note.points }}" as="p" hint-placeholder-count="3">
+<div style="display:flex;gap:12px;font-size:14.5px;line-height:1.45">
+<span style="flex:none;width:20px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;padding-top:3px">{{ p.n }}</span>
+<span style="color:light-dark(#5E6068,#A3A5AD);text-wrap:pretty">{{ p.t }}</span>
+</div>
+</sc-for>
+</div>
+<div style="display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:light-dark(#DCE4FA,#18203A)">
+<span style="font-family:'Material Symbols Rounded';font-size:20px;line-height:1;letter-spacing:normal;color:light-dark(#2449B8,#8FB0FF)">touch_app</span>
+<span style="font-size:14px;line-height:1.4">{{ note.tryIt }}</span>
+</div>
+</aside>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Sistema&quot;,&quot;Claro&quot;,&quot;Oscuro&quot;],&quot;default&quot;:&quot;Sistema&quot;,&quot;tsType&quot;:&quot;'Sistema' | 'Claro' | 'Oscuro'&quot;,&quot;section&quot;:&quot;Prototipo&quot;},&quot;speed&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Real&quot;,&quot;×30&quot;,&quot;×60&quot;],&quot;default&quot;:&quot;Real&quot;,&quot;tsType&quot;:&quot;'Real' | '×30' | '×60'&quot;,&quot;section&quot;:&quot;Prototipo&quot;},&quot;notes&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Prototipo&quot;}}">
+class Component extends DCLogic {
+  VIDEO = [1041, 1019, 1042, 1053, 1035, 1064];
+  EX = [
+    { id: 1016, name: 'Cañón', cat: 'Paisajes' }, { id: 1041, name: 'Ola', cat: 'Vivos' },
+    { id: 1002, name: 'Desde arriba', cat: 'Minimal' }, { id: 1069, name: 'Medusa', cat: 'Noche' },
+    { id: 1021, name: 'Niebla', cat: 'Minimal' }, { id: 1042, name: 'Estelas', cat: 'Vivos' },
+    { id: 1037, name: 'Bosque al sol', cat: 'Paisajes' }, { id: 1068, name: 'Azul', cat: 'Minimal' },
+    { id: 1075, name: 'Torre', cat: 'Ciudad' }, { id: 29, name: 'Cumbres', cat: 'Paisajes' },
+    { id: 1053, name: 'Espuma', cat: 'Vivos' }, { id: 1078, name: 'Ventanas', cat: 'Ciudad' },
+    { id: 1032, name: 'Delta', cat: 'Minimal' }, { id: 1022, name: 'Aurora', cat: 'Noche' },
+    { id: 1035, name: 'Cascada', cat: 'Vivos' }, { id: 1031, name: 'Vertical', cat: 'Ciudad' },
+    { id: 1036, name: 'Campamento', cat: 'Paisajes' }, { id: 1019, name: 'Tormenta', cat: 'Vivos' }
+  ];
+  ALBUMS = {
+    Viajes: [1036, 1043, 1015, 1035, 1018, 1051, 1037, 17, 1011, 1009, 1006, 1039, 1047, 1065, 1026, 1029, 1061, 1044],
+    Favoritos: [1037, 1026, 1018, 1039, 1036, 1006, 1011, 17, 1015, 1043, 1051, 1065],
+    'Cámara': [1044, 1065, 1047, 1029, 1009, 1011, 1006, 1026, 1061, 1039, 17, 1051, 1018, 1035, 1043, 1036, 1015, 1037]
+  };
+  FILTERS = [['Original', 'none'], ['Papel', 'sepia(.22) saturate(.85) brightness(1.04) contrast(.96)'], ['Mono', 'grayscale(1) contrast(1.08)'], ['Frío', 'saturate(.9) hue-rotate(-12deg) brightness(1.03)'], ['Cálido', 'sepia(.3) saturate(1.25) hue-rotate(-8deg)'], ['Noche', 'brightness(.68) contrast(1.12) saturate(.75)']];
+  DLG = {
+    photos: { icon: 'photo_library', post: ' acceda a fotos y videos de este dispositivo?', note: '', btns: [['Permitir todo', 1], ['Seleccionar fotos y videos', 1], ['No permitir', 0]] },
+    bg: { icon: 'battery_charging_full', post: ' se ejecute siempre en segundo plano?', note: 'Puede gastar algo más de batería. Puedes cambiarlo cuando quieras en Ajustes.', btns: [['Permitir', 1], ['Denegar', 0]] },
+    notif: { icon: 'notifications', post: ' te envíe notificaciones?', note: '', btns: [['Permitir', 1], ['No permitir', 0]] },
+    loc: { icon: 'location_on', post: ' acceda a la ubicación aproximada del dispositivo?', note: '', btns: [['Mientras la app está en uso', 1], ['Solo esta vez', 1], ['No permitir', 0]] }
+  };
+  NOTES = {
+    welcome: ['Bienvenida y permisos', ['Tres pasos: qué hace, qué necesita y por dónde empezar.', 'Cada permiso dice para qué sirve. Los opcionales se pueden saltar.', 'En Android cambiar el fondo no pide permiso; las fotos y el segundo plano, sí.'], 'Toca «Permitir» para ver el diálogo del sistema.'],
+    home: ['Inicio', ['El fondo actual manda: ocupa media pantalla, con el siguiente y el de después en cola.', 'La cuenta atrás es el dato principal. Pausar y cambiar ahora están a un toque.', 'Bloqueo e inicio pueden rotar carruseles distintos.'], ''],
+    create: ['Crear carrusel', ['Tres pasos cortos: fondos, ritmo y dónde se ve.', 'El orden en que tocas las fotos queda numerado: es el orden del carrusel.', '«Usar todo el álbum» mantiene el carrusel al día con fotos nuevas.'], 'Elige un intervalo y prueba «Uno distinto en cada una».'],
+    video: ['Editor de video', ['Asas de recorte grandes y la duración siempre a la vista.', 'Los fondos animados no tienen sonido; se avisa antes de que alguien lo busque.', 'El impacto en batería se recalcula con cada ajuste.'], 'Arrastra las asas azules del recorte o cambia la velocidad.'],
+    preview: ['Vista previa', ['Se ve como quedará: reloj de bloqueo o iconos de inicio encima.', 'Edición no destructiva: encuadre, filtros, desenfoque y atenuado.', 'Al aplicar se elige la pantalla: bloqueo, inicio o ambas.'], 'Activa «Profundidad» y el reloj queda detrás de la montaña.'],
+    explore: ['Explorar', ['Tipografía grande y una sola colección destacada: menos ruido, más fondo.', 'Los fondos con movimiento se marcan como VIVO.', 'La IA genera cuatro variantes ya en formato de pantalla.'], 'Toca «Generar» en la tarjeta de IA.'],
+    schedule: ['Horario', ['El día entero en una barra: tres franjas, cada una con su carrusel.', '«Seguir el sol» mueve las franjas con el amanecer y el atardecer reales.', 'Las reglas de clima y lugar tienen prioridad sobre el horario.'], 'Toca una franja para cambiar su carrusel.'],
+    settings: ['Ajustes y batería', ['La batería va primero: es la duda número uno con una app que trabaja en segundo plano.', 'Accesos rápidos: widget, mosaico de Ajustes rápidos y doble toque.', 'El tema cambia todo el prototipo, igual que el ajuste del sistema.'], 'Cambia el tema a Oscuro.']
+  };
+  stripRef = React.createRef();
+  state = {
+    screen: 'home',
+    theme: (this.props && this.props.theme) || 'Sistema',
+    cars: {
+      costa: { name: 'Costa al amanecer', ids: [1050, 1057, 1055, 1049, 16, 1041, 1061, 13, 1015, 1052, 14, 1051] },
+      calma: { name: 'Calma', ids: [1056, 1068, 1081, 1064, 1021, 1000] },
+      ciudad: { name: 'Ciudad', ids: [1031, 1048, 1067, 1075, 1076, 1047, 1078, 1029] },
+      noche: { name: 'Noche', ids: [1022, 1042, 1019, 1079, 1038, 1045] },
+      acantilados: { name: 'Acantilados', ids: [1043, 1052, 1015, 1050, 1057, 1061] }
+    },
+    idx: { costa: 3, calma: 1, ciudad: 0, noche: 0, acantilados: 0 },
+    temp: {}, edits: {},
+    lockCar: 'costa', homeCar: 'calma', target: 'lock',
+    interval: 10, order: 'Aleatorio', remaining: 462, paused: false,
+    trig: { unlock: true, dbl: true, charge: false },
+    toast: null,
+    perms: { photos: true, bg: true, notif: true, loc: true }, dialog: null, wPhase: 0,
+    cStep: 1, cEdit: null, cSrc: 'Mis fotos', cAlbum: 'Viajes', cSel: [1036, 1043, 1015, 1035, 1018, 1051, 1037, 17], cAll: false,
+    cInterval: 10, cOrder: 'Aleatorio', cTrans: 'Fundido', cTrig: { unlock: true, dbl: true, charge: false, off: true },
+    cTarget: 'distinct', cName: 'Viajes 2026', cDepth: true, cBlur: false,
+    exCat: 'Todo', ai: null, aiPrompt: 'Acantilado entre la niebla, azul profundo, minimalista', aiStyle: 'Fotográfico', aiPick: 0, aiProg: 0,
+    pvId: 1045, pvFrom: 'home', pvMode: 'lock', pvTool: 'Profundidad', pvFilter: 'Original', pvBlur: 0, pvDim: 0, pvZoom: 100, pvX: 50, pvY: 50, pvDepth: true, pvSheet: true,
+    apply: false, applyT: 'both', applyAdd: true,
+    vId: 1041, vTab: 'Recortar', vA: 0.125, vB: 0.458, vPlay: true, vSpeed: 1, vLoop: 'Repetir', vFade: true, vFilter: 'Original', vBlur: 0, vZoom: 100, vEco: true,
+    sOn: true, sSun: false, slots: { m: 'costa', t: 'ciudad', n: 'noche' }, rules: { rain: true, sun: false, home: true }, slotSheet: null,
+    low: true, lowAt: 20, ecoVideo: true, offOnly: true, quality: 'Equilibrada', wifi: true,
+    zoom: 1
+  };
+
+  componentDidMount() {
+    this.timer = setInterval(() => this.tick(), 250);
+    this.fit = () => this.setState({ zoom: Math.max(0.5, Math.min(1, (window.innerHeight - 40) / 912)) });
+    this.fit();
+    window.addEventListener('resize', this.fit);
+  }
+  componentWillUnmount() { clearInterval(this.timer); clearTimeout(this.toastT); clearTimeout(this.clickT); window.removeEventListener('resize', this.fit); }
+  componentDidUpdate(pp) { const p = this.props || {}; if (p.theme && (pp || {}).theme !== p.theme) this.setState({ theme: p.theme }); }
+
+  speed() { const v = (this.props || {}).speed || '×30'; return v === 'Real' ? 1 : v === '×60' ? 60 : 30; }
+  tick() {
+    const s = this.state, up = {};
+    this.n = (this.n || 0) + 1;
+    if (!s.paused) { const r = s.remaining - 0.25 * this.speed(); if (r <= 0) Object.assign(up, this.adv(s)); else up.remaining = r; }
+    if (s.screen === 'welcome' && this.n % 11 === 0) up.wPhase = s.wPhase + 1;
+    if (s.ai === 'loading') { const p = Math.min(100, s.aiProg + 6 + Math.random() * 6); up.aiProg = p; if (p >= 100) up.ai = 'done'; }
+    if (Object.keys(up).length) this.setState(up);
+  }
+  adv(s) {
+    const idx = { ...s.idx }, cars = { ...s.cars }, temp = { ...(s.temp || {}) };
+    [...new Set([s.lockCar, s.homeCar])].forEach(k => {
+      let ids = cars[k].ids, i = (idx[k] || 0) % ids.length;
+      if (temp[k] != null) {
+        const t = ids.indexOf(temp[k]);
+        if (t >= 0 && ids.length > 1) { ids = ids.filter((_, j) => j !== t); cars[k] = { ...cars[k], ids }; if (t <= i) i -= 1; }
+        delete temp[k];
+      }
+      idx[k] = (i + 1 + ids.length) % ids.length;
+    });
+    return { idx, cars, temp, remaining: s.interval * 60 };
+  }
+  skipNow(msg) { this.setState(s => this.adv(s)); if (msg) this.say(msg); }
+  say(msg) { clearTimeout(this.toastT); this.setState({ toast: msg }); this.toastT = setTimeout(() => this.setState({ toast: null }), 2600); }
+  go(screen, extra) { this.setState(Object.assign({ screen, toast: null, ai: null, slotSheet: null, dialog: null, apply: false }, extra || {})); }
+  flip(k) { this.setState(s => ({ [k]: !s[k] })); }
+  intLabel(m) { return m < 60 ? `${m} min` : m === 60 ? '1 h' : m < 1440 ? `${m / 60} h` : '1 día'; }
+  openPreview(id, from, extra) {
+    this.go('preview', Object.assign({ pvId: id, pvFrom: from, pvFilter: 'Original', pvBlur: 0, pvDim: 0, pvZoom: 100, pvX: 50, pvY: 50, pvDepth: id === 1045, pvTool: id === 1045 ? 'Profundidad' : 'Filtros', pvSheet: true, pvMode: 'lock' }, extra || {}));
+  }
+  pool(s) { return s.cEdit ? s.cars[s.cEdit].ids : s.cSrc === 'Mis fotos' ? this.ALBUMS[s.cAlbum] : s.cSrc === 'Galería' ? this.EX.filter(e => !this.VIDEO.includes(e.id)).map(e => e.id) : this.VIDEO; }
+  sel(s) { return s.cAll && !s.cEdit && s.cSrc === 'Mis fotos' ? this.pool(s) : s.cSel; }
+  toggleSel(id) {
+    this.setState(s => {
+      if (s.cAll && !s.cEdit && s.cSrc === 'Mis fotos') return { cAll: false, cSel: this.pool(s).filter(x => x !== id) };
+      return { cSel: s.cSel.includes(id) ? s.cSel.filter(x => x !== id) : [...s.cSel, id] };
+    });
+  }
+  startCreate() { this.go('create', { cStep: 1, cEdit: null, cSrc: 'Mis fotos', cAlbum: 'Viajes', cAll: false, cSel: [1036, 1043, 1015, 1035, 1018, 1051, 1037, 17], cName: 'Viajes 2026', cTarget: 'distinct', cInterval: 10 }); }
+  startEdit() {
+    const s = this.state, k = s.target === 'lock' ? s.lockCar : s.homeCar, c = s.cars[k];
+    this.go('create', { cStep: 2, cEdit: k, cSel: c.ids.slice(), cAll: false, cName: c.name, cInterval: s.interval, cOrder: s.order, cTrig: { ...s.trig, off: s.offOnly }, cTarget: s.lockCar === k && s.homeCar === k ? 'both' : s.lockCar === k ? 'lock' : 'home' });
+  }
+  finishCreate() {
+    const s = this.state, sel = this.sel(s);
+    if (!sel.length) return;
+    const key = s.cEdit || ('c' + Date.now()), name = (s.cName || '').trim() || 'Nuevo carrusel', T = s.cTarget;
+    this.setState(st => ({
+      cars: { ...st.cars, [key]: { name, ids: sel.slice() } },
+      idx: { ...st.idx, [key]: st.cEdit ? Math.min(st.idx[key] || 0, sel.length - 1) : 0 },
+      lockCar: T === 'home' ? st.lockCar : key,
+      homeCar: T === 'home' || T === 'both' ? key : (st.homeCar === key ? 'calma' : st.homeCar),
+      interval: st.cInterval, order: st.cOrder, remaining: st.cInterval * 60,
+      trig: { unlock: st.cTrig.unlock, dbl: st.cTrig.dbl, charge: st.cTrig.charge }, offOnly: st.cTrig.off,
+      screen: 'home', target: T === 'home' ? 'home' : 'lock', cStep: 1, cEdit: null, temp: {}
+    }));
+    this.say(s.cEdit ? `«${name}» actualizado` : `«${name}» aplicado · primer cambio en ${this.intLabel(s.cInterval)}`);
+  }
+  doApply() {
+    const s = this.state, T = s.applyT, id = s.pvId;
+    const keys = [...new Set(T === 'both' ? [s.lockCar, s.homeCar] : [T === 'lock' ? s.lockCar : s.homeCar])];
+    const f = this.FILTERS.find(x => x[0] === s.pvFilter)[1];
+    const edit = { f: `${f === 'none' ? '' : f} ${s.pvBlur ? `blur(${s.pvBlur}px)` : ''}`.trim() || 'none', s: (s.pvZoom / 100) * (s.pvBlur ? 1.06 : 1), o: `${s.pvX}% ${s.pvY}%` };
+    this.setState(st => {
+      const cars = { ...st.cars }, idx = { ...st.idx }, temp = { ...st.temp };
+      keys.forEach(k => {
+        const ids = cars[k].ids.slice(), cur = (idx[k] || 0) % ids.length, ex = ids.indexOf(id);
+        if (ex >= 0) idx[k] = ex; else { ids.splice(cur + 1, 0, id); idx[k] = cur + 1; if (!st.applyAdd) temp[k] = id; }
+        cars[k] = { ...cars[k], ids };
+      });
+      return { cars, idx, temp, edits: { ...st.edits, [id]: edit }, remaining: st.interval * 60, apply: false, screen: 'home', target: T === 'home' ? 'home' : 'lock' };
+    });
+    const where = T === 'both' ? 'bloqueo e inicio' : T === 'lock' ? 'la pantalla de bloqueo' : 'la pantalla de inicio';
+    this.say(s.applyAdd ? `Aplicado en ${where} y añadido al carrusel` : `Aplicado en ${where} hasta el próximo cambio`);
+  }
+
+  renderVals() {
+    const s = this.state, P = this.props || {};
+    const C = { ink: 'light-dark(#17181C,#F1F0EC)', ink2: 'light-dark(#5E6068,#A3A5AD)', bg: 'light-dark(#F6F5F1,#111215)', surf: 'light-dark(#FFFFFF,#1A1B1F)', surf2: 'light-dark(#ECEBE5,#25262B)', line: 'light-dark(rgba(23,24,28,.12),rgba(241,240,236,.14))', acc: 'light-dark(#3366E6,#5B8CFF)', accSoft: 'light-dark(#E4EBFD,#1E2742)', accInk: 'light-dark(#2449B8,#8FB0FF)', off: 'light-dark(#D6D5CF,#3A3B41)' };
+    const IMG = id => `img/${id}.webp`, isV = id => this.VIDEO.includes(id);
+    const pad = n => String(n).padStart(2, '0');
+    const mmss = x => { x = Math.max(0, Math.ceil(x)); const h = Math.floor(x / 3600), m = Math.floor(x % 3600 / 60), q = x % 60; return h ? `${h}:${pad(m)}:${pad(q)}` : `${pad(m)}:${pad(q)}`; };
+    const msec = x => `${Math.floor(x / 60)}:${pad(Math.round(x % 60))}`;
+    const dec = (x, d) => x.toFixed(d == null ? 1 : d).replace('.', ',');
+    const sw = (on, fn) => ({ on, bg: on ? C.acc : C.off, k: on ? '21px' : '3px', toggle: fn });
+    const seg = (list, cur, fn) => list.map(l => ({ label: l, onClick: () => fn(l), bg: l === cur ? C.surf : 'transparent', fg: l === cur ? C.ink : C.ink2, sh: l === cur ? '0 1px 3px rgba(0,0,0,.12)' : 'none' }));
+    const chip = (label, on, fn, extra) => Object.assign({ label, onClick: fn, bg: on ? C.ink : 'transparent', fg: on ? C.bg : C.ink, bd: on ? C.ink : C.line }, extra || {});
+    const fOf = n => (this.FILTERS.find(f => f[0] === n) || this.FILTERS[0])[1];
+    const fx = (name, blur) => { const f = fOf(name); return `${f === 'none' ? '' : f} ${blur ? `blur(${blur}px)` : ''}`.trim() || 'none'; };
+    const radio = on => ({ ring: on ? C.acc : C.ink2, dot: on ? C.acc : 'transparent' });
+    const scr = s.screen;
+    const is = { welcome: scr === 'welcome', perms: scr === 'perms', start: scr === 'start', home: scr === 'home', explore: scr === 'explore', create: scr === 'create', video: scr === 'video', preview: scr === 'preview', schedule: scr === 'schedule', settings: scr === 'settings' };
+    const showNav = ['home', 'explore', 'schedule', 'settings'].includes(scr);
+    const sp = this.speed();
+
+    // shell
+    const nav = [['home', 'home', 'Inicio'], ['explore', 'explore', 'Explorar'], ['schedule', 'schedule', 'Horario'], ['settings', 'settings', 'Ajustes']].map(([k, icon, label]) => {
+      const on = scr === k;
+      return { icon, label, go: () => this.go(k), bg: on ? C.accSoft : 'transparent', ifg: on ? C.accInk : C.ink2, fg: on ? C.ink : C.ink2, fw: on ? 600 : 500, fvs: on ? "'FILL' 1" : "'FILL' 0" };
+    });
+    const grp = { perms: 'welcome', start: 'welcome' };
+    const index = [['welcome', 'Bienvenida y permisos'], ['home', 'Inicio'], ['create', 'Crear carrusel'], ['video', 'Editor de video'], ['preview', 'Vista previa bloqueo / inicio'], ['explore', 'Explorar'], ['schedule', 'Horario'], ['settings', 'Ajustes y batería']].map(([k, label], i) => {
+      const on = (grp[scr] || scr) === k;
+      const go = k === 'welcome' ? () => this.go('welcome', { perms: { photos: false, bg: false, notif: false, loc: false }, wPhase: 0 })
+        : k === 'create' ? () => this.startCreate()
+        : k === 'preview' ? () => this.openPreview(1045, 'home')
+        : () => this.go(k);
+      return { n: pad(i + 1), label, go, fg: on ? C.ink : C.ink2, fw: on ? 600 : 400, mark: on ? C.acc : 'transparent' };
+    });
+    const nk = grp[scr] || scr, N = this.NOTES[nk] || this.NOTES.home;
+    const note = { title: N[0], points: N[1].map((t, i) => ({ n: pad(i + 1), t })), tryIt: nk === 'home' ? `Doble toque en el fondo grande para cambiarlo. El reloj de la demo va ${sp === 1 ? 'a tiempo real' : '×' + sp}.` : N[2] };
+
+    // home
+    const tKey = s.target === 'lock' ? s.lockCar : s.homeCar;
+    const car = s.cars[tKey], n = car.ids.length, ci = (s.idx[tKey] || 0) % n, curId = car.ids[ci];
+    const ed = id => s.edits[id] || { f: 'none', s: 1, o: '50% 50%' };
+    const stackAt = off => car.ids.map((id, i) => ({ src: IMG(id), op: i === (ci + off) % n ? 1 : 0, f: ed(id).f, s: ed(id).s, o: ed(id).o }));
+    const total = s.interval * 60, cd = mmss(s.remaining);
+    const T = s.sSun ? [8.2, 13, 17.85] : [6, 12, 19];
+    const hh = h => `${pad(Math.floor(h))}:${pad(Math.round((h % 1) * 60))}`;
+    const daySegs = [[0, T[0], 'n', 'Noche'], [T[0], T[1], 'm', 'Mañana'], [T[1], T[2], 't', 'Tarde'], [T[2], 24, 'n', '']].map(([a, b, k, label]) => {
+      const ck = s.slots[k], cc = s.cars[ck];
+      return { grow: (b - a).toFixed(3), src: IMG(cc.ids[(s.idx[ck] || 0) % cc.ids.length]), label, t: label ? hh(a) : '', f: s.sOn ? 'none' : 'grayscale(1)' };
+    });
+    const myCars = Object.keys(s.cars).map(k => {
+      const c = s.cars[k], L = k === s.lockCar, H = k === s.homeCar;
+      const badge = L && H ? 'Ambas' : L ? 'Bloqueo' : H ? 'Inicio' : '';
+      return { name: c.name, count: `${c.ids.length} fondos`, src: IMG(c.ids[(s.idx[k] || 0) % c.ids.length]), badge, hasBadge: !!badge, ring: `2px solid ${(L || H) ? C.acc : 'transparent'}`, onClick: () => { this.setState(st => st.target === 'lock' ? { lockCar: k } : { homeCar: k }); this.say(`«${c.name}» rota ahora en ${s.target === 'lock' ? 'bloqueo' : 'inicio'}`); } };
+    });
+    const trigChips = [['unlock', 'lock_open', 'Al desbloquear'], ['dbl', 'touch_app', 'Doble toque'], ['charge', 'bolt', 'Al cargar']].map(([k, ic, l]) => {
+      const on = s.trig[k];
+      return { ic, l, onClick: () => this.setState(st => ({ trig: { ...st.trig, [k]: !st.trig[k] } })), bg: on ? C.accSoft : 'transparent', fg: on ? C.accInk : C.ink2, bd: on ? 'transparent' : C.line };
+    });
+
+    // explore
+    const exItems = this.EX.filter(e => s.exCat === 'Todo' || e.cat === s.exCat);
+    const colA = [], colB = [];
+    exItems.forEach((e, i) => {
+      const k = Math.floor(i / 2), t = { src: IMG(e.id), name: e.name, video: isV(e.id), onClick: () => this.openPreview(e.id, 'explore') };
+      if (i % 2 === 0) colA.push({ ...t, h: (k % 2 ? 220 : 300) + 'px' }); else colB.push({ ...t, h: (k % 2 ? 300 : 220) + 'px' });
+    });
+    const AIRES = [1045, 1021, 1052, 1018];
+    const aiTiles = AIRES.map((id, i) => ({ src: IMG(id), op: s.ai === 'done' ? 1 : 0, bg: s.ai === 'loading' ? `repeating-linear-gradient(135deg, ${C.surf2} 0 8px, transparent 8px 16px)` : C.surf2, ring: `2px solid ${s.ai === 'done' && s.aiPick === i ? C.acc : 'transparent'}`, onClick: () => { if (this.state.ai === 'done') this.setState({ aiPick: i }); } }));
+
+    // preview
+    const pvV = isV(s.pvId), pvF = fx(s.pvFilter, s.pvBlur);
+    const pv = { src: IMG(s.pvId), pos: `${s.pvX}% ${s.pvY}%`, scale: ((s.pvZoom / 100) * (s.pvBlur ? 1.06 : 1)).toFixed(3), filter: pvF, dim: (s.pvDim / 100).toFixed(2) };
+    const pvTool = s.pvTool;
+
+    // video
+    const vLen = (s.vB - s.vA) * 24, vF = fx(s.vFilter, s.vBlur);
+    const vDur = Math.max(0.5, vLen / s.vSpeed);
+    const est = 0.12 + vLen * 0.014 + (s.vSpeed > 1 ? 0.06 : 0) + (s.vBlur ? 0.05 : 0);
+
+    // create
+    const pool = this.pool(s), sel = this.sel(s), cS = s.cStep, edit = !!s.cEdit;
+    const cNum = s.cInterval < 60 ? [s.cInterval, s.cInterval === 1 ? 'minuto' : 'minutos'] : s.cInterval === 60 ? [1, 'hora'] : s.cInterval < 1440 ? [s.cInterval / 60, 'horas'] : [1, 'día'];
+    const newSrc = IMG(sel[0] || pool[0]), otherHome = IMG(s.cars[s.homeCar === s.cEdit ? 'calma' : s.homeCar].ids[0]);
+
+    // onboarding
+    const W5 = [1050, 1022, 1043, 1055, 1041];
+    const SL = { 0: ['translateX(0px) scale(1)', 1, 3, 1], 1: ['translateX(150px) scale(.8)', 1, 2, 0], 4: ['translateX(-150px) scale(.8)', 1, 2, 0], 2: ['translateX(280px) scale(.64)', 0, 1, 0], 3: ['translateX(-280px) scale(.64)', 0, 1, 0] };
+    const prow = (base) => ([k, title, why], i) => { const ok = s.perms[k]; return { n: pad(base + i + 1), title, why, ok, btn: ok ? 'Listo' : 'Permitir', bg: ok ? 'transparent' : C.ink, fg: ok ? C.accInk : C.bg, bd: ok ? 'transparent' : C.ink, onClick: () => { if (!ok) this.setState({ dialog: k }); } }; };
+    const reqMissing = ['photos', 'bg'].filter(k => !s.perms[k]);
+    const D = s.dialog && this.DLG[s.dialog];
+
+    // schedule
+    const slotLbl = { m: 'Mañana', t: 'Tarde', n: 'Noche' };
+    const slotT = { m: T[0], t: T[1], n: T[2] };
+
+    return {
+      scheme: s.theme === 'Claro' ? 'light' : s.theme === 'Oscuro' ? 'dark' : 'light dark',
+      zoom: s.zoom, showNotes: P.notes !== false, is, showNav, nav, index, note,
+      sbColor: is.preview ? '#FFFFFF' : C.ink,
+      hasToast: !!s.toast, toast: s.toast || '', toastBottom: showNav ? '100px' : is.create ? '112px' : '28px',
+
+      // home
+      goCreate: () => this.startCreate(), goSchedule: () => this.go('schedule'), goSettings: () => this.go('settings'), editCar: () => this.startEdit(),
+      targetSeg: [['lock', 'lock', 'Bloqueo'], ['home', 'home', 'Inicio']].map(([k, icon, label]) => { const on = s.target === k; return { icon, label, onClick: () => this.setState({ target: k }), bg: on ? C.surf : 'transparent', fg: on ? C.ink : C.ink2, sh: on ? '0 1px 3px rgba(0,0,0,.12)' : 'none' }; }),
+      liveDot: s.paused ? C.ink2 : C.acc, liveLabel: s.paused ? 'En pausa' : 'En curso',
+      hero: stackAt(0), nextStack: stackAt(1), afterStack: stackAt(2),
+      heroMotion: isV(curId) ? this.kb(IMG(curId), { dur: 14, key: 'h' + curId, filter: ed(curId).f }) : null,
+      heroIsVideo: isV(curId), heroPos: `${pad(ci + 1)} / ${pad(n)}`,
+      isLockTarget: s.target === 'lock', isHomeTarget: s.target === 'home',
+      grid16: Array.from({ length: 16 }, (_, i) => ({ i })), dock4: Array.from({ length: 4 }, (_, i) => ({ i })), grid8: Array.from({ length: 8 }, (_, i) => ({ i })),
+      heroClick: () => { clearTimeout(this.clickT); this.clickT = setTimeout(() => this.openPreview(curId, 'home'), 280); },
+      heroDbl: () => { clearTimeout(this.clickT); if (this.state.trig.dbl) this.skipNow('Cambiado con doble toque'); else this.say('Activa «Doble toque» para cambiar así'); },
+      skip: () => this.skipNow(), togglePause: () => this.flip('paused'), pauseIcon: s.paused ? 'play_arrow' : 'pause',
+      nextIn: `en ${cd}`, afterIn: `en ${mmss(s.remaining + total)}`,
+      cdLabel: s.paused ? 'En pausa' : 'Próximo cambio', cd,
+      prog: `${Math.max(0, Math.min(100, (1 - s.remaining / total) * 100)).toFixed(2)}%`,
+      homeMeta: `Cada ${this.intLabel(s.interval)} · ${s.order.toLowerCase()}`, dblHint: s.trig.dbl ? 'Doble toque = cambiar' : '',
+      carTitle: s.target === 'lock' ? 'En bloqueo' : 'En inicio', carName: car.name,
+      carMeta: `${n} fondos · cada ${this.intLabel(s.interval)} · ${s.order.toLowerCase()}`,
+      carThumbs: [0, 1, 2].map(j => ({ src: IMG(car.ids[(ci + 2 - j) % n]), x: `${j * 16}px`, y: `${8 - j * 4}px` })),
+      trigChips, daySegs, nowX: `${((9 + 41 / 60) / 24 * 100).toFixed(2)}%`, myCars,
+      carShort: s.cars[s.lockCar].name,
+
+      // explore
+      cats: ['Todo', 'Vivos', 'Paisajes', 'Ciudad', 'Minimal', 'Noche'].map(c => chip(c, s.exCat === c, () => this.setState({ exCat: c }))),
+      colA, colB, gridTitle: s.exCat === 'Todo' ? 'Populares esta semana' : s.exCat, gridCount: `${exItems.length} fondos`,
+      openFeatured: () => this.openPreview(1043, 'explore'),
+      rotateFeatured: e => { if (e && e.stopPropagation) e.stopPropagation(); this.setState(st => ({ lockCar: 'acantilados', idx: { ...st.idx, acantilados: 0 }, remaining: st.interval * 60, target: 'lock' })); this.say(`«Acantilados» rota en bloqueo · cada ${this.intLabel(s.interval)}`); },
+      openAI: () => this.setState({ ai: 'form', aiProg: 0 }), closeAI: () => this.setState({ ai: null }), aiOpen: !!s.ai,
+      aiPrompt: s.aiPrompt, onPrompt: e => this.setState({ aiPrompt: e.target.value }),
+      aiStyles: ['Fotográfico', 'Pintura', 'Abstracto', '3D'].map(l => chip(l, s.aiStyle === l, () => this.setState({ aiStyle: l }))),
+      aiTiles, aiDone: s.ai === 'done',
+      aiStatus: s.ai === 'loading' ? `Generando… ${Math.round(s.aiProg)} %` : s.ai === 'done' ? '4 variantes · toca para elegir' : 'Se crean 4 variantes',
+      aiBtnLabel: s.ai === 'done' ? 'Usar este fondo' : s.ai === 'loading' ? 'Generando…' : 'Generar 4 variantes',
+      aiBtnIcon: s.ai === 'done' ? 'check' : 'auto_awesome', aiBtnOp: s.ai === 'loading' ? 0.45 : 1,
+      aiPrimary: () => { const a = this.state.ai; if (a === 'form') this.setState({ ai: 'loading', aiProg: 0 }); else if (a === 'done') this.openPreview(AIRES[this.state.aiPick], 'explore'); },
+      aiRedo: () => this.setState({ ai: 'loading', aiProg: 0 }),
+
+      // preview
+      pv, pvMotion: pvV ? this.kb(pv.src, { dur: 12, filter: pvF, zoom: s.pvZoom / 100, pos: pv.pos, key: 'pv' + s.pvId }) : null,
+      pvIsVideo: pvV, pvLock: s.pvMode === 'lock', pvHome: s.pvMode === 'home',
+      pvDepthOn: s.pvDepth && s.pvMode === 'lock' && !pvV, pvCollapsed: !s.pvSheet, pvSheetOpen: s.pvSheet,
+      pvCursor: pvTool === 'Encuadre' ? 'grab' : 'default',
+      pvDown: e => { if (this.state.pvTool !== 'Encuadre') return; const r = e.currentTarget.getBoundingClientRect(); this.pan = { x: e.clientX, y: e.clientY, px: this.state.pvX, py: this.state.pvY, w: r.width }; if (e.currentTarget.setPointerCapture) e.currentTarget.setPointerCapture(e.pointerId); },
+      pvMove: e => { const p = this.pan; if (!p) return; const k = 100 / p.w * 1.6, cl = v => Math.max(0, Math.min(100, v)); this.setState({ pvX: cl(p.px - (e.clientX - p.x) * k), pvY: cl(p.py - (e.clientY - p.y) * k) }); },
+      pvUp: () => { this.pan = null; },
+      back: () => this.go(s.pvFrom || 'home'),
+      pvSegs: [['lock', 'Bloqueo'], ['home', 'Inicio']].map(([k, label]) => { const on = s.pvMode === k; return { label, onClick: () => this.setState({ pvMode: k }), bg: on ? 'rgba(255,255,255,.94)' : 'transparent', fg: on ? '#17181C' : '#FFFFFF' }; }),
+      toggleSheet: () => this.flip('pvSheet'),
+      pvTools: [['Encuadre', 'crop'], ['Filtros', 'photo_filter'], ['Desenfoque', 'blur_on'], ['Profundidad', 'layers']].map(([label, icon]) => { const on = pvTool === label; return { label, icon, onClick: () => this.setState({ pvTool: label }), bg: on ? C.surf2 : 'transparent', fg: on ? C.ink : C.ink2 }; }),
+      pvT: { frame: pvTool === 'Encuadre', filt: pvTool === 'Filtros', blur: pvTool === 'Desenfoque', depth: pvTool === 'Profundidad' },
+      pvZoom: s.pvZoom, pvZoomLbl: `${s.pvZoom} %`, onPvZoom: e => this.setState({ pvZoom: +e.target.value }),
+      pvFrameHint: s.pvZoom > 100 ? 'Arrastra la imagen para encuadrar.' : 'Amplía y arrastra la imagen para encuadrar.',
+      pvFilters: this.FILTERS.map(([name, f]) => { const on = s.pvFilter === name; return { name, f, src: pv.src, ring: `2px solid ${on ? C.acc : 'transparent'}`, fw: on ? 600 : 400, fg: on ? C.ink : C.ink2, onClick: () => this.setState({ pvFilter: name }) }; }),
+      pvBlur: s.pvBlur, pvBlurLbl: `${s.pvBlur} px`, onPvBlur: e => this.setState({ pvBlur: +e.target.value }),
+      pvDimV: s.pvDim, pvDimLbl: `${s.pvDim} %`, onPvDim: e => this.setState({ pvDim: +e.target.value }),
+      depthSw: sw(s.pvDepth && !pvV, () => { if (!pvV) this.flip('pvDepth'); }),
+      pvDepthNote: pvV ? 'Solo disponible en fotos, no en videos.' : 'El reloj queda detrás del paisaje. Funciona mejor con horizontes despejados.',
+      openApply: () => this.setState({ apply: true }), closeApply: () => this.setState({ apply: false }), applyOpen: s.apply,
+      applyOpts: [['lock', 'lock', 'Pantalla de bloqueo'], ['home', 'home', 'Pantalla de inicio'], ['both', 'phone_android', 'Ambas pantallas']].map(([k, icon, label]) => Object.assign({ icon, label, onClick: () => this.setState({ applyT: k }) }, radio(s.applyT === k))),
+      applyAddSw: sw(s.applyAdd, () => this.flip('applyAdd')),
+      applyAddLabel: `Añadir también a «${s.cars[s.applyT === 'home' ? s.homeCar : s.lockCar].name}»`,
+      doApply: () => this.doApply(),
+
+      // video
+      vClose: () => this.go('home'),
+      vDone: () => this.openPreview(s.vId, 'video', { pvFilter: s.vFilter, pvBlur: s.vBlur, pvZoom: s.vZoom, pvTool: 'Encuadre' }),
+      vMotion: this.kb(IMG(s.vId), { dur: vDur, dir: s.vLoop === 'Ida y vuelta' ? 'alternate' : 'normal', play: s.vPlay, filter: vF, zoom: (s.vZoom / 100) * (s.vBlur ? 1.06 : 1), key: `v${s.vId}${s.vLoop}${Math.round(vDur * 10)}` }),
+      vTogglePlay: () => this.flip('vPlay'), vPaused: !s.vPlay, vLenLbl: `${dec(vLen)} s`,
+      vTabs: ['Recortar', 'Encuadre', 'Filtros', 'Desenfoque', 'Velocidad', 'Bucle'].map(l => { const on = s.vTab === l; return { label: l, onClick: () => this.setState({ vTab: l }), fw: on ? 600 : 500, fg: on ? C.ink : C.ink2, bd: on ? C.ink : 'transparent' }; }),
+      vT: { trim: s.vTab === 'Recortar', frame: s.vTab === 'Encuadre', filt: s.vTab === 'Filtros', blur: s.vTab === 'Desenfoque', speed: s.vTab === 'Velocidad', loop: s.vTab === 'Bucle' },
+      vRange: `${msec(s.vA * 24)} – ${msec(s.vB * 24)} · ${dec(vLen)} s`,
+      frames: Array.from({ length: 9 }, (_, i) => ({ src: IMG(s.vId), pos: `${44 + i * 2}% ${18 + i * 8}%` })),
+      trim: { a: `${(s.vA * 100).toFixed(2)}%`, b: `${(s.vB * 100).toFixed(2)}%`, w: `${((s.vB - s.vA) * 100).toFixed(2)}%`, rb: `${((1 - s.vB) * 100).toFixed(2)}%` },
+      vHead: React.createElement('div', { key: `${s.vA.toFixed(3)}-${s.vB.toFixed(3)}-${s.vSpeed}`, style: { position: 'absolute', top: -7, bottom: -7, width: 2, marginLeft: -1, borderRadius: 1, background: '#fff', boxShadow: '0 0 0 1px rgba(0,0,0,.35)', pointerEvents: 'none', left: `${s.vA * 100}%`, '--a': `${s.vA * 100}%`, '--b': `${s.vB * 100}%`, animation: `pcHead ${vDur}s linear infinite`, animationPlayState: s.vPlay ? 'running' : 'paused' } }),
+      stripRef: this.stripRef,
+      trimDownA: e => { this.drag = 'a'; if (e.currentTarget.setPointerCapture) e.currentTarget.setPointerCapture(e.pointerId); },
+      trimDownB: e => { this.drag = 'b'; if (e.currentTarget.setPointerCapture) e.currentTarget.setPointerCapture(e.pointerId); },
+      trimMove: e => {
+        const d = this.drag, el = this.stripRef.current; if (!d || !el) return;
+        const r = el.getBoundingClientRect(), f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), mn = 2 / 24, mx = 15 / 24;
+        this.setState(st => d === 'a' ? { vA: Math.max(0, st.vB - mx, Math.min(f, st.vB - mn)) } : { vB: Math.min(1, st.vA + mx, Math.max(f, st.vA + mn)) });
+      },
+      trimUp: () => { this.drag = null; },
+      vZoom: s.vZoom, vZoomLbl: `${s.vZoom} %`, onVZoom: e => this.setState({ vZoom: +e.target.value }),
+      vFilters: this.FILTERS.map(([name, f]) => { const on = s.vFilter === name; return { name, f, src: IMG(s.vId), ring: `2px solid ${on ? C.acc : 'transparent'}`, fw: on ? 600 : 400, fg: on ? C.ink : C.ink2, onClick: () => this.setState({ vFilter: name }) }; }),
+      vBlur: s.vBlur, vBlurLbl: `${s.vBlur} px`, onVBlur: e => this.setState({ vBlur: +e.target.value }),
+      vSpeeds: [0.5, 1, 1.5, 2].map(x => chip(`${dec(x, x % 1 ? 1 : 0)}×`, s.vSpeed === x, () => this.setState({ vSpeed: x }))),
+      vSpeedNote: `Cada vuelta dura ${dec(vDur)} s.`,
+      vLoops: seg(['Repetir', 'Ida y vuelta'], s.vLoop, l => this.setState({ vLoop: l })),
+      vFadeSw: sw(s.vFade, () => this.flip('vFade')), vEcoSw: sw(s.vEco, () => this.flip('vEco')),
+      vImpact: est < 0.3 ? 'bajo' : est < 0.45 ? 'medio' : 'alto', vEst: `≈ ${dec(est)} % por hora de pantalla encendida`,
+
+      // create
+      cClose: () => this.go('home', { cEdit: null }),
+      cKicker: edit ? `Editar · ${s.cars[s.cEdit].name}` : `Nuevo carrusel · ${cS} de 3`,
+      cProg: [1, 2, 3].map(i => ({ bg: i <= cS ? C.ink : C.line })),
+      cTitle: cS === 1 ? (edit ? 'Fondos' : 'Elige tus fondos') : cS === 2 ? 'Ritmo' : 'Dónde se ve',
+      cSub: cS === 1 ? (edit ? 'Toca para quitar o volver a añadir. El número marca el orden.' : 'Fotos, videos o colecciones. El orden en que los tocas es el orden del carrusel.') : cS === 2 ? 'Cada cuánto cambia y qué más lo dispara.' : 'Pantalla de bloqueo, de inicio o una distinta en cada una.',
+      cIs1: cS === 1, cIs2: cS === 2, cIs3: cS === 3, cShowSrc: !edit, cIsPhotos: !edit && s.cSrc === 'Mis fotos',
+      cSrcSeg: seg(['Mis fotos', 'Galería', 'Videos'], s.cSrc, l => this.setState({ cSrc: l, cAll: false })),
+      cAlbums: [['Viajes', '18'], ['Favoritos', '12'], ['Cámara', '1.204']].map(([l, c]) => chip(l, s.cAlbum === l, () => this.setState({ cAlbum: l, cAll: false }), { count: c })),
+      cAllSw: sw(s.cAll, () => this.flip('cAll')),
+      cGrid: pool.map(id => { const k = sel.indexOf(id), on = k >= 0; return { src: IMG(id), num: on ? String(k + 1) : '', ring: on ? `inset 0 0 0 3px ${C.acc}` : 'none', sc: on ? '0.92' : '1', bBg: on ? C.acc : 'rgba(0,0,0,.18)', bBd: on ? '0px solid transparent' : '1.5px solid rgba(255,255,255,.95)', video: isV(id), dur: `0:${pad(8 + (id % 13))}`, onClick: () => this.toggleSel(id) }; }),
+      cIntNum: String(cNum[0]), cIntUnit: cNum[1],
+      cPresets: [1, 5, 10, 15, 30, 60, 360, 1440].map(m => chip(this.intLabel(m), s.cInterval === m, () => this.setState({ cInterval: m }))),
+      cOrderSeg: seg(['En orden', 'Aleatorio'], s.cOrder, l => this.setState({ cOrder: l })),
+      cTransSeg: seg(['Fundido', 'Corte', 'Zoom suave'], s.cTrans, l => this.setState({ cTrans: l })),
+      cTrigRows: [['unlock', 'lock_open', 'Al desbloquear', 'Si pasó al menos 1 min desde el último cambio'], ['dbl', 'touch_app', 'Doble toque', 'En un espacio vacío de la pantalla de inicio'], ['charge', 'bolt', 'Al conectar el cargador', 'Un fondo nuevo cada vez que cargas'], ['off', 'dark_mode', 'Esperar a que se apague la pantalla', 'Nunca cambia mientras usas el móvil']].map(([k, icon, title, desc]) => Object.assign({ icon, title, desc }, sw(s.cTrig[k], () => this.setState(st => ({ cTrig: { ...st.cTrig, [k]: !st.cTrig[k] } }))))),
+      cTargets: [['both', 'Bloqueo e inicio', 'El mismo fondo en las dos', newSrc, newSrc], ['lock', 'Solo bloqueo', 'El inicio no cambia', newSrc, ''], ['home', 'Solo inicio', 'El bloqueo no cambia', '', newSrc], ['distinct', 'Uno distinto en cada una', `El inicio sigue con «${s.cars[s.homeCar === s.cEdit ? 'calma' : s.homeCar].name}»`, newSrc, otherHome]].map(([k, label, desc, a, b]) => { const on = s.cTarget === k; return { label, desc, lockOn: !!a, lockSrc: a, homeOn: !!b, homeSrc: b, lockIc: a ? '#FFFFFF' : C.ink2, homeIc: b ? '#FFFFFF' : C.ink2, bd: on ? C.ink : C.line, bg: on ? C.surf : 'transparent', onClick: () => this.setState({ cTarget: k }) }; }),
+      cName: s.cName, onCName: e => this.setState({ cName: e.target.value }),
+      cDepthSw: sw(s.cDepth, () => this.flip('cDepth')), cBlurSw: sw(s.cBlur, () => this.flip('cBlur')),
+      cSummary: `${sel.length} fondos · cada ${this.intLabel(s.cInterval)} · ${s.cOrder.toLowerCase()}`,
+      cFootNote: cS === 1 ? `${sel.length} seleccionados` : cS === 2 ? `Cada ${this.intLabel(s.cInterval)}` : '',
+      cHasBack: cS > 1, cBack: () => this.setState(st => ({ cStep: Math.max(1, st.cStep - 1) })),
+      cNext: () => { if (!sel.length) return; if (cS < 3) this.setState({ cStep: cS + 1 }); else this.finishCreate(); },
+      cNextLabel: cS < 3 ? 'Siguiente' : edit ? 'Guardar' : 'Crear y aplicar', cNextIcon: cS < 3 ? 'arrow_forward' : 'check', cNextOp: sel.length ? 1 : 0.35,
+
+      // onboarding
+      wCards: W5.map((id, i) => { const slot = ((i - s.wPhase) % 5 + 5) % 5, d = SL[slot]; return { src: IMG(id), tf: d[0], op: d[1], z: d[2], clock: d[3] }; }),
+      goPerms: () => this.go('perms'), toWelcome: () => this.go('welcome'), toPerms: () => this.go('perms'),
+      permReq: [['photos', 'Fotos y videos', 'Para crear carruseles con tus álbumes.'], ['bg', 'Segundo plano', 'Para cambiar el fondo a tiempo, aunque la app esté cerrada.']].map(prow(0)),
+      permOpt: [['notif', 'Notificaciones', 'Un aviso discreto si el carrusel se pausa.'], ['loc', 'Ubicación aproximada', 'Para las reglas por clima y lugar.']].map(prow(2)),
+      permsNextOp: reqMissing.length ? 0.4 : 1,
+      permsFoot: reqMissing.length ? `Faltan ${reqMissing.length} obligatorios` : 'Todo listo',
+      permsNext: () => { if (reqMissing.length) this.setState({ dialog: reqMissing[0] }); else this.go('start'); },
+      startOpts: [['Con mis fotos', 'Elige un álbum y crea tu primer carrusel.', 1036, false, () => this.startCreate()], ['Con una colección', 'Fondos elegidos por nosotros, listos para rotar.', 1043, false, () => this.go('explore')], ['Con un video', 'Un fondo en movimiento para bloqueo e inicio.', 1041, true, () => this.go('video')]].map(([title, desc, id, video, onClick]) => ({ title, desc, src: IMG(id), video, onClick })),
+      skipOnboarding: () => this.go('home'),
+      hasDialog: !!D,
+      dlg: D ? { icon: D.icon, post: D.post, note: D.note, hasNote: !!D.note, btns: D.btns.map(([label, g]) => ({ label, onClick: () => this.setState(st => ({ dialog: null, perms: g ? { ...st.perms, [st.dialog]: true } : st.perms })) })) } : { icon: '', post: '', note: '', hasNote: false, btns: [] },
+
+      // schedule
+      sOnSw: sw(s.sOn, () => this.flip('sOn')), sOnLbl: s.sOn ? 'Activado' : 'Desactivado', sOp: s.sOn ? 1 : 0.45,
+      sunSw: sw(s.sSun, () => this.flip('sSun')),
+      slotRows: ['m', 't', 'n'].map(k => { const c = s.cars[s.slots[k]]; return { label: slotLbl[k], t: hh(slotT[k]), car: c.name, meta: `${c.ids.length} fondos · cada ${this.intLabel(s.interval)}`, src: IMG(c.ids[0]), now: k === 'm', onClick: () => this.setState({ slotSheet: k }) }; }),
+      addSlot: () => this.say('Nueva franja: elige hora y carrusel'),
+      ruleRows: [['rain', 'rainy', 'Si llueve', 'Cambia a «Calma»'], ['sun', 'wb_sunny', 'Día despejado', 'Cambia a «Costa al amanecer»'], ['home', 'location_on', 'Al llegar a casa', 'Cambia a «Noche» · radio de 200 m']].map(([k, icon, title, desc]) => Object.assign({ icon, title, desc }, sw(s.rules[k], () => this.setState(st => ({ rules: { ...st.rules, [k]: !st.rules[k] } }))))),
+      addRule: () => this.say('Nueva regla: clima, lugar o batería'),
+      slotOpen: !!s.slotSheet, closeSlot: () => this.setState({ slotSheet: null }),
+      slotKicker: s.slotSheet ? `${slotLbl[s.slotSheet]} · desde ${hh(slotT[s.slotSheet])}` : '',
+      slotOpts: Object.keys(s.cars).map(k => { const c = s.cars[k]; return Object.assign({ name: c.name, count: `${c.ids.length} fondos`, src: IMG(c.ids[0]), onClick: () => { const sl = this.state.slotSheet; this.setState(st => ({ slots: { ...st.slots, [sl]: k }, slotSheet: null })); this.say(`${slotLbl[sl]}: «${c.name}»`); } }, radio(s.slotSheet && s.slots[s.slotSheet] === k)); }),
+
+      // settings
+      bars: [5, 6, 4, 3, 5, 7, 6, 8, 9, 7, 5, 3, 2, 1, 1, 1, 1, 1, 2, 4, 6, 7, 8, 5].map((v, i) => ({ h: `${6 + v * 5}px`, bg: i === 23 ? C.acc : 'light-dark(#C9C8C2,#45464C)' })),
+      lowSw: sw(s.low, () => this.flip('low')), lowOn: s.low, lowDesc: s.low ? `Por debajo del ${s.lowAt} %` : 'El carrusel sigue con cualquier nivel',
+      lowChips: [10, 15, 20, 30].map(x => chip(`${x} %`, s.lowAt === x, () => this.setState({ lowAt: x }))),
+      ecoSw: sw(s.ecoVideo, () => this.flip('ecoVideo')), offSw: sw(s.offOnly, () => this.flip('offOnly')), wifiSw: sw(s.wifi, () => this.flip('wifi')),
+      qualSeg: seg(['Ahorro', 'Equilibrada', 'Alta'], s.quality, l => this.setState({ quality: l })),
+      widgetSrc: IMG(s.cars[s.lockCar].ids[(s.idx[s.lockCar] || 0) % s.cars[s.lockCar].ids.length]),
+      addWidget: () => this.say('Mantén pulsado el inicio y elige Widgets › Paper Cliff'),
+      addTile: () => this.say('«Cambiar fondo» añadido a Ajustes rápidos'),
+      dblSw: sw(s.trig.dbl, () => this.setState(st => ({ trig: { ...st.trig, dbl: !st.trig.dbl } }))),
+      themeSegApp: seg(['Sistema', 'Claro', 'Oscuro'], s.theme, l => this.setState({ theme: l })),
+      permStatus: [['photos', 'Fotos y videos', 'Permitido'], ['bg', 'Segundo plano', 'Sin restricciones'], ['notif', 'Notificaciones', 'Permitidas'], ['loc', 'Ubicación', 'Mientras se usa']].map(([k, label, okTxt]) => { const ok = s.perms[k]; return { label, val: ok ? okTxt : 'Permitir', fg: ok ? C.ink2 : C.accInk, onClick: () => { if (!ok) this.setState({ dialog: k }); } }; })
+    };
+  }
+
+  kb(src, o) {
+    o = o || {};
+    return React.createElement('img', { key: o.key || src, src, alt: '', draggable: false, style: { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none', filter: o.filter || 'none', transformOrigin: o.pos || '50% 55%', '--z': o.zoom || 1, animation: `pcKen ${o.dur || 14}s ease-in-out infinite ${o.dir || 'alternate'}`, animationPlayState: o.play === false ? 'paused' : 'running' } });
+  }
+}
+</script>
+</body>
+</html>
