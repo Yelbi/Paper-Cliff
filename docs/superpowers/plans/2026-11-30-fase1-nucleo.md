@@ -16,7 +16,7 @@
 
 ## Global Constraints
 
-- **SDK:** minSdk 29, targetSdk 36, compileSdk 36. namespace y applicationId provisional `com.papercliff.app`; versionCode 1, versionName "1.0".
+- **SDK:** minSdk 29, targetSdk 36 y **compileSdk 37**. Las versiones de AndroidX del catálogo lo exigen (Fase 0, hallazgo 5). En esta laptop ya están instaladas `platforms;android-37.0` y `android-37.1`; en otra máquina se instalan con `sdkmanager`. Si alguna dependencia pide la 37.1, se fija la versión menor con la DSL de AGP 9 (`compileSdk { version = release(37) { minorApiLevel = 1 } }`). namespace y applicationId provisional `com.papercliff.app`; versionCode 1, versionName "1.0".
 - **Versiones exactas** en `gradle/libs.versions.toml`:
 
   | Paquete | Versión | Paquete | Versión |
@@ -60,12 +60,13 @@
 - **Fuera de la Fase 1 (no aparecen):** videos, Explorar y «Galería», Horario, reglas, «Hoy» y ubicación. Las pestañas Explorar y Horario muestran «Explorar llega en una próxima versión.» y «Horario llega en una próxima versión.».
 - **Git:** rama `fase1-nucleo`, un commit local por tarea con la identidad del repositorio. Push y merge solo con el visto bueno del usuario.
 - **Comandos:** desde la raíz del repositorio, `./gradlew` en Git Bash (en PowerShell, `.\gradlew.bat`). Las pruebas instrumentadas necesitan el emulador con Android 16 encendido.
-- **Requisito de la Fase 0:** antes de la Tarea 11 hay que leer `docs/superpowers/fase0-resultados.md`. Si contradice alguna de estas suposiciones, se para y se revisa con el usuario:
-  - El motor sabe si se ve en el bloqueo, por `isKeyguardLocked` al hacerse visible o por `getWallpaperFlags` en API 34+.
-  - El plan B con `setBitmap(…, FLAG_LOCK)` al recibir `SCREEN_OFF` funciona.
-  - El doble toque llega por `onTouchEvent`.
-  - `notifyColorsChanged()` con la pantalla apagada no molesta.
-  - Hay coeficientes `k` y `p` en la §8.
+- **Resultados de la Fase 0, ya incorporados a este plan** (`docs/superpowers/fase0-resultados.md`, 30/11/2026):
+  - El plan B con `setBitmap(…, FLAG_LOCK)` al recibir `SCREEN_OFF` funciona en el emulador y en el POCO. En HyperOS **es el único camino para el bloqueo**, porque aplica los fondos animados de terceros solo al inicio.
+  - El doble toque llega por `onTouchEvent` y por `onCommand("android.wallpaper.tap")`.
+  - `notifyColorsChanged()` con la pantalla apagada no da problemas.
+  - **Cambio respecto al diseño original del plan:** «visible con el bloqueo activo» **no** sirve para saber si el motor está en el bloqueo (en HyperOS ocurre durante la animación de desbloqueo). Se usa `LockPlacement` (Tarea 11), que se basa en `getWallpaperFlags()` (API 34+) o en `WallpaperManager.getWallpaperId(FLAG_LOCK)`.
+  - **Cambio:** el receptor de sucesos se registra con `RECEIVER_EXPORTED` (Tarea 12); con `NOT_EXPORTED` no llega `USER_PRESENT`.
+  - **Pendiente:** los coeficientes `k` y `p` (§8), que salen de la noche del 30/11. Hasta tenerlos, la Tarea 18 usa valores provisionales.
 
 ## Review Focus
 
@@ -503,8 +504,8 @@ class GaussianBlurTest {
     - `suspend fun advance(carouselId: Long): MediaKey?`, `suspend fun resetClock(carouselIds: Set<Long>)`
     - `suspend fun applyMedia(media: MediaKey, screens: Set<Screen>, keep: Boolean)`, `suspend fun dropMissing(carouselId: Long, media: MediaKey)`
   - `class EditRepository(db)`: `suspend fun get(m: MediaKey): Edit`, `suspend fun put(m: MediaKey, e: Edit)`, `fun observe(m: MediaKey): Flow<Edit>`
-  - `enum class LockScreenMode(val label: String) { AUTO("Automática"), ANIMATED("Animada"), STATIC("Foto fija") }`, `enum class LockPresence { UNKNOWN, ANIMATED, STATIC }`
-  - `data class Settings(val themeMode: ThemeMode = SYSTEM, val masterDoubleTap: Boolean = true, val masterScreenOffOnly: Boolean = true, val lowBatteryPause: Boolean = true, val lowBatteryThreshold: Int = 20, val lockScreenMode: LockScreenMode = AUTO, val lockPresence: LockPresence = UNKNOWN, val paused: Boolean = false, val pausedRemainingSec: Int = -1, val onboardingDone: Boolean = false)`
+  - `enum class LockScreenMode(val label: String) { AUTO("Automática"), ANIMATED("Animada"), STATIC("Foto fija") }`. No se guarda ninguna «presencia» detectada: `LockPlacement` (Tarea 11) la calcula al momento.
+  - `data class Settings(val themeMode: ThemeMode = SYSTEM, val masterDoubleTap: Boolean = true, val masterScreenOffOnly: Boolean = true, val lowBatteryPause: Boolean = true, val lowBatteryThreshold: Int = 20, val lockScreenMode: LockScreenMode = AUTO, val paused: Boolean = false, val pausedRemainingSec: Int = -1, val onboardingDone: Boolean = false)`
   - `class SettingsRepository(dataStore: DataStore<Preferences>)`: `val settings: Flow<Settings>`, `suspend fun update(f: (Settings) -> Settings)`
 - **Qué hace `assign` con cada destino:**
 
@@ -643,11 +644,11 @@ class WallpaperRendererTest {
 > Antes de empezar, leer `docs/superpowers/fase0-resultados.md` (ver «Global Constraints»).
 
 **Files:**
-- Create: `app/src/main/kotlin/com/papercliff/app/engine/{EngineModels.kt, EngineController.kt, DoubleTapDetector.kt, LockPresenceDetector.kt}`
-- Test: `app/src/test/kotlin/com/papercliff/app/engine/{EngineControllerTest.kt, DoubleTapDetectorTest.kt, LockPresenceDetectorTest.kt}`
+- Create: `app/src/main/kotlin/com/papercliff/app/engine/{EngineModels.kt, EngineController.kt, DoubleTapDetector.kt, LockPlacement.kt}`
+- Test: `app/src/test/kotlin/com/papercliff/app/engine/{EngineControllerTest.kt, DoubleTapDetectorTest.kt, LockPlacementTest.kt}`
 
 **Interfaces:**
-- Consumes: `Rhythm`, `Screen`, `Transition` y `Clock` (Tarea 4), y `LockPresence` (Tarea 8).
+- Consumes: `Rhythm`, `Screen`, `Transition` y `Clock` (Tarea 4), y `LockScreenMode` (Tarea 8).
 - Produces:
   - `enum class LockMode { ANIMATED, STATIC }`
   - `data class ScreenPlan(val carouselId: Long, val rhythm: Rhythm, val lastChangeAt: Long, val itemCount: Int)`
@@ -656,7 +657,10 @@ class WallpaperRendererTest {
   - `sealed interface EngineAction { data class Advance(val carouselIds: Set<Long>, val animate: Boolean, val transition: Transition); data class ScheduleTick(val atMillis: Long); CancelTick; NotifyColors; WriteStaticLock; data class ResetClock(val carouselIds: Set<Long>); data class BatteryPaused(val paused: Boolean) }`
   - `class EngineController(clock: Clock) { fun handle(e: EngineEvent, c: EngineConfig): List<EngineAction>; val pending: Set<Long> }`
   - `class DoubleTapDetector(slopPx: Float, timeoutMs: Long = 300, maxTapMs: Long = 250) { fun onTouch(action: Int, x: Float, y: Float, t: Long): Boolean }`
-  - `class LockPresenceDetector(initial: LockPresence) { fun onScreenOn(keyguard: Boolean); fun onVisible(keyguard: Boolean); fun onUserPresent(); val result: LockPresence }`
+  - `object LockPlacement { fun resolve(mode: LockScreenMode, sdkInt: Int, engineFlags: Int?, lockWallpaperId: Int): LockMode }`. Con `ANIMATED` o `STATIC` en el ajuste, se usa eso. Con `AUTO`:
+    - Si `sdkInt >= 34` y hay `engineFlags`: ANIMATED si incluyen `FLAG_LOCK` (2); si no, STATIC.
+    - Si no: ANIMATED si `lockWallpaperId == -1` (el bloqueo no tiene fondo propio y muestra el nuestro); si no, STATIC.
+    - Datos reales de la Fase 0: el emulador con «ambas» da flags 3; el POCO con HyperOS da flags 1 y el bloqueo tiene su propio id.
 - **Reglas** (cada una tiene su prueba en el paso 1). «Vence» quiere decir `itemCount > 1 && now − lastChangeAt ≥ interval`, sin pausa ni pausa por batería. «Espera» quiere decir `waitScreenOff || masterScreenOffOnly`.
   - **R1.** Si vence con su pantalla visible y no espera → `Advance(animate = true)`.
   - **R2.** Si vence con su pantalla visible y espera → queda en `pending` y se aplica en `ScreenOff` con `animate = false`.
@@ -672,6 +676,7 @@ class WallpaperRendererTest {
   - **R12.** Un cambio con la pantalla encendida deja los colores pendientes, y `ScreenOff` emite `NotifyColors`. Un cambio en `ScreenOff` emite `NotifyColors` en ese momento.
   - **R13.** Con `lockMode = STATIC`, el bloqueo solo avanza en `ScreenOff` y, después de ese `Advance`, emite `WriteStaticLock`.
   - **R14.** Si `now < lastChangeAt − 60 000` (el reloj fue hacia atrás) → `ResetClock`, y no vence.
+  - **R15.** Con `lockMode = STATIC`, el motor solo se ve en el inicio. Un `Visible(true, keyguard = true)` cuenta como inicio visible: en HyperOS ocurre durante la animación de desbloqueo.
 
 - [ ] **Paso 1: escribir las pruebas que fallan.** Hay una por regla, con estos nombres y lo que comprueban:
   - `dueWhileVisible_noWait_advancesAnimated` (R1)
@@ -688,6 +693,7 @@ class WallpaperRendererTest {
   - `colors_notifiedAtScreenOff` y `changeAtScreenOff_notifiesNow` (R12)
   - `staticLock_advancesOnlyAtScreenOff_thenWrites` (R13)
   - `clockBackwards_resetsLastChange` (R14)
+  - `staticLock_visibleWithKeyguard_countsAsHome` (R15)
 
   Por ejemplo:
 
@@ -705,17 +711,19 @@ class WallpaperRendererTest {
   - `farApart_false`: a 100 px con `slop` de 48.
   - `longPressThenTap_false`: el primero dura 600 ms.
 
-  `LockPresenceDetectorTest`:
-  - `visibleOnKeyguard_isAnimated`.
-  - `twoCyclesWithoutVisibleOnKeyguard_isStatic`.
-  - `oneCycle_staysUnknown`.
+  `LockPlacementTest`:
+  - `auto_api36_flagsHomeOnly_isStatic` (flags 1, el caso del POCO).
+  - `auto_api36_flagsBoth_isAnimated` (flags 3, el caso del emulador).
+  - `auto_api33_noSeparateLock_isAnimated` (`lockWallpaperId = -1`).
+  - `auto_api33_separateLock_isStatic` (`lockWallpaperId = 46`).
+  - `manual_overridesAuto` (`STATIC` con flags 3 → STATIC).
 - [ ] **Paso 2: ejecutarlas y ver que fallan.**
   - Run: `./gradlew :app:testDebugUnitTest --tests "com.papercliff.app.engine.*"`
   - Expected: no compila.
-- [ ] **Paso 3: implementar** `EngineController`, `DoubleTapDetector` y `LockPresenceDetector` con las firmas y reglas de arriba.
+- [ ] **Paso 3: implementar** `EngineController`, `DoubleTapDetector` y `LockPlacement` con las firmas y reglas de arriba.
 - [ ] **Paso 4: ejecutar y ver que pasan.**
   - Run: el comando del paso 2.
-  - Expected: 29 pruebas superadas.
+  - Expected: 32 pruebas superadas.
 - [ ] **Paso 5: commit.** `git commit -m "Lógica del motor: cuándo cambiar, disparadores, pausa, colores y plan B"`
 
 ### Task 12: El fondo animado (servicio del sistema)
@@ -727,7 +735,7 @@ class WallpaperRendererTest {
 - Test: `app/src/test/kotlin/com/papercliff/app/engine/{EngineHubTest.kt, FrameSourceTest.kt}`, `app/src/androidTest/kotlin/com/papercliff/app/engine/BitmapLoaderTest.kt`
 
 **Interfaces:**
-- Consumes: `EngineController`, `DoubleTapDetector` y `LockPresenceDetector` (Tarea 11); `WallpaperRenderer`, `EglCore` y `RenderFrame` (Tarea 10); `CarouselRepository`, `EditRepository` y `SettingsRepository` (Tarea 8); `visibleSourceRect`, `gaussianBlur` y `blurSigmaPx` (Tarea 7); `FilterName.steps()` (Tarea 6).
+- Consumes: `EngineController`, `DoubleTapDetector` y `LockPlacement` (Tarea 11); `WallpaperRenderer`, `EglCore` y `RenderFrame` (Tarea 10); `CarouselRepository`, `EditRepository` y `SettingsRepository` (Tarea 8); `visibleSourceRect`, `gaussianBlur` y `blurSigmaPx` (Tarea 7); `FilterName.steps()` (Tarea 6).
 - Produces:
   - `enum class EngineProblem { NO_ITEMS, NO_PERMISSION }`
   - `data class EngineStatus(val active: Boolean, val paused: Boolean, val batteryPaused: Boolean, val pending: Set<Screen>, val lockMode: LockMode, val problem: EngineProblem?)`
@@ -744,17 +752,21 @@ class WallpaperRendererTest {
   - `class PaperCliffWallpaperService : WallpaperService`, con el motor interno `PaperCliffEngine`, que usa `FrameSource`.
 - **Comportamiento del motor:**
   - Registra un receptor dinámico de `SCREEN_ON`, `SCREEN_OFF`, `USER_PRESENT` y `POWER_CONNECTED`, y lee `ACTION_BATTERY_CHANGED`.
+    - En API 33+ se registra con `Context.RECEIVER_EXPORTED`, porque con `NOT_EXPORTED` no llega `USER_PRESENT`, que lo envía SystemUI (Fase 0). El receptor va en el servicio, no en cada motor, para no recibir cada suceso dos veces cuando hay vista previa.
+    - `onCommand("android.wallpaper.keyguardgoingaway")` cuenta como `UserPresent`. Llega ≈1 s antes que el `USER_PRESENT` real, que se ignora si aparece en los 3 s siguientes. Así la transición coincide con la animación de desbloqueo.
+    - `onCommand("android.wallpaper.tap")` también alimenta el `DoubleTapDetector`, igual que `onTouchEvent`. Si llegan los dos para un mismo toque (con menos de 50 ms de diferencia), cuenta como uno.
   - Pasa cada suceso a `EngineController.handle` y ejecuta sus acciones:
     - `Advance` → `repo.advance` y renderizado con transición.
     - `ScheduleTick` → `Handler.postAtTime`.
     - `NotifyColors` → `notifyColorsChanged()`.
     - `WriteStaticLock` → `StaticLockWriter`.
     - `ResetClock` → `repo.resetClock`.
+  - **`LockMode`:** `LockPlacement.resolve(settings.lockScreenMode, SDK_INT, wallpaperFlags (API 34+), WallpaperManager.getWallpaperId(FLAG_LOCK))`. Se recalcula al crear el motor, al hacerse visible y en `onWallpaperFlagsChanged`.
   - **Qué carrusel dibuja:**
-    - En API 34+, si `getWallpaperFlags()` es solo `FLAG_LOCK` o solo `FLAG_SYSTEM`, eso decide la pantalla.
-    - Si tiene los dos, o en versiones anteriores, decide `isKeyguardLocked`: con el bloqueo activo, `LOCK`; si no, `HOME`.
+    - Con `LockMode.STATIC`: siempre el del inicio. El bloqueo lo lleva el plan B.
+    - Con ANIMATED en API 34+: si `getWallpaperFlags()` es solo `FLAG_LOCK` o solo `FLAG_SYSTEM`, eso decide.
+    - Con ANIMATED, si tiene los dos o en versiones anteriores: decide `isKeyguardLocked`, con el bloqueo activo `LOCK` y si no `HOME`.
     - En el inicio, si el carrusel tiene `blurOnHome`, dibuja la versión desenfocada con `blurSigmaPx(12, w)`.
-  - **`LockMode`:** `settings.lockScreenMode`, salvo que sea `AUTO`. En ese caso es `LockPresenceDetector.result`, que se guarda en `settings.lockPresence`; `UNKNOWN` cuenta como ANIMATED.
   - **Carga:** los fotogramas salen de `FrameSource.current`. Con 0 fotos → `problem = NO_ITEMS` y se dibuja un fondo liso `bg`.
   - Después de cada cambio, y al apagarse la pantalla, se llama a `FrameSource.preloadNext`. En `onSurfaceChanged` se vuelve a cargar al nuevo tamaño, porque la pantalla puede girar o cambiar en tabletas y plegables.
   - `onComputeColors` devuelve `WallpaperColors.fromBitmap` del fondo actual, a escala de 64 px.
@@ -1094,6 +1106,7 @@ class PreviewScreenshotTest { /* vista-previa-bloqueo, vista-previa-inicio y apl
 - Produces:
   - `object BatteryModel { const val K_PCT_PER_CPU_SECOND: Double; const val P_PCT_PER_SCREEN_MINUTE: Double; fun estimatePct(cpuMs: Long): Double; fun screenMinutes(pct: Double): Int }`
     - Las constantes son los valores `k` y `p` de `docs/superpowers/fase0-resultados.md` §8, copiados con 4 cifras significativas.
+    - Si la §8 aún no los tiene, se usan `K = 0.0012` (≈1 J por segundo de CPU sobre una batería de unos 23 Wh) y `P = 0.15` (el prototipo equipara 0,6 % a 4 min de pantalla). Van con el comentario `// PROVISIONAL: sustituir por fase0-resultados §8` y una línea `Ruling:` en el registro de ejecución.
   - `class UsageMeter(dao: UsageDao, clock: Clock, cpu: () -> Long = Process::getElapsedCpuTime, procStart: () -> Long = Process::getStartElapsedRealtime) { suspend fun sample(); suspend fun onChange(); fun last24h(): Flow<List<HourUsage>> }`
     - La diferencia de CPU se suma a la hora en curso. Si cambió `procStart`, la diferencia es el valor actual de CPU.
   - `data class HourUsage(val hourStart: Long, val cpuMs: Long, val changes: Int)`
@@ -1112,11 +1125,12 @@ class PreviewScreenshotTest { /* vista-previa-bloqueo, vista-previa-inicio y apl
     | Ayuda de Animada | «El bloqueo se ve con transiciones, como el inicio» |
     | Ayuda de Foto fija | «Más compatible: una foto que cambia al apagar la pantalla» |
     | Fila | «Créditos y licencias» |
+    | Debajo de «Doble toque para cambiar» | «Si tu teléfono bloquea la pantalla con doble toque, se harán las dos cosas.» (Fase 0: en HyperOS pasa con «Doble toque para bloquear» activado) |
 - **Barras:** 24, de la hora siguiente a la actual de ayer hasta la actual.
   - Altura `6 + v×5` dp, con `v = round(9 × pct/max)` y un mínimo de 1 si es mayor que 0.
   - La actual en `acc` y el resto en `barIdle`.
   - Etiquetas: cada 6 horas desde la primera, y «Ahora».
-- **Al cambiar el modo de bloqueo:** `lockPresence` vuelve a UNKNOWN y se llama a `engineHub.reload()`. Si pasa de STATIC a ANIMATED, `StaticLockWriter.clear()`.
+- **Al cambiar el modo de bloqueo:** se guarda en `settings.lockScreenMode` y se llama a `engineHub.reload()`. Si pasa a ANIMATED a mano, `StaticLockWriter.clear()`.
 - **Widget y mosaico:**
   - `addWidget()` usa `AppWidgetManager.requestPinAppWidget`; si no se puede, muestra el aviso «Mantén pulsado el inicio y elige Widgets › Paper Cliff».
   - `addTile()` usa `StatusBarManager.requestAddTileService` en API 33+ y luego avisa «Cambiar fondo» añadido a Ajustes rápidos. Por debajo de API 33 avisa «Abre Ajustes rápidos, pulsa editar y arrastra «Cambiar fondo»».
@@ -1136,7 +1150,7 @@ class UsageMeterTest {
 }
 class SettingsViewModelTest {
     @Test fun lowBatteryDesc() { assertEquals("Por debajo del 20 %", vm.ui.value.lowDesc); vm.toggleLowBattery(); assertEquals("El carrusel sigue con cualquier nivel", vm.ui.value.lowDesc) }
-    @Test fun lockMode_resetsPresence() = runTest { vm.setLockMode(LockScreenMode.STATIC); assertEquals(LockPresence.UNKNOWN, settings.first().lockPresence) }
+    @Test fun lockMode_persistsAndReloadsEngine() = runTest { vm.setLockMode(LockScreenMode.STATIC); assertEquals(LockScreenMode.STATIC, settings.first().lockScreenMode); assertEquals(1, hub.reloads) }
     @Test fun theme_persists() = runTest { vm.setTheme(ThemeMode.DARK); assertEquals(ThemeMode.DARK, settings.first().themeMode) }
 }
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w412dp-h892dp-xhdpi")
