@@ -51,6 +51,15 @@ class CarouselRepository(
     }
 
     /**
+     * Prueba: se ejecuta entre la lectura previa (fuera de la transacción) y la transacción,
+     * para provocar de forma determinista una escritura concurrente.
+     */
+    @androidx.annotation.VisibleForTesting
+    internal var onGapForTest: (suspend () -> Unit)? = null
+
+    private suspend fun gap() { onGapForTest?.invoke() }
+
+    /**
      * Guarda el carrusel y adapta su rotación a la lista nueva. Los elementos de un álbum se
      * consultan a [MediaRepository] ANTES de abrir la transacción; si esa consulta lanza una
      * excepción, se propaga y no se escribe nada.
@@ -81,20 +90,24 @@ class CarouselRepository(
     /**
      * Elementos del carrusel: los del álbum (vía [MediaRepository], que puede tardar y lanzar
      * excepciones, p. ej. permiso revocado) o su lista propia. Nunca se llama dentro de una
-     * transacción de Room: las rutas con transacción lo resuelven antes y pasan el resultado.
+     * transacción de Room.
      */
     suspend fun resolvedItems(c: Carousel): List<MediaKey> =
         c.album?.let { media.items(it) } ?: c.items
 
     // ---------- asignación ----------
-    // En todas las operaciones con transacción, la consulta a la galería se hace antes de abrirla
-    // (si lanza, la excepción se propaga y el estado queda intacto) y el bloque transaccional
-    // solo toca la base de datos.
+    // Regla común de todas las operaciones con transacción:
+    //  1. Fuera: se consulta a la galería la lista de los álbumes implicados (`Resolved`, por álbum).
+    //     Si lanza (p. ej. SecurityException) la excepción se propaga y no se escribe nada.
+    //  2. Dentro: solo se toca la BD. Los carruseles se releen frescos (items, ritmo y álbum) y de
+    //     fuera solo se usa la lista del álbum. Si un carrusel fresco tiene un álbum para el que no
+    //     hay lista resuelta, no se reconcilia ni se reescribe su rotación (queda intacta).
 
     suspend fun assign(carouselId: Long, target: Target) {
-        val c = get(carouselId) ?: return
-        val pre = preResolve(c, assignedCarouselIds())
+        val pre = preResolve(albumsOf(setOf(carouselId) + assignedCarouselIds()))
+        gap()
         db.withTransaction {
+            val c = get(carouselId) ?: return@withTransaction
             ensureState(c, pre)
             val ref = ScreenAssignment.CarouselRef(carouselId)
             val lock = assignmentOf(Screen.LOCK)
@@ -120,9 +133,10 @@ class CarouselRepository(
     }
 
     suspend fun assignScreen(screen: Screen, carouselId: Long) {
-        val c = get(carouselId) ?: return
-        val pre = preResolve(c)
+        val pre = preResolve(albumsOf(setOf(carouselId)))
+        gap()
         db.withTransaction {
+            val c = get(carouselId) ?: return@withTransaction
             ensureState(c, pre)
             put(screen, ScreenAssignment.CarouselRef(carouselId))
         }
@@ -145,7 +159,7 @@ class CarouselRepository(
     suspend fun current(screen: Screen): MediaKey? {
         val a = assignmentOf(screen)
         val ref = a as? ScreenAssignment.CarouselRef ?: return currentOf(a, emptyMap())
-        return currentOf(a, preResolve(null, setOf(ref.carouselId)))
+        return currentOf(a, preResolve(albumsOf(setOf(ref.carouselId))))
     }
 
     // ---------- rotación ----------
@@ -153,12 +167,15 @@ class CarouselRepository(
     /**
      * Avanza la rotación. La lista del álbum se consulta antes de la transacción: si la galería
      * lanza (p. ej. `SecurityException`), la excepción se propaga y el estado queda sin cambios.
+     * Dentro se relee el carrusel; si su álbum cambió desde la consulta, no avanza y devuelve null.
      */
     suspend fun advance(carouselId: Long): MediaKey? {
-        val c = get(carouselId) ?: return null
-        val items = resolvedItems(c)
-        if (items.isEmpty()) return null
+        val pre = preResolve(albumsOf(setOf(carouselId)))
+        gap()
         return db.withTransaction {
+            val c = get(carouselId) ?: return@withTransaction null
+            val items = itemsOf(c, pre) ?: return@withTransaction null
+            if (items.isEmpty()) return@withTransaction null
             val state = rotDao.get(carouselId)?.toState()
                 ?: Rotation.start(carouselId, items, c.rhythm.order, clock.now())
             val reconciled = Rotation.reconcile(state, items, c.rhythm.order)
@@ -175,7 +192,8 @@ class CarouselRepository(
 
     suspend fun applyMedia(media: MediaKey, screens: Set<Screen>, keep: Boolean) {
         val ids = assignDao.all().filter { it.screen in screens }.mapNotNull { it.carouselId }.toSet()
-        val pre = preResolve(null, ids)
+        val pre = preResolve(albumsOf(ids))
+        gap()
         db.withTransaction {
             for (screen in screens) {
                 val a = assignmentOf(screen)
@@ -184,8 +202,9 @@ class CarouselRepository(
                     put(screen, ScreenAssignment.Fixed(media))
                     continue
                 }
-                val state = ensureState(c, pre)
-                val items = itemsOf(c, pre)
+                // Álbum sin lista resuelta (la asignación cambió tras la consulta): no se toca su rotación.
+                val items = itemsOf(c, pre) ?: continue
+                val state = ensureState(c, pre) ?: continue
                 val updated = Rotation.applyMedia(Rotation.reconcile(state, items, c.rhythm.order), media, keep, clock.now())
                 rotDao.put(updated.toEntity())
                 // Con «conservar» la foto también entra en la lista del carrusel (los de álbum se alimentan del álbum).
@@ -201,13 +220,14 @@ class CarouselRepository(
     }
 
     suspend fun dropMissing(carouselId: Long, media: MediaKey) {
-        val c = get(carouselId) ?: return
-        val items = resolvedItems(c).filter { it != media }
+        val pre = preResolve(albumsOf(setOf(carouselId)))
+        gap()
         db.withTransaction {
+            val c = get(carouselId) ?: return@withTransaction
+            val items = (itemsOf(c, pre) ?: return@withTransaction).filter { it != media }
             if (c.album == null) {
-                val kept = c.items.filter { it != media }
                 carouselDao.clearItems(carouselId)
-                carouselDao.insertItems(kept.mapIndexed { i, m -> CarouselItemEntity(carouselId = carouselId, position = i, mediaKey = m.value) })
+                carouselDao.insertItems(items.mapIndexed { i, m -> CarouselItemEntity(carouselId = carouselId, position = i, mediaKey = m.value) })
             }
             val row = rotDao.get(carouselId) ?: return@withTransaction
             var state = row.toState()
@@ -218,27 +238,29 @@ class CarouselRepository(
 
     // ---------- internos ----------
 
-    /** Elementos ya resueltos por carrusel; se calculan fuera de la transacción. */
-    private fun itemsOf(c: Carousel, pre: Resolved): List<MediaKey> =
-        pre[c.id] ?: if (c.album == null) c.items else emptyList()
+    /**
+     * Elementos de [c] con datos frescos: su lista propia, o la del álbum si ya estaba resuelta
+     * para ESE álbum. Sin lista resuelta devuelve null (el llamador no debe tocar su rotación).
+     */
+    private fun itemsOf(c: Carousel, pre: Resolved): List<MediaKey>? =
+        c.album?.let { pre[it] } ?: if (c.album == null) c.items else null
 
-    /** Resuelve (fuera de la transacción) los elementos de [first] y de los carruseles [ids]. */
-    private suspend fun preResolve(first: Carousel?, ids: Set<Long> = emptySet()): Resolved {
-        val out = HashMap<Long, List<MediaKey>>()
-        first?.let { out[it.id] = resolvedItems(it) }
-        for (id in ids) {
-            if (id in out) continue
-            get(id)?.let { out[id] = resolvedItems(it) }
-        }
-        return out
-    }
+    /** Álbumes de los carruseles [ids] (lectura de BD, sin galería). */
+    private suspend fun albumsOf(ids: Set<Long>): Set<AlbumRef> =
+        ids.mapNotNull { get(it)?.album }.toSet()
+
+    /** Consulta a la galería, fuera de cualquier transacción, la lista de cada álbum. */
+    private suspend fun preResolve(albums: Set<AlbumRef>): Resolved =
+        albums.associateWith { media.items(it) }
 
     private suspend fun assignedCarouselIds(): Set<Long> =
         assignDao.all().mapNotNull { it.carouselId }.toSet()
 
-    private suspend fun ensureState(c: Carousel, pre: Resolved): RotationState {
+    /** Estado de rotación de [c]; lo crea si falta. Null si faltara y no hay lista resuelta. */
+    private suspend fun ensureState(c: Carousel, pre: Resolved): RotationState? {
         rotDao.get(c.id)?.let { return it.toState() }
-        val s = Rotation.start(c.id, itemsOf(c, pre), c.rhythm.order, clock.now())
+        val items = itemsOf(c, pre) ?: return null
+        val s = Rotation.start(c.id, items, c.rhythm.order, clock.now())
         rotDao.put(s.toEntity())
         return s
     }
@@ -263,14 +285,14 @@ class CarouselRepository(
             val c = get(a.carouselId)
             if (c == null) null else {
                 val state = rotDao.get(c.id)?.toState()
-                    ?: Rotation.start(c.id, itemsOf(c, pre), c.rhythm.order, clock.now())
-                Rotation.current(state)
+                    ?: itemsOf(c, pre)?.let { Rotation.start(c.id, it, c.rhythm.order, clock.now()) }
+                state?.let { Rotation.current(it) }
             }
         }
     }
 }
 
-private typealias Resolved = Map<Long, List<MediaKey>>
+private typealias Resolved = Map<AlbumRef, List<MediaKey>>
 
 // ---------- mapeos ----------
 

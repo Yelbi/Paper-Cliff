@@ -10,6 +10,7 @@ import com.papercliff.app.domain.Carousel
 import com.papercliff.app.domain.MediaKey
 import com.papercliff.app.domain.Order
 import com.papercliff.app.domain.Rhythm
+import com.papercliff.app.domain.RotationState
 import com.papercliff.app.domain.Screen.HOME
 import com.papercliff.app.domain.Screen.LOCK
 import com.papercliff.app.domain.ScreenAssignment
@@ -193,5 +194,50 @@ class CarouselRepositoryTest {
         repo.dropMissing(id, MediaKey("p3"))
         repo.current(LOCK)
         assertFalse(inTx)
+    }
+
+    @Test fun dropMissing_concurrentAppend_isNotLost() = runTest {
+        val id = carousel("A", keys(3))
+        repo.assignScreen(LOCK, id)
+        repo.onGapForTest = {
+            repo.onGapForTest = null
+            val fresh = repo.get(id)!!
+            repo.save(fresh.copy(items = fresh.items + MediaKey("m4")))
+        }
+        repo.dropMissing(id, MediaKey("m2"))
+        assertEquals(listOf("m1", "m3", "m4"), repo.get(id)!!.items.map { it.value })
+    }
+
+    @Test fun applyMedia_assignmentChangedToUnresolvedAlbum_keepsItsRotation() = runTest {
+        val ref = AlbumRef.Bucket(7, "Playa")
+        media.albumItems[ref] = keys(3, "p")
+        val a = carousel("A", keys(2, "a"))
+        val album = repo.save(Carousel(name = "Playa", rhythm = inOrder, album = ref))
+        repo.assignScreen(LOCK, a)
+        repo.assignScreen(HOME, album)
+        repo.advance(album) // p2
+        val before = repo.observeRotations().first()[album]
+        repo.onGapForTest = {
+            repo.onGapForTest = null
+            repo.assignScreen(LOCK, album) // la asignación cambia tras la lectura previa
+        }
+        repo.applyMedia(MediaKey("x"), setOf(LOCK), keep = true)
+        assertEquals(before, repo.observeRotations().first()[album])
+        assertEquals(CarouselRef(album), repo.observeAssignments().first()[LOCK])
+    }
+
+    @Test fun advance_albumChangedDuringGap_doesNotAdvance() = runTest {
+        val ref = AlbumRef.Bucket(7, "Playa")
+        media.albumItems[ref] = keys(3, "p")
+        val id = repo.save(Carousel(name = "Playa", rhythm = inOrder, album = ref))
+        repo.assignScreen(LOCK, id)
+        var afterSave: RotationState? = null
+        repo.onGapForTest = {
+            repo.onGapForTest = null
+            repo.save(repo.get(id)!!.copy(album = AlbumRef.Favorites))
+            afterSave = repo.observeRotations().first()[id]
+        }
+        assertEquals(null, repo.advance(id))
+        assertEquals(afterSave, repo.observeRotations().first()[id])
     }
 }
