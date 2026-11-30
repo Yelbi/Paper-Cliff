@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sonda</string>
+    <string name="sonda_descripcion">Sonda de Paper Cliff: registra cómo trata tu teléfono los fondos animados.</string>
+</resources>
