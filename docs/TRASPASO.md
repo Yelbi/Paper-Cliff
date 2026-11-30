@@ -8,9 +8,7 @@
 - Planes escritos:
   - [Fase 0, sonda](superpowers/plans/2026-11-30-fase0-sonda.md)
   - [Fase 1, núcleo](superpowers/plans/2026-11-30-fase1-nucleo.md)
-- Falta que el usuario elija cómo se ejecutan.
-- **Todavía no hay código.**
-- Siguiente paso: la Fase 0, una prueba en el POCO conectado por USB.
+- El estado al día (qué tareas están hechas y cuál sigue) está en `CLAUDE.md`, en «Estado» y «Siguiente paso».
 
 ## Qué hay en el repositorio
 
