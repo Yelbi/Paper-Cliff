@@ -16,9 +16,10 @@ import kotlinx.coroutines.withContext
 /**
  * Galería real vía MediaStore (solo imágenes en la Fase 1).
  *
- * `albums()` devuelve una lista vacía si no hay acceso. `items()` NO traga la
- * `SecurityException` que lanza MediaStore cuando se revocó el permiso: se propaga
- * para que quien la llama (CarouselRepository) decida qué hacer.
+ * `albums()` devuelve una lista vacía si no hay acceso. `items()` y `exists()` nunca
+ * informan de un álbum vacío ni de una foto inexistente por falta de permiso: con acceso
+ * NONE lanzan `SecurityException` (MediaStore no la lanza por sí solo en Android 10+,
+ * devuelve un cursor vacío). Con acceso PARTIAL devuelven lo que es visible.
  */
 class MediaStoreRepository(context: Context) : MediaRepository {
     private val appContext = context.applicationContext
@@ -79,7 +80,13 @@ class MediaStoreRepository(context: Context) : MediaRepository {
         orderAlbums(buckets, favs.size, favs.firstOrNull()?.let { key(it.id) })
     }
 
+    private suspend fun requireAccess() {
+        if (access() == MediaAccess.NONE) throw SecurityException("Sin permiso de fotos")
+    }
+
+    /** @throws SecurityException si no hay permiso de fotos (nunca devuelve vacío por eso). */
     override suspend fun items(ref: AlbumRef): List<MediaKey> = withContext(Dispatchers.IO) {
+        requireAccess()
         val rows = when (ref) {
             is AlbumRef.Bucket -> query("${MediaStore.Images.Media.BUCKET_ID} = ${ref.id}")
             AlbumRef.Favorites -> favoritesSelection()?.let { query(it) }.orEmpty()
@@ -87,7 +94,9 @@ class MediaStoreRepository(context: Context) : MediaRepository {
         rows.sortedWith(compareByDescending<Row> { it.taken }.thenByDescending { it.id }).map { key(it.id) }
     }
 
+    /** @throws SecurityException si no hay permiso de fotos (nunca devuelve false por eso). */
     override suspend fun exists(m: MediaKey): Boolean = withContext(Dispatchers.IO) {
+        requireAccess()
         try {
             resolver.query(Uri.parse(m.value), arrayOf(MediaStore.Images.Media._ID), null, null, null)
                 ?.use { it.count > 0 } ?: false
