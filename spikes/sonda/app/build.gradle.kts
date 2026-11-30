@@ -20,3 +20,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
+
+dependencies {
+    // Solo por FileProvider, para exportar el registro.
+    implementation("androidx.core:core:1.17.0")
+}
