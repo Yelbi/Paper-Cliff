@@ -77,7 +77,7 @@
 
 ---
 
-### Tarea 1: Esqueleto del proyecto
+### Task 1: Esqueleto del proyecto
 
 **Files:**
 - Create: `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `gradle/libs.versions.toml`, `gradle/wrapper/gradle-wrapper.properties`, `gradlew`, `gradlew.bat`
@@ -116,7 +116,7 @@ class SmokeTest {
   - Además, `./gradlew :app:assembleDebug` termina con `BUILD SUCCESSFUL`.
 - [ ] **Paso 5: commit.** `git add -A && git commit -m "Esqueleto de la app Paper Cliff"`
 
-### Tarea 2: Colores, tipografías, tema e iconos
+### Task 2: Colores, tipografías, tema e iconos
 
 **Files:**
 - Create: `app/src/main/res/font/space_grotesk.ttf` (la variable), `jetbrains_mono_regular.ttf`, `jetbrains_mono_medium.ttf`, `material_symbols_rounded.ttf`
@@ -187,7 +187,7 @@ class PcThemeTest {
   - Expected: 2 pruebas superadas.
 - [ ] **Paso 5: commit.** `git commit -am "Tema: colores, tipografías e iconos del prototipo"` (añadiendo antes los archivos nuevos)
 
-### Tarea 3: Prototipo de referencia de la Fase 1, capturas y comparador
+### Task 3: Prototipo de referencia de la Fase 1, capturas y comparador
 
 **Files:**
 - Create: `design/fase1-referencia.dc.html` (copia de `design/Paper Cliff.dc.html` con los cambios del paso 1)
@@ -264,7 +264,7 @@ class ReferenceCompareTest {
   - Expected: 4 pruebas superadas.
 - [ ] **Paso 7: commit.** `git add design tools app/src/test && git commit -m "Referencias del prototipo para la Fase 1 y comparador de capturas"`
 
-### Tarea 4: Modelo de dominio y formatos
+### Task 4: Modelo de dominio y formatos
 
 **Files:**
 - Create: `app/src/main/kotlin/com/papercliff/app/domain/Model.kt`
@@ -326,7 +326,7 @@ class FormatsTest {
   - Expected: 7 pruebas superadas.
 - [ ] **Paso 5: commit.** `git commit -m "Modelo de dominio y formatos del prototipo"` (con `git add` de los archivos nuevos)
 
-### Tarea 5: Rotación de los carruseles
+### Task 5: Rotación de los carruseles
 
 **Files:**
 - Create: `app/src/main/kotlin/com/papercliff/app/domain/Rotation.kt`
@@ -378,7 +378,7 @@ class RotationTest {
   - Expected: 10 pruebas superadas.
 - [ ] **Paso 5: commit.** `git commit -m "Rotación: orden, aleatorio sin repetir, temporales y reconciliación"`
 
-### Tarea 6: Filtros con las matrices de CSS y la referencia de Chrome
+### Task 6: Filtros con las matrices de CSS y la referencia de Chrome
 
 **Files:**
 - Create: `tools/referencia/filtros.mjs`, `app/src/test/resources/filtros-chrome.json`
@@ -429,7 +429,7 @@ class CssFiltersTest {
   - Expected: 4 pruebas superadas.
 - [ ] **Paso 6: commit.** `git commit -m "Filtros del prototipo como matrices de color, contrastados con Chrome"`
 
-### Tarea 7: Encuadre y desenfoque
+### Task 7: Encuadre y desenfoque
 
 **Files:**
 - Create: `app/src/main/kotlin/com/papercliff/app/render/{EditTransform.kt, GaussianBlur.kt}`
@@ -471,7 +471,7 @@ class GaussianBlurTest {
   - Expected: 9 pruebas superadas.
 - [ ] **Paso 5: commit.** `git commit -m "Encuadre como en CSS y desenfoque gaussiano"`
 
-### Tarea 8: Datos: Room, DataStore y repositorios
+### Task 8: Datos: Room, DataStore y repositorios
 
 **Files:**
 - Create: `app/src/main/kotlin/com/papercliff/app/data/{PaperCliffDb.kt, Entities.kt, Daos.kt, Converters.kt, CarouselRepository.kt, EditRepository.kt, SettingsRepository.kt}`, `app/src/main/kotlin/com/papercliff/app/media/MediaRepository.kt` (solo la interfaz y sus tipos; la implementación es de la Tarea 9)
@@ -548,7 +548,7 @@ class SettingsRepositoryTest { @Test fun defaults_matchSpec() = runTest { assert
   - Expected: 10 pruebas superadas y `app/schemas/…/1.json` generado.
 - [ ] **Paso 5: commit.** `git commit -m "Datos: Room, DataStore y repositorios"` (incluido `app/schemas`)
 
-### Tarea 9: Galería del teléfono
+### Task 9: Galería del teléfono
 
 **Files:**
 - Create: `app/src/main/kotlin/com/papercliff/app/media/{MediaStoreRepository.kt, MediaPermissions.kt, AlbumOrder.kt}`
@@ -598,7 +598,7 @@ class AlbumOrderTest {
   - Expected: 5 pruebas JVM y 1 instrumentada superadas.
 - [ ] **Paso 5: commit.** `git commit -m "Galería del teléfono: álbumes, Favoritos y permisos"`
 
-### Tarea 10: Renderizador OpenGL compartido
+### Task 10: Renderizador OpenGL compartido
 
 **Files:**
 - Create: `app/src/main/kotlin/com/papercliff/app/render/gl/{EglCore.kt, GlSurfaces.kt, Shaders.kt, WallpaperRenderer.kt}`, `app/src/main/kotlin/com/papercliff/app/render/RenderFrame.kt`
@@ -638,7 +638,7 @@ class WallpaperRendererTest {
   - Expected: 5 pruebas superadas en el emulador.
 - [ ] **Paso 5: commit.** `git commit -m "Renderizador GL compartido: filtros, atenuado, recorte y transiciones"`
 
-### Tarea 11: Lógica del motor (sin Android)
+### Task 11: Lógica del motor (sin Android)
 
 > Antes de empezar, leer `docs/superpowers/fase0-resultados.md` (ver «Global Constraints»).
 
@@ -718,7 +718,7 @@ class WallpaperRendererTest {
   - Expected: 29 pruebas superadas.
 - [ ] **Paso 5: commit.** `git commit -m "Lógica del motor: cuándo cambiar, disparadores, pausa, colores y plan B"`
 
-### Tarea 12: El fondo animado (servicio del sistema)
+### Task 12: El fondo animado (servicio del sistema)
 
 **Files:**
 - Create: `app/src/main/kotlin/com/papercliff/app/engine/{PaperCliffWallpaperService.kt, EngineHub.kt, FrameSource.kt, BitmapLoader.kt, BlurCache.kt, StaticLockWriter.kt, RenderLoop.kt}`, `app/src/main/res/xml/paper_cliff_wallpaper.xml`, `app/src/main/res/drawable/wallpaper_thumb.xml`
@@ -795,7 +795,7 @@ class FrameSourceTest {
   - Con «Esperar» activado: el cambio llega con `animado=false` tras `adb shell input keyevent 26`.
 - [ ] **Paso 6: commit.** `git commit -m "Fondo animado: motor, carga de fotos, plan B del bloqueo y puente con la app"`
 
-### Tarea 13: Navegación, barra inferior y componentes
+### Task 13: Navegación, barra inferior y componentes
 
 **Files:**
 - Create: `app/src/main/kotlin/com/papercliff/app/ui/nav/{Route.kt, AppNavigator.kt, BottomBar.kt}`, `app/src/main/kotlin/com/papercliff/app/ui/PaperCliffRoot.kt`
@@ -841,7 +841,7 @@ class PcSwitchTest { @get:Rule val c = createComposeRule(); @Test fun toggles() 
   - Expected: 4 pruebas superadas.
 - [ ] **Paso 5: commit.** `git commit -m "Navegación, barra inferior y componentes del prototipo"`
 
-### Tarea 14: Bienvenida, permisos y teléfonos no compatibles
+### Task 14: Bienvenida, permisos y teléfonos no compatibles
 
 **Files:**
 - Create: `app/src/main/kotlin/com/papercliff/app/system/LiveWallpaper.kt`
@@ -893,7 +893,7 @@ class OnboardingScreenshotTest {
   - Si una captura falla, se mira `build/capturas/*-diff.png` y se corrige la pantalla, no el umbral.
 - [ ] **Paso 5: commit.** `git commit -m "Bienvenida, permisos y aviso de teléfono no compatible"`
 
-### Tarea 15: Inicio
+### Task 15: Inicio
 
 **Files:**
 - Create: `app/src/main/kotlin/com/papercliff/app/ui/home/{HomeScreen.kt, HomeViewModel.kt, HomeUiState.kt, HeroStack.kt, CountdownBlock.kt, CarouselCard.kt, MyCarousels.kt}`
@@ -959,7 +959,7 @@ class HomeScreenshotTest {
   - Expected: 11 pruebas superadas.
 - [ ] **Paso 5: commit.** `git commit -m "Inicio: fondo actual, cola, cuenta atrás, disparadores y carruseles"`
 
-### Tarea 16: Crear y editar carrusel
+### Task 16: Crear y editar carrusel
 
 **Files:**
 - Create: `app/src/main/kotlin/com/papercliff/app/ui/create/{CreateScreen.kt, CreateViewModel.kt, Step1Photos.kt, Step2Rhythm.kt, Step3Target.kt}`
@@ -1016,7 +1016,7 @@ class CreateScreenshotTest { /* crear-1, crear-2 y crear-3 en claro y oscuro, co
   - Expected: 15 pruebas superadas.
 - [ ] **Paso 5: commit.** `git commit -m "Crear y editar carrusel en tres pasos"`
 
-### Tarea 17: Vista previa, Aplicar e importar desde otras apps
+### Task 17: Vista previa, Aplicar e importar desde otras apps
 
 **Files:**
 - Create: `app/src/main/kotlin/com/papercliff/app/ui/preview/{PreviewScreen.kt, PreviewViewModel.kt, GlPreviewView.kt, LockMock.kt, HomeMock.kt, ToolSheet.kt, ApplySheet.kt}`
@@ -1081,7 +1081,7 @@ class PreviewScreenshotTest { /* vista-previa-bloqueo, vista-previa-inicio y apl
   - Compartir una imagen desde Archivos abre la vista previa.
 - [ ] **Paso 6: commit.** `git commit -m "Vista previa con edición, Aplicar e importar desde otras apps"`
 
-### Tarea 18: Ajustes, batería estimada y créditos
+### Task 18: Ajustes, batería estimada y créditos
 
 **Files:**
 - Create: `app/src/main/kotlin/com/papercliff/app/battery/{UsageMeter.kt, BatteryModel.kt}`
@@ -1152,7 +1152,7 @@ class SettingsScreenshotTest { /* ajustes en claro y oscuro, con las barras de d
   - Expected: 10 pruebas superadas.
 - [ ] **Paso 5: commit.** `git commit -m "Ajustes, estimación de batería y créditos"`
 
-### Tarea 19: Widget, mosaico y avisos
+### Task 19: Widget, mosaico y avisos
 
 **Files:**
 - Create: `app/src/main/kotlin/com/papercliff/app/widget/{NextChangeWidget.kt, WidgetUpdater.kt, SkipReceiver.kt}`, `app/src/main/res/layout/widget_next_change.xml`, `app/src/main/res/xml/widget_next_change_info.xml`, `app/src/main/res/drawable/{ic_skip_next.xml, ic_autorenew.xml, ic_notification.xml, widget_scrim.xml}`
@@ -1210,7 +1210,7 @@ class WidgetUpdaterTest {
   - Poner otro fondo en el sistema avisa en menos de 2 minutos.
 - [ ] **Paso 6: commit.** `git commit -m "Widget, mosaico de Ajustes rápidos y avisos"`
 
-### Tarea 20: APK firmada y verificación en el POCO
+### Task 20: APK firmada y verificación en el POCO
 
 **Files:**
 - Modify: `app/build.gradle.kts`
