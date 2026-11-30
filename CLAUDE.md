@@ -7,20 +7,23 @@ App Android de fondos de pantalla que cambian solos. Se hace en Kotlin con Jetpa
 - Responde siempre en español.
 - Sé breve y céntrate en resultados. Para decidir, ofrece 2 o 3 opciones concretas con tu recomendación.
 - Antes de pruebas que gasten cuota de servicios de pago, di cuántas peticiones vas a hacer y a qué servicio.
-- Haz commit o push solo cuando el usuario lo pida.
+- Los planes marcan un commit local por tarea. Push y merge, solo cuando el usuario lo pida.
 
-## Estado (27/11/2026)
+## Estado (30/11/2026)
 
-- Diseño escrito y revisado, **pendiente de aprobación**: `docs/superpowers/specs/2026-11-27-paper-cliff-design.md`. La §11 recoge las decisiones de Claude que el usuario debe revisar.
+- Diseño **aprobado** por el usuario, con las 14 decisiones de su §11: `docs/superpowers/specs/2026-11-27-paper-cliff-design.md`.
+- Planes escritos, pendientes de que el usuario los revise y elija cómo ejecutarlos:
+  - `docs/superpowers/plans/2026-11-30-fase0-sonda.md`: prueba desechable en el teléfono.
+  - `docs/superpowers/plans/2026-11-30-fase1-nucleo.md`: la app con tus fotos, en 20 tareas.
 - Decisiones, hallazgos con sus fuentes y cómo retomar: `docs/TRASPASO.md`.
 - Prototipo de referencia: `design/Paper Cliff.dc.html` (la lógica y los textos están en `renderVals()`).
 - Todavía no hay código.
 
 ## Siguiente paso
 
-1. Que el usuario apruebe el diseño.
-2. Hacer el plan de trabajo con `superpowers:writing-plans`.
-3. Fase 0: prueba desechable en el POCO X7 Pro del usuario (HyperOS 3), conectado por USB.
+1. Que el usuario elija la forma de ejecutar los planes (por subagentes o en la misma sesión).
+2. Fase 0 en el POCO X7 Pro del usuario (HyperOS 3), conectado por USB. Sus resultados van a `docs/superpowers/fase0-resultados.md`.
+3. Fase 1. Antes de su Tarea 11, comparar los resultados de la Fase 0 con las suposiciones del plan.
 
 ## Ya decidido (no volver a plantearlo)
 

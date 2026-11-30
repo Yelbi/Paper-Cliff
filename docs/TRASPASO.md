@@ -4,10 +4,13 @@
 
 ## Dónde quedamos
 
-- La lluvia de ideas terminó. El diseño está escrito y revisado: [`docs/superpowers/specs/2026-11-27-paper-cliff-design.md`](superpowers/specs/2026-11-27-paper-cliff-design.md).
-- **Falta que el usuario lo apruebe**, sobre todo las decisiones de la §11 que tomó Claude.
+- El 30/11/2026 el usuario **aprobó el diseño**: [`docs/superpowers/specs/2026-11-27-paper-cliff-design.md`](superpowers/specs/2026-11-27-paper-cliff-design.md).
+- Planes escritos:
+  - [Fase 0, sonda](superpowers/plans/2026-11-30-fase0-sonda.md)
+  - [Fase 1, núcleo](superpowers/plans/2026-11-30-fase1-nucleo.md)
+- Falta que el usuario elija cómo se ejecutan.
 - **Todavía no hay código.**
-- Siguiente paso, después de aprobar: plan de trabajo con `superpowers:writing-plans`. Luego, la Fase 0: una prueba en el POCO conectado por USB.
+- Siguiente paso: la Fase 0, una prueba en el POCO conectado por USB.
 
 ## Qué hay en el repositorio
 
