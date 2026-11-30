@@ -198,7 +198,7 @@ a:hover{color:#3366E6;text-decoration:underline}
 </div>
 <div style="flex:1;display:flex;flex-direction:column;padding:22px 20px 36px">
 <h1 style="margin:0;font-size:40px;font-weight:500;letter-spacing:-.05em;line-height:1;text-wrap:balance">Un fondo nuevo cada diez minutos.</h1>
-<p style="margin:14px 0 0;font-size:16px;line-height:1.45;color:light-dark(#5E6068,#A3A5AD);text-wrap:pretty">Rota tus fotos, videos y colecciones en la pantalla de bloqueo y de inicio. Tú eliges el ritmo.</p>
+<p style="margin:14px 0 0;font-size:16px;line-height:1.45;color:light-dark(#5E6068,#A3A5AD);text-wrap:pretty">Rota tus fotos en la pantalla de bloqueo y de inicio. Tú eliges el ritmo.</p>
 <div style="flex:1"></div>
 <div onClick="{{ goPerms }}" style="height:56px;border-radius:16px;background:light-dark(#17181C,#F1F0EC);color:light-dark(#F6F5F1,#111215);display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:600;cursor:pointer">Empezar<span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;letter-spacing:normal">arrow_forward</span></div>
 </div>
@@ -1312,7 +1312,7 @@ class Component extends DCLogic {
       cKicker: edit ? `Editar · ${s.cars[s.cEdit].name}` : `Nuevo carrusel · ${cS} de 3`,
       cProg: [1, 2, 3].map(i => ({ bg: i <= cS ? C.ink : C.line })),
       cTitle: cS === 1 ? (edit ? 'Fondos' : 'Elige tus fondos') : cS === 2 ? 'Ritmo' : 'Dónde se ve',
-      cSub: cS === 1 ? (edit ? 'Toca para quitar o volver a añadir. El número marca el orden.' : 'Fotos, videos o colecciones. El orden en que los tocas es el orden del carrusel.') : cS === 2 ? 'Cada cuánto cambia y qué más lo dispara.' : 'Pantalla de bloqueo, de inicio o una distinta en cada una.',
+      cSub: cS === 1 ? (edit ? 'Toca para quitar o volver a añadir. El número marca el orden.' : 'Fotos de tus álbumes. El orden en que las tocas es el orden del carrusel.') : cS === 2 ? 'Cada cuánto cambia y qué más lo dispara.' : 'Pantalla de bloqueo, de inicio o una distinta en cada una.',
       cIs1: cS === 1, cIs2: cS === 2, cIs3: cS === 3, cShowSrc: false, cIsPhotos: !edit && s.cSrc === 'Mis fotos',
       cSrcSeg: seg(['Mis fotos', 'Galería', 'Videos'], s.cSrc, l => this.setState({ cSrc: l, cAll: false })),
       cAlbums: [['Viajes', '18'], ['Favoritos', '12'], ['Cámara', '1.204']].map(([l, c]) => chip(l, s.cAlbum === l, () => this.setState({ cAlbum: l, cAll: false }), { count: c })),

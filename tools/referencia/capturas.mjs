@@ -24,8 +24,11 @@ mkdirSync(salida, { recursive: true });
 
 const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
 
+const escritas = [];
+
 async function capturar(esquema) {
   const navegador = await chromium.launch();
+  try {
   const contexto = await navegador.newContext({
     viewport: { width: 1280, height: 1000 }, // >= 952 px de alto: zoom = 1
     deviceScaleFactor: 2,
@@ -50,19 +53,23 @@ async function capturar(esquema) {
   const indice = (texto) => page.locator('aside').getByText(texto, { exact: true });
   const enTelefono = (texto) => telefono.getByText(texto, { exact: true });
 
-  async function listo() {
+  async function listo(nombre) {
     await page.evaluate(async () => {
       await document.fonts.ready;
       const imgs = [...document.querySelectorAll('img')];
       await Promise.all(imgs.map((i) => (i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; }))));
     });
     await pausa(1600); // transiciones CSS (1,1 s) que no dependen del reloj simulado
+    // Una imagen rota también tiene complete = true: se exige naturalWidth > 0 en las del teléfono.
+    const rotas = await telefono.evaluate((el) => [...el.querySelectorAll('img')].filter((i) => i.naturalWidth === 0).map((i) => i.getAttribute('src')));
+    if (rotas.length) throw new Error(`[${nombre}-${esquema}] imagen(es) sin cargar: ${rotas.join(', ')}`);
   }
   async function foto(nombre) {
-    await listo();
+    await listo(nombre);
     const caja = await telefono.boundingBox();
     if (Math.round(caja.width) !== 412 || Math.round(caja.height) !== 892) throw new Error(`tamaño inesperado ${caja.width}x${caja.height}`);
     await telefono.screenshot({ path: resolve(salida, `${nombre}-${esquema}.png`), animations: 'disabled' });
+    escritas.push(`${nombre}-${esquema}.png`);
     console.log(`${nombre}-${esquema}.png`);
   }
 
@@ -113,9 +120,16 @@ async function capturar(esquema) {
   await telefono.getByText('Ajustes', { exact: true }).first().waitFor();
   await foto('ajustes');
 
-  await navegador.close();
+  } finally {
+    await navegador.close();
+  }
 }
 
-await capturar('claro');
-await capturar('oscuro');
-servidor.close();
+try {
+  await capturar('claro');
+  await capturar('oscuro');
+} finally {
+  servidor.close();
+}
+if (escritas.length !== 24 || new Set(escritas).size !== 24) throw new Error(`se esperaban 24 PNG y se escribieron ${escritas.length}`);
+console.log(`OK: ${escritas.length} PNG en ${salida}`);
