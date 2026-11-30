@@ -2,6 +2,7 @@ package com.papercliff.app.render.gl
 
 import android.graphics.Bitmap
 import android.opengl.GLES20
+import android.opengl.GLException
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.papercliff.app.domain.FilterName
 import com.papercliff.app.domain.Transition
@@ -12,6 +13,7 @@ import com.papercliff.app.render.steps
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -141,6 +143,47 @@ class WallpaperRendererTest {
         px = readPixels()
         assertRgbNear(floatArrayOf(0f, EASE_HALF, 1f - EASE_HALF), px.subList(0, W * H / 2), 3)
         assertRgbNear(floatArrayOf(1f - EASE_HALF, EASE_HALF, 0f), px.subList(W * H / 2, W * H), 3)
+    }
+
+    /**
+     * Si la GPU no acepta la foto nueva, `show` lanza GLException y no cambia nada: el fundido en marcha sigue (no se
+     * funde a negro) y otro `show` con el mismo bitmap la vuelve a subir, en vez de reutilizar una textura sin datos.
+     */
+    @Test fun uploadFailure_keepsWhatIsOnScreen_andRetries() {
+        val half = TransitionSpec.FADE_MS / 2 * MS
+        val onScreen = floatArrayOf(1f - EASE_HALF, 0f, EASE_HALF)
+        renderer.show(frame(solid(RED)), Transition.CUT, animate = false, startNanos = 0)
+        renderer.draw(W, H, 0)
+        renderer.show(frame(solid(BLUE)), Transition.FADE, animate = true, startNanos = T0)
+        renderer.draw(W, H, T0 + half)
+
+        // Una subida que falla de verdad: tamaño negativo → GL_INVALID_VALUE y textura sin datos, como sin memoria.
+        renderer.texImage2DForTest = {
+            GLES20.glTexImage2D(
+                GLES20.GL_TEXTURE_2D, 0, GLES20.GL_RGBA, -1, -1, 0, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, null,
+            )
+        }
+        val green = solid(GREEN)
+        assertThrows(GLException::class.java) {
+            renderer.show(frame(green), Transition.FADE, animate = true, startNanos = T0 + half)
+        }
+        assertTrue("sigue el fundido a azul", renderer.draw(W, H, T0 + half))
+        assertRgbNear(onScreen, readPixels(), 3)
+        assertFalse(renderer.draw(W, H, T0 + 2 * half))
+        assertRgbNear(floatArrayOf(0f, 0f, 1f), readPixels(), 1)
+
+        renderer.texImage2DForTest = null
+        renderer.show(frame(green), Transition.CUT, animate = false, startNanos = T0 + 3 * half)
+        assertFalse(renderer.draw(W, H, T0 + 3 * half))
+        assertRgbNear(floatArrayOf(0f, 1f, 0f), readPixels(), 1)
+    }
+
+    /** Un error de GL que ya estaba pendiente, de otra llamada, no se le atribuye a la subida de la foto. */
+    @Test fun pendingGlError_isNotBlamedOnUpload() {
+        GLES20.glEnable(0) // una capacidad que no existe: deja pendiente GL_INVALID_ENUM
+        renderer.show(frame(solid(RED)), Transition.CUT, animate = false, startNanos = 0)
+        assertFalse(renderer.draw(W, H, 0))
+        assertRgbNear(floatArrayOf(1f, 0f, 0f), readPixels(), 1)
     }
 
     private fun renderSolid(color: Long, steps: List<FloatArray>, dim: Float): List<IntArray> {

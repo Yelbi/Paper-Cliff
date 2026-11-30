@@ -4,8 +4,10 @@ import android.graphics.Bitmap
 import android.opengl.EGL14
 import android.opengl.EGLContext
 import android.opengl.GLES20
+import android.opengl.GLException
 import android.opengl.GLUtils
 import android.util.Log
+import androidx.annotation.VisibleForTesting
 import com.papercliff.app.domain.Transition
 import com.papercliff.app.render.RenderFrame
 import com.papercliff.app.render.SrcRect
@@ -74,10 +76,21 @@ class WallpaperRenderer {
     private var lastH = 0
 
     /**
+     * Solo para pruebas: si no es null, sustituye a `GLUtils.texImage2D` al subir una foto, para provocar un fallo
+     * de GL de verdad (textura sin datos y un error de GL). En producción siempre es null.
+     */
+    @VisibleForTesting
+    internal var texImage2DForTest: ((Bitmap) -> Unit)? = null
+
+    /**
      * Pasa a [to]. Con [animate] y una transición que no sea Corte, la transición empieza en [startNanos] desde lo
      * que se ve en ese instante (si otra transición iba a medias, desde esa mezcla, sin saltos). Sin [animate], con
      * Corte o si todavía no se mostraba nada, el cambio es inmediato. El bitmap se sube a la GPU salvo que ya esté
      * (misma instancia y sin cambios), así que la vista previa puede llamar a esto en cada gesto.
+     *
+     * @throws GLException si la GPU no acepta la textura de la foto (por ejemplo, `GL_OUT_OF_MEMORY`). Entonces no
+     * cambia nada: se sigue viendo lo mismo, también una transición en marcha, y otro `show` con el mismo bitmap
+     * vuelve a intentar la subida. El motor puede capturarla, anotarla y quedarse con el fondo actual.
      */
     fun show(to: RenderFrame, transition: Transition, animate: Boolean, startNanos: Long) {
         ensureGl()
@@ -85,7 +98,7 @@ class WallpaperRenderer {
         val steps = packSteps(to.steps)
         val old = this.to
         val oldFrom = this.from
-        // Primero la textura: si la subida falla, no ha cambiado nada.
+        // Primero la textura: si la subida falla, lanza antes de cambiar nada (estado y texturas siguen igual).
         val texture = listOfNotNull(old, oldFrom).firstOrNull { it.shows(to.bitmap) }?.texture ?: upload(to.bitmap)
         val newFrom = if (animate && transition != Transition.CUT && old != null) lookAt(startNanos, old) else null
         val keep = setOfNotNull(newFrom?.texture, texture)
@@ -223,30 +236,47 @@ class WallpaperRenderer {
 
     /**
      * Sube [bitmap] a una textura nueva. Lo convierte a ARGB_8888 si viene en otro formato (HARDWARE, RGBA_F16…)
-     * y lo reduce si no cabe en la GPU: el recorte va de 0 a 1, así que no cambia.
+     * y lo reduce si no cabe en la GPU: el recorte va de 0 a 1, así que no cambia. Si la GPU no la acepta (por
+     * ejemplo, `GL_OUT_OF_MEMORY`), borra la textura a medias y lanza [GLException].
      */
     private fun upload(bitmap: Bitmap): Int {
         var pixels = bitmap
-        if (pixels.config != Bitmap.Config.ARGB_8888) {
-            pixels = checkNotNull(pixels.copy(Bitmap.Config.ARGB_8888, false)) { "No se pudo convertir el bitmap" }
-        }
-        val longSide = maxOf(pixels.width, pixels.height)
-        if (longSide > maxTextureSize) {
-            val k = maxTextureSize.toDouble() / longSide
-            val scaled = Bitmap.createScaledBitmap(
-                pixels, (pixels.width * k).toInt().coerceAtLeast(1), (pixels.height * k).toInt().coerceAtLeast(1), true,
-            )
+        try {
+            if (pixels.config != Bitmap.Config.ARGB_8888) {
+                pixels = checkNotNull(pixels.copy(Bitmap.Config.ARGB_8888, false)) { "No se pudo convertir el bitmap" }
+            }
+            val longSide = maxOf(pixels.width, pixels.height)
+            if (longSide > maxTextureSize) {
+                val k = maxTextureSize.toDouble() / longSide
+                val w = (pixels.width * k).toInt().coerceAtLeast(1)
+                val h = (pixels.height * k).toInt().coerceAtLeast(1)
+                val scaled = Bitmap.createScaledBitmap(pixels, w, h, true)
+                if (pixels !== bitmap) pixels.recycle()
+                pixels = scaled
+            }
+            drainGlErrors()
+            val texture = newTexture()
+            val forTest = texImage2DForTest
+            if (forTest != null) forTest(pixels) else GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, pixels, 0)
+            val error = GLES20.glGetError()
+            if (error != GLES20.GL_NO_ERROR) {
+                deleteTextures(listOf(texture))
+                val hex = Integer.toHexString(error)
+                throw GLException(error, "No se pudo subir la textura de ${pixels.width}×${pixels.height}: 0x$hex")
+            }
+            return texture
+        } finally {
             if (pixels !== bitmap) pixels.recycle()
-            pixels = scaled
         }
-        val texture = newTexture()
-        GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, pixels, 0)
-        val error = GLES20.glGetError()
-        if (error != GLES20.GL_NO_ERROR) {
-            Log.w(TAG, "No se pudo subir la textura de ${pixels.width}×${pixels.height}: 0x${Integer.toHexString(error)}")
+    }
+
+    /** Vacía los errores de GL pendientes de otras llamadas, para que después solo cuente el de la subida. */
+    private fun drainGlErrors() {
+        repeat(8) { // hay pocos códigos de error distintos; el tope evita un bucle sin fin
+            val pending = GLES20.glGetError()
+            if (pending == GLES20.GL_NO_ERROR) return
+            Log.w(TAG, "Error de GL pendiente antes de subir una textura: 0x${Integer.toHexString(pending)}")
         }
-        if (pixels !== bitmap) pixels.recycle()
-        return texture
     }
 
     private fun newTexture(): Int {
