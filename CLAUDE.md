@@ -21,9 +21,16 @@ App Android de fondos de pantalla que cambian solos. Se hace en Kotlin con Jetpa
 
 ## Siguiente paso
 
-1. Que el usuario elija la forma de ejecutar los planes (por subagentes o en la misma sesión).
-2. Fase 0 en el POCO X7 Pro del usuario (HyperOS 3), conectado por USB. Sus resultados van a `docs/superpowers/fase0-resultados.md`.
-3. Fase 1. Antes de su Tarea 11, comparar los resultados de la Fase 0 con las suposiciones del plan.
+Forma de ejecutar elegida por el usuario: la Fase 0 en la misma sesión (`superpowers:executing-plans`), la Fase 1 por subagentes (`superpowers:subagent-driven-development`).
+
+1. **Fase 0, en la rama `fase0-sonda`.**
+   - Tareas 1 y 2 hechas (la Sonda está en `spikes/sonda/`).
+   - Tarea 3 a medias: la sesión en el POCO del 30/11 ya está en `docs/superpowers/fase0-resultados.md`. Faltan las preguntas 5, 6 y 8, que salen de la noche del 30/11 al 1/12:
+     - leer el registro con `adb exec-out run-as com.papercliff.sonda cat files/sonda.log`;
+     - leer `adb shell dumpsys batterystats` del uid 10441, reiniciado el 30/11 a las 10:17;
+     - calcular `k` y `p`, escribir las conclusiones y hacer commit.
+2. Antes de la Fase 1, aplicar a su plan los hallazgos de la Fase 0 (sección «Hallazgos que afectan a la Fase 1» de los resultados).
+3. Fase 1.
 
 ## Ya decidido (no volver a plantearlo)
 
