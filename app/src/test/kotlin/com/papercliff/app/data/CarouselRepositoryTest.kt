@@ -161,4 +161,37 @@ class CarouselRepositoryTest {
         assertEquals(MediaKey("p2"), repo.advance(id))
         assertEquals(ref, repo.get(id)!!.album)
     }
+
+    @Test fun advance_mediaThrows_leavesStateUnchanged() = runTest {
+        val ref = AlbumRef.Bucket(7, "Playa")
+        media.albumItems[ref] = keys(3, "p")
+        val id = repo.save(Carousel(name = "Playa", rhythm = inOrder, album = ref))
+        repo.assignScreen(LOCK, id)
+        repo.advance(id) // p2
+        val before = repo.observeRotations().first()
+        media.itemsError = SecurityException("permiso revocado")
+        try {
+            repo.advance(id)
+            org.junit.Assert.fail("debía propagar la excepción")
+        } catch (e: SecurityException) {
+            // esperado: se propaga desde fuera de la transacción
+        }
+        media.itemsError = null
+        assertEquals(before, repo.observeRotations().first())
+        assertEquals(MediaKey("p2"), repo.current(LOCK))
+    }
+
+    @Test fun mediaItems_neverCalledInsideTransaction() = runTest {
+        val ref = AlbumRef.Bucket(7, "Playa")
+        media.albumItems[ref] = keys(3, "p")
+        var inTx = false
+        media.onItems = { if (db.inTransaction()) inTx = true }
+        val id = repo.save(Carousel(name = "Playa", rhythm = inOrder, album = ref))
+        repo.assign(id, Target.BOTH)
+        repo.advance(id)
+        repo.applyMedia(MediaKey("x"), setOf(LOCK, HOME), keep = true)
+        repo.dropMissing(id, MediaKey("p3"))
+        repo.current(LOCK)
+        assertFalse(inTx)
+    }
 }
