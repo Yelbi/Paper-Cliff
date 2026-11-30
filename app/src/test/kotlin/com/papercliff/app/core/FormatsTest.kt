@@ -19,7 +19,7 @@ class FormatsTest {
         assertEquals("04 / 12", positionLabel(3, 12))
     }
     @Test fun dates() {
-        val d = LocalDate.of(2026, 11, 26)
-        assertEquals("jueves, 26 nov", lockDateShort(d)); assertEquals("jueves, 26 de noviembre", lockDateLong(d)); assertEquals("9:41", clockLabel(LocalTime.of(9, 41)))
+        val d = LocalDate.of(2025, 11, 27)
+        assertEquals("jueves, 27 nov", lockDateShort(d)); assertEquals("jueves, 27 de noviembre", lockDateLong(d)); assertEquals("9:41", clockLabel(LocalTime.of(9, 41)))
     }
 }
