@@ -1,0 +1,331 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "44d6df621903de79a538a1d1d3de1633",
+    "entities": [
+      {
+        "tableName": "carousel",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `target` TEXT NOT NULL, `interval_min` INTEGER NOT NULL, `order_mode` TEXT NOT NULL, `transition` TEXT NOT NULL, `trig_unlock` INTEGER NOT NULL, `trig_double_tap` INTEGER NOT NULL, `trig_charge` INTEGER NOT NULL, `wait_screen_off` INTEGER NOT NULL, `blur_on_home` INTEGER NOT NULL, `album_kind` TEXT, `album_bucket_id` INTEGER, `album_name` TEXT, `created_at` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "target",
+            "columnName": "target",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "intervalMin",
+            "columnName": "interval_min",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "orderMode",
+            "columnName": "order_mode",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "transition",
+            "columnName": "transition",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "trigUnlock",
+            "columnName": "trig_unlock",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "trigDoubleTap",
+            "columnName": "trig_double_tap",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "trigCharge",
+            "columnName": "trig_charge",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "waitScreenOff",
+            "columnName": "wait_screen_off",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "blurOnHome",
+            "columnName": "blur_on_home",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "albumKind",
+            "columnName": "album_kind",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "albumBucketId",
+            "columnName": "album_bucket_id",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "albumName",
+            "columnName": "album_name",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "created_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "carousel_item",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `carousel_id` INTEGER NOT NULL, `position` INTEGER NOT NULL, `media_key` TEXT NOT NULL, FOREIGN KEY(`carousel_id`) REFERENCES `carousel`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "carouselId",
+            "columnName": "carousel_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "position",
+            "columnName": "position",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mediaKey",
+            "columnName": "media_key",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_carousel_item_carousel_id",
+            "unique": false,
+            "columnNames": [
+              "carousel_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_carousel_item_carousel_id` ON `${TABLE_NAME}` (`carousel_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "carousel",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "carousel_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "media_edit",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`media_key` TEXT NOT NULL, `filter` TEXT NOT NULL, `blur_px` INTEGER NOT NULL, `dim_pct` INTEGER NOT NULL, `zoom_pct` INTEGER NOT NULL, `pan_x` REAL NOT NULL, `pan_y` REAL NOT NULL, PRIMARY KEY(`media_key`))",
+        "fields": [
+          {
+            "fieldPath": "mediaKey",
+            "columnName": "media_key",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "filter",
+            "columnName": "filter",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "blurPx",
+            "columnName": "blur_px",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dimPct",
+            "columnName": "dim_pct",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "zoomPct",
+            "columnName": "zoom_pct",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "panX",
+            "columnName": "pan_x",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "panY",
+            "columnName": "pan_y",
+            "affinity": "REAL",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "media_key"
+          ]
+        }
+      },
+      {
+        "tableName": "screen_assignment",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`screen` TEXT NOT NULL, `carousel_id` INTEGER, `fixed_media_key` TEXT, PRIMARY KEY(`screen`))",
+        "fields": [
+          {
+            "fieldPath": "screen",
+            "columnName": "screen",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "carouselId",
+            "columnName": "carousel_id",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "fixedMediaKey",
+            "columnName": "fixed_media_key",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "screen"
+          ]
+        }
+      },
+      {
+        "tableName": "rotation_state",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`carousel_id` INTEGER NOT NULL, `cycle` INTEGER NOT NULL, `idx` INTEGER NOT NULL, `last_change_at` INTEGER NOT NULL, `temp_media_key` TEXT, `bag` TEXT NOT NULL, PRIMARY KEY(`carousel_id`))",
+        "fields": [
+          {
+            "fieldPath": "carouselId",
+            "columnName": "carousel_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cycle",
+            "columnName": "cycle",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idx",
+            "columnName": "idx",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastChangeAt",
+            "columnName": "last_change_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tempMediaKey",
+            "columnName": "temp_media_key",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "bag",
+            "columnName": "bag",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "carousel_id"
+          ]
+        }
+      },
+      {
+        "tableName": "usage_hour",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`hour_start` INTEGER NOT NULL, `cpu_ms` INTEGER NOT NULL, `changes` INTEGER NOT NULL, PRIMARY KEY(`hour_start`))",
+        "fields": [
+          {
+            "fieldPath": "hourStart",
+            "columnName": "hour_start",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cpuMs",
+            "columnName": "cpu_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "changes",
+            "columnName": "changes",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "hour_start"
+          ]
+        }
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '44d6df621903de79a538a1d1d3de1633')"
+    ]
+  }
+}
