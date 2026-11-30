@@ -1,0 +1,8 @@
+{
+  "name": "paper-cliff-referencia",
+  "private": true,
+  "type": "module",
+  "description": "Captura las pantallas del prototipo de referencia de la Fase 1",
+  "scripts": { "capturas": "node capturas.mjs" },
+  "dependencies": { "playwright": "^1.49.0" }
+}
