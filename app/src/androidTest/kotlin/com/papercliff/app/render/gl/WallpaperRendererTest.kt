@@ -42,7 +42,8 @@ class WallpaperRendererTest {
 
     @Test fun mono_matchesCpuReference() { val px = renderSolid(0xFFFF0000, FilterName.MONO.steps(), dim = 0f); val exp = applySteps(floatArrayOf(1f, 0f, 0f), FilterName.MONO.steps()); assertRgbNear(exp, px, 2) }
     @Test fun dim30() { assertRgbNear(floatArrayOf(.7f, .7f, .7f), renderSolid(0xFFFFFFFF, emptyList(), dim = .3f), 2) }
-    @Test fun fadeHalfway_mixes() { assertRgbNear(floatArrayOf(.5f, 0f, .5f), renderFade(0xFFFF0000, 0xFF0000FF, elapsedMs = 550), 3) }
+    // El plan esperaba 0,5 (curva lineal); el Fundido sigue la `ease` de CSS del prototipo: a mitad de tiempo, 0,8024.
+    @Test fun fadeHalfway_mixes() { assertRgbNear(floatArrayOf(1f - EASE_HALF, 0f, EASE_HALF), renderFade(0xFFFF0000, 0xFF0000FF, elapsedMs = 550), 3) }
     @Test fun cut_isImmediate() { assertRgbNear(floatArrayOf(0f, 0f, 1f), renderTransition(0xFFFF0000, 0xFF0000FF, Transition.CUT, elapsedMs = 0), 1) }
     @Test fun srcRect_cropsLeftHalf() { assertRgbNear(floatArrayOf(0f, 0f, 0f), renderSplit(left = 0xFF000000, right = 0xFFFFFFFF, src = SrcRect(0f, 0f, .5f, 1f)), 1) }
 
@@ -108,13 +109,16 @@ class WallpaperRendererTest {
         renderer.draw(W, H, 0)
         renderer.show(frame(solid(BLUE)), Transition.FADE, animate = true, startNanos = T0)
         renderer.draw(W, H, T0 + half)
-        assertRgbNear(floatArrayOf(.5f, 0f, .5f), readPixels(), 3)
+        val onScreen = floatArrayOf(1f - EASE_HALF, 0f, EASE_HALF)
+        assertRgbNear(onScreen, readPixels(), 3)
 
         renderer.show(frame(solid(GREEN)), Transition.FADE, animate = true, startNanos = T0 + half)
         assertTrue(renderer.draw(W, H, T0 + half))
-        assertRgbNear(floatArrayOf(.5f, 0f, .5f), readPixels(), 3)
+        assertRgbNear(onScreen, readPixels(), 3)
         assertTrue(renderer.draw(W, H, T0 + 2 * half))
-        assertRgbNear(floatArrayOf(.25f, .5f, .25f), readPixels(), 3)
+        // A mitad de la nueva: la captura (1 − E, 0, E) se funde hacia el verde con la misma E.
+        val e = EASE_HALF
+        assertRgbNear(floatArrayOf((1f - e) * (1f - e), e, e * (1f - e)), readPixels(), 3)
         assertFalse(renderer.draw(W, H, T0 + 3 * half))
         assertRgbNear(floatArrayOf(0f, 1f, 0f), readPixels(), 1)
     }
@@ -135,8 +139,8 @@ class WallpaperRendererTest {
         renderer.show(frame(solid(GREEN)), Transition.FADE, animate = true, startNanos = T0 + half)
         renderer.draw(W, H, T0 + half)
         px = readPixels()
-        assertRgbNear(floatArrayOf(0f, .5f, .5f), px.subList(0, W * H / 2), 3)
-        assertRgbNear(floatArrayOf(.5f, .5f, 0f), px.subList(W * H / 2, W * H), 3)
+        assertRgbNear(floatArrayOf(0f, EASE_HALF, 1f - EASE_HALF), px.subList(0, W * H / 2), 3)
+        assertRgbNear(floatArrayOf(1f - EASE_HALF, EASE_HALF, 0f), px.subList(W * H / 2, W * H), 3)
     }
 
     private fun renderSolid(color: Long, steps: List<FloatArray>, dim: Float): List<IntArray> {
@@ -201,6 +205,9 @@ class WallpaperRendererTest {
         const val RED = 0xFFFF0000
         const val GREEN = 0xFF00FF00
         const val BLUE = 0xFF0000FF
+
+        /** CSS `ease`, `cubic-bezier(0.25, 0.1, 0.25, 1)`, a mitad de tiempo (calculado aparte, por bisección). */
+        const val EASE_HALF = .8024f
         val FULL = SrcRect(0f, 0f, 1f, 1f)
     }
 }

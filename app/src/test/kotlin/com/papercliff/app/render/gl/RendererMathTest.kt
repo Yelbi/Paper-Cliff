@@ -21,14 +21,33 @@ class RendererMathTest {
         }
     }
 
+    /** La `ease` de CSS, `cubic-bezier(0.25, 0.1, 0.25, 1)`, con valores calculados aparte (bisección en Python). */
+    @Test fun cssEase_matchesCssCubicBezier() {
+        assertEquals(0f, cssEase(0f), 0f)
+        assertEquals(1f, cssEase(1f), 0f)
+        assertEquals(.408511f, cssEase(.25f), 1e-5f)
+        assertEquals(.802403f, cssEase(.5f), 1e-5f)
+        assertEquals(.960459f, cssEase(.75f), 1e-5f)
+        // Con (0, 0, 1, 1) la curva es la recta y = x.
+        for (x in listOf(.1, .3, .5, .9)) assertEquals(x, cubicBezier(0.0, 0.0, 1.0, 1.0, x), 1e-6)
+    }
+
+    /** Fundido y Zoom suave aparecen con la `ease` de CSS, como la opacidad del prototipo; Corte es inmediato. */
+    @Test fun fadeAndSoftZoom_mixWithCssEase() {
+        for (kind in listOf(Transition.FADE, Transition.SOFT_ZOOM)) {
+            assertEquals(0f, transitionMix(kind, 0f), 0f)
+            assertEquals(.802403f, transitionMix(kind, .5f), 1e-5f)
+            assertEquals(1f, transitionMix(kind, 1f), 0f)
+        }
+        assertEquals(1f, transitionMix(Transition.CUT, 0f), 0f)
+    }
+
     /** Zoom suave: la nueva empieza a 1,08 y llega a 1 con ease-out, ampliada alrededor del centro de su recorte. */
     @Test fun softZoom_easesOutAroundCenter() {
         assertEquals(1.08f, transitionScale(Transition.SOFT_ZOOM, 0f), 1e-6f)
         assertEquals(1f, transitionScale(Transition.SOFT_ZOOM, 1f), 1e-6f)
         assertTrue("ease-out: a mitad de tiempo ya hizo más de la mitad", transitionScale(Transition.SOFT_ZOOM, .5f) < 1.02f)
         assertEquals(1f, transitionScale(Transition.FADE, 0f), 0f)
-        assertEquals(.5f, transitionMix(Transition.SOFT_ZOOM, .5f), 1e-6f)
-        assertEquals(.5f, transitionMix(Transition.FADE, .5f), 1e-6f)
         // Recorte (origen, tamaño) de 0,2..0,6 × 0,1..0,9 ampliado ×2: mismo centro (0,4; 0,5), la mitad de tamaño.
         assertArrayEquals(floatArrayOf(.3f, .3f, .2f, .4f), zoomedRect(floatArrayOf(.2f, .1f, .4f, .8f), 2f), 1e-6f)
     }

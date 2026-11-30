@@ -13,6 +13,7 @@ import java.lang.ref.WeakReference
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.FloatBuffer
+import kotlin.math.abs
 
 /** Duración de las transiciones y escala con la que entra la nueva foto en «Zoom suave». */
 object TransitionSpec {
@@ -26,9 +27,9 @@ object TransitionSpec {
  * queda en el teléfono.
  *
  * Dibuja la parte visible de la foto ([RenderFrame.src]) con su filtro y su atenuado, y la transición desde lo que
- * había en pantalla: Fundido (la nueva aparece en [TransitionSpec.FADE_MS]), Corte (inmediato) o Zoom suave (aparece
- * en [TransitionSpec.ZOOM_MS] mientras su escala baja de [TransitionSpec.ZOOM_FROM] a 1 con ease-out). No desenfoca:
- * el bitmap ya llega desenfocado.
+ * había en pantalla: Fundido (la nueva aparece en [TransitionSpec.FADE_MS] con la `ease` de CSS, como en el
+ * prototipo), Corte (inmediato) o Zoom suave (aparece igual, en [TransitionSpec.ZOOM_MS], mientras su escala baja de
+ * [TransitionSpec.ZOOM_FROM] a 1 con ease-out). No desenfoca: el bitmap ya llega desenfocado.
  *
  * Se usa en el hilo que tiene actual el contexto EGL, y siempre con el mismo contexto, porque las texturas y el
  * programa son de ese contexto: con otro contexto se crea otro renderizador.
@@ -304,8 +305,50 @@ internal fun durationNanos(kind: Transition): Long = when (kind) {
     Transition.CUT -> 0L
 } * 1_000_000L
 
-/** Cuánto se ve la nueva con el avance [p] (de 0 a 1): en Fundido y en Zoom suave crece al ritmo del tiempo. */
-internal fun transitionMix(kind: Transition, p: Float): Float = if (kind == Transition.CUT) 1f else p
+/**
+ * Cuánto se ve la nueva con el avance [p] (de 0 a 1). Fundido y Zoom suave siguen la `ease` de CSS, como la
+ * opacidad del prototipo (`transition: opacity 1.1s ease`): a mitad de tiempo ya se ve en un 80 %.
+ */
+internal fun transitionMix(kind: Transition, p: Float): Float = if (kind == Transition.CUT) 1f else cssEase(p)
+
+/** La curva `ease` de CSS, `cubic-bezier(0.25, 0.1, 0.25, 1)`, en el instante [t] (de 0 a 1). */
+internal fun cssEase(t: Float): Float = cubicBezier(0.25, 0.1, 0.25, 1.0, t.toDouble()).toFloat()
+
+/**
+ * `cubic-bezier(x1, y1, x2, y2)` de CSS en el instante [x] (de 0 a 1): busca el parámetro de la curva cuya x es
+ * [x] (Newton y, si no converge, bisección; con x1 y x2 entre 0 y 1 la x crece siempre) y devuelve su y.
+ */
+internal fun cubicBezier(x1: Double, y1: Double, x2: Double, y2: Double, x: Double): Double {
+    if (x <= 0.0) return 0.0
+    if (x >= 1.0) return 1.0
+    // Cada coordenada es ((a·s + b)·s + c)·s, con el polinomio de Bernstein ya desarrollado.
+    val cx = 3 * x1
+    val bx = 3 * (x2 - x1) - cx
+    val ax = 1 - cx - bx
+    val cy = 3 * y1
+    val by = 3 * (y2 - y1) - cy
+    val ay = 1 - cy - by
+    fun curveX(s: Double) = ((ax * s + bx) * s + cx) * s
+    fun curveY(s: Double) = ((ay * s + by) * s + cy) * s
+    var s = x
+    for (i in 0 until 8) {
+        val error = curveX(s) - x
+        if (abs(error) < 1e-7) return curveY(s)
+        val slope = (3 * ax * s + 2 * bx) * s + cx
+        if (abs(slope) < 1e-6) break
+        s -= error / slope
+    }
+    var lo = 0.0
+    var hi = 1.0
+    s = x
+    for (i in 0 until 60) {
+        val value = curveX(s)
+        if (abs(value - x) < 1e-7) break
+        if (value < x) lo = s else hi = s
+        s = (lo + hi) / 2
+    }
+    return curveY(s)
+}
 
 /** Escala de la nueva con el avance [p]: en Zoom suave baja de [TransitionSpec.ZOOM_FROM] a 1 con ease-out cúbica. */
 internal fun transitionScale(kind: Transition, p: Float): Float {
