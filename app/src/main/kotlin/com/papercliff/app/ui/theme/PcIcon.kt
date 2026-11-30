@@ -8,7 +8,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.unit.TextUnit
@@ -16,20 +15,9 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.papercliff.app.R
 
-private fun symbols(fill: Int) = FontFamily(
-    Font(
-        R.font.material_symbols_rounded,
-        variationSettings = FontVariation.Settings(
-            FontVariation.Setting("opsz", 24f),
-            FontVariation.weight(300),
-            FontVariation.Setting("GRAD", 0f),
-            FontVariation.Setting("FILL", fill.toFloat()),
-        ),
-    ),
-)
-
-private val SymbolsOutline = symbols(0)
-private val SymbolsFilled = symbols(1)
+// Dos instancias estáticas (opsz 24, wght 300, GRAD 0) pedidas con FILL fijo 0 y 1.
+private val SymbolsOutline = FontFamily(Font(R.font.material_symbols_rounded))
+private val SymbolsFilled = FontFamily(Font(R.font.material_symbols_rounded_filled))
 
 /** Icono Material Symbols Rounded: el nombre se dibuja con ligaduras. */
 @Composable
