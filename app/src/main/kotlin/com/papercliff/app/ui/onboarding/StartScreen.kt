@@ -6,6 +6,10 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -43,7 +47,8 @@ fun StartScreen(onBack: () -> Unit, onPhotos: () -> Unit, onSkip: () -> Unit) {
             Box(Modifier.weight(1f))
             StepCounter(stringResource(R.string.step_3))
         }
-        Column(Modifier.weight(1f).fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = bottomPad(34.dp))) {
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = bottomPad(34.dp))) {
             OnbTitle(stringResource(R.string.start_title))
             OnbBody(stringResource(R.string.start_body), Modifier.padding(top = 12.dp))
             Row(
@@ -67,6 +72,7 @@ fun StartScreen(onBack: () -> Unit, onPhotos: () -> Unit, onSkip: () -> Unit) {
             Box(Modifier.fillMaxWidth().height(52.dp).clickable(role = Role.Button, onClick = onSkip), contentAlignment = Alignment.Center) {
                 BasicText(stringResource(R.string.start_skip), style = sg(15f, FontWeight.Medium, c.ink2).copy(textAlign = TextAlign.Center))
             }
+        }
         }
     }
 }

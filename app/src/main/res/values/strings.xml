@@ -42,4 +42,6 @@
     <string name="start_skip">Saltar por ahora</string>
     <string name="incompatible_title">Este teléfono no admite fondos animados</string>
     <string name="incompatible_body">Paper Cliff necesita esa función de Android para cambiar el fondo sola. Tu teléfono la trae desactivada de fábrica.</string>
+    <string name="perm_open_settings">Abrir ajustes</string>
+    <string name="perm_blocked_hint">Actívalo en los ajustes del teléfono.</string>
 </resources>

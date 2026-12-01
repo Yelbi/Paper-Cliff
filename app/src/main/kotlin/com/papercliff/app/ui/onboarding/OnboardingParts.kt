@@ -58,7 +58,7 @@ internal fun OnbTitle(text: String) {
         // Compose no recorta la primera línea por debajo de su altura natural: la caja se fuerza a `líneas × 40` y el texto se centra en ella.
         Modifier.layout { m, c ->
             val p = m.measure(c)
-            val h = lines * 40.dp.roundToPx()
+            val h = lines * 40.sp.roundToPx()
             layout(p.width, h) { p.placeRelative(0, (h - p.height) / 2) }
         },
         onTextLayout = { lines = it.lineCount },

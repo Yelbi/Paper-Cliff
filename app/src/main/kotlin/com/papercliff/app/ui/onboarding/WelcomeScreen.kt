@@ -7,6 +7,10 @@ import android.graphics.BlurMaskFilter
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -76,19 +80,22 @@ fun WelcomeRoute(onStart: () -> Unit) {
 @Composable
 fun WelcomeScreen(phase: Int, onStart: () -> Unit) {
     val c = Pc.colors
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            BasicText(stringResource(R.string.app_name), Modifier.weight(1f), style = sg(18f, FontWeight.SemiBold, c.ink, -.035f))
-            StepCounter(stringResource(R.string.step_1))
-        }
-        Box(Modifier.padding(top = 14.dp).fillMaxWidth().height(448.dp).clipToBounds()) {
-            Cards.forEachIndexed { i, img -> WelcomeCard(img, Slots[((i - phase) % 5 + 5) % 5]) }
-        }
-        Column(Modifier.weight(1f).fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = bottomPad(36.dp))) {
-            OnbTitle(stringResource(R.string.welcome_title))
-            OnbBody(stringResource(R.string.welcome_body), Modifier.padding(top = 14.dp))
+    // Todo se desplaza si el teléfono es bajo o la letra grande; el hueco sobrante empuja «Empezar» al borde inferior.
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight)) {
+            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                BasicText(stringResource(R.string.app_name), Modifier.weight(1f), style = sg(18f, FontWeight.SemiBold, c.ink, -.035f))
+                StepCounter(stringResource(R.string.step_1))
+            }
+            Box(Modifier.padding(top = 14.dp).fillMaxWidth().height(448.dp).clipToBounds()) {
+                Cards.forEachIndexed { i, img -> WelcomeCard(img, Slots[((i - phase) % 5 + 5) % 5]) }
+            }
+            Box(Modifier.padding(start = 20.dp, end = 20.dp, top = 22.dp)) { OnbTitle(stringResource(R.string.welcome_title)) }
+            OnbBody(stringResource(R.string.welcome_body), Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp))
             Spacer(Modifier.weight(1f))
-            PrimaryButton(stringResource(R.string.welcome_cta), onStart, icon = "arrow_forward")
+            Box(Modifier.padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = bottomPad(36.dp))) {
+                PrimaryButton(stringResource(R.string.welcome_cta), onStart, icon = "arrow_forward")
+            }
         }
     }
 }
