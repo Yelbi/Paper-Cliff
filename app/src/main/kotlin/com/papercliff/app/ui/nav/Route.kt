@@ -15,3 +15,5 @@ sealed interface Route {
     data class Create(val editId: Long? = null, val preselected: List<MediaKey> = emptyList()) : Route
     data class Preview(val media: MediaKey, val from: Route) : Route
 }
+
+val TabRoutes: Set<Route> = setOf(Route.Home, Route.Explore, Route.Schedule, Route.Settings)

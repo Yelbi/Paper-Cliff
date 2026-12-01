@@ -12,6 +12,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.papercliff.app.R
@@ -21,11 +25,15 @@ import com.papercliff.app.ui.components.Placeholder
 import com.papercliff.app.ui.nav.AppNavigator
 import com.papercliff.app.ui.nav.BottomBar
 import com.papercliff.app.ui.nav.Route
+import com.papercliff.app.ui.nav.TabRoutes
 import com.papercliff.app.ui.theme.PaperCliffTheme
 import com.papercliff.app.ui.theme.Pc
 import com.papercliff.app.ui.theme.ThemeMode
 
-private val TabRoutes = setOf(Route.Home, Route.Explore, Route.Schedule, Route.Settings)
+/** Conserva el navegador al rotar o cambiar el tema; tras la muerte del proceso se vuelve a la ruta inicial. */
+private class NavViewModel(start: Route) : ViewModel() {
+    val nav = AppNavigator(start)
+}
 
 @Composable
 fun PaperCliffRoot() {
@@ -42,7 +50,8 @@ fun PaperCliffRoot() {
 
 @Composable
 private fun Shell(settings: Settings, onExit: () -> Unit) {
-    val nav = remember { AppNavigator(if (settings.onboardingDone) Route.Home else Route.Welcome) }
+    val start = if (settings.onboardingDone) Route.Home else Route.Welcome
+    val nav = viewModel<NavViewModel>(factory = viewModelFactory { initializer { NavViewModel(start) } }).nav
     val stack by nav.stack.collectAsState()
     val route = stack.last()
     BackHandler { if (!nav.back()) onExit() }

@@ -13,12 +13,12 @@ class AppNavigator(start: Route) {
 
     fun replaceAll(r: Route) = tab(r)
 
-    /** `false` si ya estamos en Inicio y la actividad debe cerrarse. */
+    /** `false` si la actividad debe cerrarse: en Inicio o en una pantalla que no es pestaña (Bienvenida, Incompatible). */
     fun back(): Boolean {
         val s = _stack.value
         when {
             s.size > 1 -> _stack.value = s.dropLast(1)
-            s.single() != Route.Home -> _stack.value = listOf(Route.Home)
+            s.single() != Route.Home && s.single() in TabRoutes -> _stack.value = listOf(Route.Home)
             else -> return false
         }
         return true
