@@ -120,9 +120,8 @@ class CreateViewModel(
         typedName = c.name
         rhythm = c.rhythm
         blur = c.blurOnHome
-        val lock = (assignments[Screen.LOCK] as? ScreenAssignment.CarouselRef)?.carouselId == c.id
-        val onHome = (assignments[Screen.HOME] as? ScreenAssignment.CarouselRef)?.carouselId == c.id
-        target = if (lock && onHome) Target.BOTH else if (onHome) Target.HOME_ONLY else Target.DISTINCT
+        // El destino guardado con el carrusel manda; las asignaciones pueden cambiar desde Inicio sin tocarlo.
+        target = c.target
         initialTarget = target
         grid = c.items
         manual = c.items

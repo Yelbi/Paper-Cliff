@@ -56,7 +56,7 @@ internal fun Step1Photos(ui: CreateUi, a: CreateActions, partialNotice: String?)
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        item(span = { full }) { Column(Modifier.padding(bottom = 16.dp)) { StepHeader(ui) } }
+        item(span = { full }) { Column(Modifier.padding(bottom = 10.dp)) { StepHeader(ui) } }
         // Al editar, la cuadrícula es la lista del carrusel: no hay álbumes que elegir.
         if (!ui.editing) {
             item(span = { full }) {
@@ -69,7 +69,7 @@ internal fun Step1Photos(ui: CreateUi, a: CreateActions, partialNotice: String?)
             }
             item(span = { full }) {
                 // 4 dp de relleno dan los 48 dp de zona táctil; los márgenes de alrededor lo compensan.
-                Box(Modifier.padding(top = 6.dp, bottom = 6.dp)) {
+                Box(Modifier.padding(top = 0.dp, bottom = 6.dp)) {
                     SwitchRow(
                         stringResource(R.string.create_whole_album), stringResource(R.string.create_whole_album_desc), ui.wholeAlbum, a.onToggleWholeAlbum,
                         padding = 4.dp, divider = false, titleSize = 15f,

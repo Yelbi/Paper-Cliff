@@ -11,6 +11,8 @@ import com.papercliff.app.domain.AlbumRef
 import com.papercliff.app.domain.Carousel
 import com.papercliff.app.domain.MediaKey
 import com.papercliff.app.domain.Rhythm
+import com.papercliff.app.domain.Screen
+import com.papercliff.app.domain.ScreenAssignment
 import com.papercliff.app.domain.Target
 import com.papercliff.app.engine.EngineHub
 import com.papercliff.app.testing.FakeMediaRepository
@@ -97,5 +99,14 @@ class CreateViewModelTest {
         assertEquals("Editar · Costa al amanecer", e.ui.value.kicker)
         goTo(3, e); e.next()
         assertEquals("«Costa al amanecer» actualizado", e.done.first())
+    }
+
+    @Test fun edit_keepsSavedTarget_andDoesNotReassign() = runTest {
+        val id = carousels.save(Carousel(name = "Costa", target = Target.LOCK_ONLY, items = listOf(k1, k2)))
+        val e = newVm(id)
+        e.ui.first { it.selection.isNotEmpty() }
+        assertEquals(Target.LOCK_ONLY, e.ui.value.target)
+        goTo(3, e); e.next(); e.done.first()
+        assertEquals(ScreenAssignment.None, carousels.observeAssignments().first()[Screen.LOCK])
     }
 }

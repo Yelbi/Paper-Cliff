@@ -35,7 +35,11 @@ internal fun Step2Rhythm(ui: CreateUi, a: CreateActions) {
     val c = Pc.colors
     val r = ui.rhythm
     Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
-        Column {
+        // La última fila de chips trae 5 dp de zona táctil de más: se recortan del alto para que el espacio de abajo siga siendo 28.
+        Column(Modifier.layout { m, cs ->
+            val p = m.measure(cs)
+            layout(p.width, p.height - 5.dp.roundToPx()) { p.place(0, 0) }
+        }) {
             val (num, unit) = intervalBig(r.intervalMin)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Bottom) {
                 // `line-height: .85`: la caja se fija en sp (Compose no recorta por debajo de la altura natural).
@@ -50,7 +54,8 @@ internal fun Step2Rhythm(ui: CreateUi, a: CreateActions) {
                 )
                 BasicText(unit, style = sg(22f, FontWeight.Medium, c.ink2))
             }
-            FlowRow(Modifier.padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Cada chip mide 48 de zona táctil por 38 dibujados: 5 dp menos arriba y -2 dp entre filas.
+            FlowRow(Modifier.padding(top = 15.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy((-2).dp)) {
                 Presets.forEach { m -> PcChip(intervalLabel(m), r.intervalMin == m, { a.onInterval(m) }, height = 38.dp) }
             }
         }
