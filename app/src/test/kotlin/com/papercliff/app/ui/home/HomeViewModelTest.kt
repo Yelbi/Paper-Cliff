@@ -10,6 +10,7 @@ import com.papercliff.app.data.CarouselRepository
 import com.papercliff.app.data.EditRepository
 import com.papercliff.app.data.PaperCliffDb
 import com.papercliff.app.data.SettingsRepository
+import com.papercliff.app.domain.AlbumRef
 import com.papercliff.app.domain.MediaKey
 import com.papercliff.app.domain.Screen.HOME
 import com.papercliff.app.domain.Screen.LOCK
@@ -49,13 +50,14 @@ class HomeViewModelTest {
     private val hub = EngineHub()
     private val ticks = MutableStateFlow(0)
     private val storeScope = CoroutineScope(Job())
+    private val media = FakeMediaRepository()
     private var wallpaperActive = true
 
     @Before fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         val ctx = ApplicationProvider.getApplicationContext<Context>()
         db = Room.inMemoryDatabaseBuilder(ctx, PaperCliffDb::class.java).allowMainThreadQueries().build()
-        carousels = CarouselRepository(db, FakeMediaRepository(), Clock { clock.t })
+        carousels = CarouselRepository(db, media, Clock { clock.t })
     }
 
     @After fun tearDown() { Dispatchers.resetMain(); storeScope.coroutineContext[Job]?.cancel(); db.close() }
@@ -124,6 +126,30 @@ class HomeViewModelTest {
         val vm = vmWith(DemoState)
         hub.publish(EngineStatus(active = true, problem = EngineProblem.NO_ITEMS))
         assertEquals(Banner.NoItems("Costa al amanecer"), vm.state.first { it.banner != null }.banner)
+    }
+
+    @Test fun noPermission_showsBanner() = runTest {
+        val vm = vmWith(DemoState)
+        hub.publish(EngineStatus(active = true, problem = EngineProblem.NO_PERMISSION))
+        assertEquals(Banner.NoPermission, vm.state.first { it.banner != null }.banner)
+    }
+
+    @Test fun toggleTrigger_withoutPermission_toastsInsteadOfCrashing() = runTest {
+        val vm = vmWith(DemoState)
+        carousels.save(DemoState.carousels[0].copy(album = AlbumRef.Favorites))
+        vm.state.first { it.hero == null } // el álbum (vacío) ya llegó al modelo
+        media.itemsError = SecurityException("sin permiso")
+        vm.toggleTrigger(TriggerKind.CHARGE)
+        assertEquals("Paper Cliff no puede ver tus fotos", vm.toasts.first())
+    }
+
+    @Test fun pickCarousel_withoutPermission_toastsInsteadOfCrashing() = runTest {
+        val vm = vmWith(DemoState)
+        carousels.save(DemoState.carousels[2].copy(album = AlbumRef.Favorites))
+        media.itemsError = SecurityException("sin permiso")
+        vm.pickCarousel(DemoState.CIUDAD)
+        assertEquals("Paper Cliff no puede ver tus fotos", vm.toasts.first())
+        assertEquals(CarouselRef(DemoState.CALMA), carousels.observeAssignments().first()[HOME])
     }
 
     @Test fun notActive_showsBanner() = runTest {

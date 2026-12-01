@@ -72,7 +72,7 @@ internal fun CarouselCard(ui: HomeUiState, a: HomeActions) {
             }
             PcIcon("chevron_right", size = 22.sp, color = c.ink2)
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TriggerChip("lock_open", R.string.trigger_unlock, ui.chips.unlock) { a.onToggleTrigger(TriggerKind.UNLOCK) }
             TriggerChip("touch_app", R.string.trigger_double_tap, ui.chips.doubleTap) { a.onToggleTrigger(TriggerKind.DOUBLE_TAP) }
             TriggerChip("bolt", R.string.trigger_charge, ui.chips.charge) { a.onToggleTrigger(TriggerKind.CHARGE) }
@@ -85,14 +85,16 @@ private fun TriggerChip(icon: String, label: Int, on: Boolean, onToggle: () -> U
     val c = Pc.colors
     val shape = RoundedCornerShape(18.dp)
     val fg = if (on) c.accInk else c.ink2
-    Row(
-        Modifier.height(36.dp).clip(shape).background(if (on) c.accSoft else Color.Transparent)
-            .border(1.dp, if (on) Color.Transparent else c.line, shape)
-            .toggleable(on, role = Role.Switch, onValueChange = { onToggle() })
-            .padding(start = 10.dp, end = 13.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
-    ) {
-        PcIcon(icon, size = 18.sp, color = fg)
-        BasicText(stringResource(label), style = TextStyle(fontFamily = SpaceGrotesk, fontSize = 13.5.sp, fontWeight = FontWeight.Medium, color = fg))
+    // Área táctil de 48 dp; el chip visual sigue siendo de 36.
+    Box(Modifier.heightIn(min = 48.dp).toggleable(on, role = Role.Switch, onValueChange = { onToggle() }), contentAlignment = Alignment.Center) {
+        Row(
+            Modifier.height(36.dp).clip(shape).background(if (on) c.accSoft else Color.Transparent)
+                .border(1.dp, if (on) Color.Transparent else c.line, shape)
+                .padding(start = 10.dp, end = 13.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
+        ) {
+            PcIcon(icon, size = 18.sp, color = fg)
+            BasicText(stringResource(label), style = TextStyle(fontFamily = SpaceGrotesk, fontSize = 13.5.sp, fontWeight = FontWeight.Medium, color = fg))
+        }
     }
 }

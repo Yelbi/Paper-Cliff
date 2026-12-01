@@ -1,6 +1,9 @@
 package com.papercliff.app.ui.home
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,6 +16,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -73,6 +79,7 @@ class HomeActions(
     val onEdit: () -> Unit = {},
     val onSettings: () -> Unit = {},
     val onActivate: () -> Unit = {},
+    val onAppSettings: () -> Unit = {},
 )
 
 /** Conecta el modelo de vista con la pantalla: avisos, comprobación del fondo al reanudar y navegación. */
@@ -96,6 +103,9 @@ fun HomeRoute(onPreview: (MediaKey) -> Unit, onCreate: () -> Unit, onEdit: (Long
             onSkip = vm::skip, onToggleTrigger = vm::toggleTrigger, onPickCarousel = vm::pickCarousel, onCreate = onCreate,
             onEdit = { vm.editId()?.let(onEdit) }, onSettings = onSettings,
             onActivate = { context.startActivity(LiveWallpaper.chooserIntent(context)) },
+            onAppSettings = {
+                context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
+            },
         )
     }
     HomeScreen(ui, actions)
@@ -134,27 +144,36 @@ private fun Header(a: HomeActions) {
 @Composable
 private fun TargetRow(ui: HomeUiState, a: HomeActions) {
     val c = Pc.colors
-    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-        Row(Modifier.background(c.surf2, RoundedCornerShape(12.dp)).padding(3.dp)) {
+    val paused = ui.live == LiveState.PAUSED
+    // Cada opción tiene 48 dp de alto táctil; la pista visual (40) y la opción (34) mantienen el tamaño del prototipo.
+    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.offset(y = (-2).dp).drawBehind {
+                drawRoundRect(c.surf2, Offset(0f, 4.dp.toPx()), Size(size.width, 40.dp.toPx()), CornerRadius(12.dp.toPx()))
+            }.padding(horizontal = 3.dp),
+        ) {
             listOf(Screen.LOCK to ("lock" to R.string.screen_lock), Screen.HOME to ("home" to R.string.screen_home)).forEach { (screen, v) ->
                 val on = ui.target == screen
                 val shape = RoundedCornerShape(9.dp)
                 val fg = if (on) c.ink else c.ink2
-                Row(
-                    Modifier.height(34.dp).then(if (on) Modifier.shadow(1.dp, shape) else Modifier).background(if (on) c.surf else Color.Transparent, shape)
-                        .selectable(on, role = Role.RadioButton) { a.onSetTarget(screen) }.padding(start = 11.dp, end = 14.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    PcIcon(v.first, size = 18.sp, color = fg)
-                    BasicText(stringResource(v.second), style = sg(14f, FontWeight.Medium, fg))
+                Box(Modifier.heightIn(min = 48.dp).selectable(on, role = Role.RadioButton) { a.onSetTarget(screen) }, contentAlignment = Alignment.Center) {
+                    Row(
+                        Modifier.height(34.dp).then(if (on) Modifier.shadow(1.dp, shape) else Modifier).background(if (on) c.surf else Color.Transparent, shape)
+                            .padding(start = 11.dp, end = 14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        PcIcon(v.first, size = 18.sp, color = fg)
+                        BasicText(stringResource(v.second), style = sg(14f, FontWeight.Medium, fg))
+                    }
                 }
             }
         }
         Spacer(Modifier.weight(1f))
-        val paused = ui.live == LiveState.PAUSED
-        Box(Modifier.size(7.dp).background(if (paused) c.ink2 else c.acc, RoundedCornerShape(4.dp)))
-        Spacer(Modifier.size(7.dp))
-        MonoLabel(stringResource(if (paused) R.string.live_paused else R.string.live_running), trackingEm = .1f)
+        Row(Modifier.offset(y = (-2).dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(7.dp).background(if (paused) c.ink2 else c.acc, RoundedCornerShape(4.dp)))
+            Spacer(Modifier.size(7.dp))
+            MonoLabel(stringResource(if (paused) R.string.live_paused else R.string.live_running), trackingEm = .1f)
+        }
     }
 }
 
@@ -178,6 +197,7 @@ private fun StatusBanner(b: Banner, a: HomeActions) {
     val c = Pc.colors
     val text = when (b) {
         Banner.NotActive -> stringResource(R.string.banner_not_active)
+        Banner.NoPermission -> stringResource(R.string.banner_no_permission)
         is Banner.NoItems -> stringResource(R.string.banner_no_items, b.name)
         Banner.BatteryPaused -> stringResource(R.string.banner_battery)
         Banner.PendingScreenOff -> return // solo cambia la etiqueta de la cuenta atrás
@@ -189,9 +209,14 @@ private fun StatusBanner(b: Banner, a: HomeActions) {
     ) {
         PcIcon("info", size = 20.sp, filled = true, color = c.accInk)
         BasicText(text, Modifier.weight(1f).padding(vertical = 6.dp), style = sg(14f, FontWeight.Medium, c.accInk, lineHeight = 1.35.em))
-        if (b == Banner.NotActive) {
-            Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = a.onActivate).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
-                BasicText(stringResource(R.string.banner_activate), style = sg(14f, FontWeight.SemiBold, c.accInk))
+        val action = when (b) {
+            Banner.NotActive -> R.string.banner_activate to a.onActivate
+            Banner.NoPermission -> R.string.perm_open_settings to a.onAppSettings
+            else -> null
+        }
+        if (action != null) {
+            Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = action.second).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+                BasicText(stringResource(action.first), style = sg(14f, FontWeight.SemiBold, c.accInk))
             }
         }
     }

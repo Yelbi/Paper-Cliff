@@ -112,7 +112,8 @@ class HomeViewModel(
                 TriggerKind.CHARGE -> tr.copy(charge = !tr.charge)
                 TriggerKind.WAIT_SCREEN_OFF -> tr.copy(waitScreenOff = !tr.waitScreenOff)
             }
-            carousels.save(c.copy(rhythm = c.rhythm.copy(triggers = new)))
+            // `save` consulta la galería si el carrusel es de un álbum: sin permiso lanza SecurityException.
+            try { carousels.save(c.copy(rhythm = c.rhythm.copy(triggers = new))) } catch (_: SecurityException) { noPermissionToast(); return@launch }
             engine.reload()
         }
     }
@@ -121,12 +122,14 @@ class HomeViewModel(
         viewModelScope.launch {
             val i = latest ?: return@launch
             val name = i.carousels.firstOrNull { it.id == id }?.name ?: return@launch
-            carousels.assignScreen(i.target, id)
+            try { carousels.assignScreen(i.target, id) } catch (_: SecurityException) { noPermissionToast(); return@launch }
             engine.reload()
             val where = res.getString(if (i.target == Screen.LOCK) R.string.where_lock else R.string.where_home)
             _toasts.trySend(res.getString(R.string.toast_rotates, name, where))
         }
     }
+
+    private fun noPermissionToast() { _toasts.trySend(res.getString(R.string.banner_no_permission)) }
 
     fun heroDoubleTap() {
         val i = latest ?: return

@@ -28,6 +28,7 @@ enum class LiveState { RUNNING, PAUSED }
 
 sealed interface Banner {
     data object NotActive : Banner
+    data object NoPermission : Banner
     data class NoItems(val name: String) : Banner
     data object BatteryPaused : Banner
     data object PendingScreenOff : Banner
@@ -113,6 +114,7 @@ internal fun buildHomeUi(i: HomeInputs, edits: Map<MediaKey, Edit>, now: Long, r
     val remaining = i.remainingSec(now)
     val banner = when {
         !i.wallpaperActive -> Banner.NotActive
+        i.engine.problem == EngineProblem.NO_PERMISSION -> Banner.NoPermission
         i.engine.problem == EngineProblem.NO_ITEMS && c != null -> Banner.NoItems(c.name)
         i.engine.batteryPaused -> Banner.BatteryPaused
         !paused && i.target in i.engine.pending -> Banner.PendingScreenOff
