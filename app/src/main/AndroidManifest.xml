@@ -11,6 +11,7 @@
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Plan B del bloqueo: setBitmap(…, FLAG_LOCK). Se concede sin preguntar. -->
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
 

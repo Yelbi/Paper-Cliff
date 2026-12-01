@@ -26,6 +26,12 @@ import com.papercliff.app.ui.nav.AppNavigator
 import com.papercliff.app.ui.nav.BottomBar
 import com.papercliff.app.ui.nav.Route
 import com.papercliff.app.ui.nav.TabRoutes
+import com.papercliff.app.system.LiveWallpaper
+import com.papercliff.app.ui.onboarding.IncompatibleScreen
+import com.papercliff.app.ui.onboarding.OnboardingViewModel
+import com.papercliff.app.ui.onboarding.PermsScreen
+import com.papercliff.app.ui.onboarding.StartScreen
+import com.papercliff.app.ui.onboarding.WelcomeRoute
 import com.papercliff.app.ui.theme.PaperCliffTheme
 import com.papercliff.app.ui.theme.Pc
 import com.papercliff.app.ui.theme.ThemeMode
@@ -50,16 +56,31 @@ fun PaperCliffRoot() {
 
 @Composable
 private fun Shell(settings: Settings, onExit: () -> Unit) {
-    val start = if (settings.onboardingDone) Route.Home else Route.Welcome
+    val context = LocalContext.current
+    val start = when {
+        !LiveWallpaper.isSupported(context.packageManager) -> Route.Incompatible
+        settings.onboardingDone -> Route.Home
+        else -> Route.Welcome
+    }
     val nav = viewModel<NavViewModel>(factory = viewModelFactory { initializer { NavViewModel(start) } }).nav
+    val onboarding = viewModel<OnboardingViewModel>(factory = viewModelFactory {
+        initializer { OnboardingViewModel(context.applicationContext.resources) { context.graph().settings.update { it.copy(onboardingDone = true) } } }
+    })
     val stack by nav.stack.collectAsState()
     val route = stack.last()
     BackHandler { if (!nav.back()) onExit() }
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f)) {
-            // Tareas 14-18 sustituyen estos marcadores por las pantallas reales.
+            // Tareas 15-18 sustituyen estos marcadores por las pantallas reales.
             when (route) {
-                Route.Welcome -> Placeholder(stringResource(R.string.app_name))
+                Route.Welcome -> WelcomeRoute(onStart = { nav.go(Route.Perms) })
+                Route.Perms -> PermsScreen(onboarding, onBack = { nav.back() }, onContinue = { nav.go(Route.Start) })
+                Route.Start -> StartScreen(
+                    onBack = { nav.back() },
+                    onPhotos = { onboarding.finish { nav.replaceAll(Route.Home); nav.go(Route.Create()) } },
+                    onSkip = { onboarding.finish { nav.replaceAll(Route.Home) } },
+                )
+                Route.Incompatible -> IncompatibleScreen()
                 Route.Explore -> Placeholder(stringResource(R.string.explore_soon))
                 Route.Schedule -> Placeholder(stringResource(R.string.schedule_soon))
                 else -> Placeholder(stringResource(R.string.screen_pending))
