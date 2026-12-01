@@ -181,3 +181,15 @@ Task 13: fix round 1/5 (2 addressed, 0 open — I1 atrás solo vuelve a Inicio d
 - Task 13: minor (deferred): Incompatible sin prueba propia de atrás (mismo camino que Welcome); imports de androidx.lifecycle desordenados en PaperCliffRoot.kt.
 Task 13: complete (commits efdb358..a117c48, review clean) — 125 JVM.
 - Controlador: cambios (a)–(g) de la Tarea 3 copiados a cambios-tarea3.md para los envíos de T14–T18.
+- Task 14: BASE 1200ebb; implementador lanzado (sonnet) con cambios-tarea3.md, notas de márgenes, ViewModel y avisos, y la regla de no tocar el umbral de las capturas.
+- Task 14: implementador DONE_WITH_CONCERNS (db3fad2): 11/11 de onboarding y suite JVM en verde; capturas: bienvenida 0,0124, permisos 0,0275, primer paso 0,0088 (máx 0,04). Preocupaciones: OnbTitle fuerza la caja de 40 dp por línea porque Robolectric no aplica lineHeight 1.em (comprobar en el POCO); matches con captureToImage+ImageIO; OnboardingParts.kt e img_1036 extra; «Continuar» deshabilitado sin el diálogo del prototipo y sin camino a Ajustes si se deniega fotos para siempre; aviso «Tiff header» de ImageIO en la salida. Revisor lanzado (sonnet) sobre 1200ebb..db3fad2.
+- Task 14: review Needs fixes (spec ❌ por el anti-objetivo). I1: con el permiso de fotos denegado para siempre, «Permitir» no hace nada y no hay camino a Ajustes del sistema (usuario atascado). I2: la caja del título de OnbTitle va en dp y el texto en sp: con escala de letra > 1 se solapa. I3: Bienvenida y «¿Por dónde empezamos?» no se desplazan: en teléfonos bajos o con letra grande «Empezar» queda cortado.
+- Task 14: minor (deferred): PRIORIDAD — fuga de la actividad: el inicializador del ViewModel captura LocalContext (la actividad) en markDone (PaperCliffRoot.kt:135-137); usar applicationContext.
+- Task 14: minor (deferred): incompatible_whenNoFeature puede pasar sin la comprobación (Robolectric trae la función desactivada); falta el control positivo.
+- Task 14: minor (deferred): pruebas del ViewModel estrechas (filas concedidas «Listo», finish guarda antes de navegar).
+- Task 14: minor (deferred): ACCESIBILIDAD — botones de fila sin el título de la fila para TalkBack; botón atrás de 44 dp; reloj falso de la tarjeta de bienvenida legible por TalkBack.
+- Task 14: minor (deferred): startActivity(chooserIntent) sin proteger contra ActivityNotFoundException; doble toque en «Con mis fotos» llama dos veces a finish y puede apilar Create dos veces.
+- Task 14: minor (deferred): ruido «Tiff header had invalid endian marker» de ImageIO en la salida de las pruebas; imports desordenados en ScreenshotRule.
+Task 14: fix round 1/5 (3 addressed, 0 open — I1 «Abrir ajustes» tras negativa permanente, I2 caja del título en sp, I3 Bienvenida y Start desplazables; commits db3fad2..5d04812)
+- Task 14: minor (deferred): afterRequest con un mapa vacío (petición cancelada) marca fotos como bloqueadas; `blocked` no sobrevive a la recreación (vuelve el «Permitir» muerto hasta otro intento); I1 e I3 sin prueba propia.
+Task 14: complete (commits 1200ebb..5d04812, review clean) — 136 JVM; capturas 0,0124 / 0,0275 / 0,0088.
