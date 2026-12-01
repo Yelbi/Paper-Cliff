@@ -11,7 +11,10 @@ import com.papercliff.app.render.SrcRect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.FileNotFoundException
+import java.io.IOException
+import kotlin.math.ceil
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 /** Carga la parte visible de una foto para una superficie de [w]×[h]. Null si la foto ya no existe. */
 fun interface ImageSource {
@@ -27,7 +30,8 @@ fun interface ImageSource {
  * foto fija del bloqueo).
  *
  * Una foto borrada (`FileNotFoundException`) da null. Sin permiso, la `SecurityException` sale: el motor publica
- * `NO_PERMISSION` y nunca quita fotos de un carrusel por eso (ruling de la Tarea 9).
+ * `NO_PERMISSION` y nunca quita fotos de un carrusel por eso (ruling de la Tarea 9). Una foto dañada o sin memoria para
+ * decodificarla lanza `IOException`: el motor se queda con lo que se ve.
  */
 class BitmapLoader(context: Context) : ImageSource {
     private val resolver = context.applicationContext.contentResolver
@@ -39,10 +43,7 @@ class BitmapLoader(context: Context) : ImageSource {
                     val iw = info.size.width
                     val ih = info.size.height
                     val r = region(iw, ih)
-                    // Escala con la que la región cubre la superficie, sin pasar de 1: nunca se amplía al decodificar.
-                    val f = minOf(1f, maxOf(w / ((r.right - r.left) * iw), h / ((r.bottom - r.top) * ih)))
-                    val tw = (iw * f).roundToInt()
-                    val th = (ih * f).roundToInt()
+                    val (tw, th) = decodeSize(iw, ih, r, w, h)
                     val cw = ((r.right - r.left) * tw).roundToInt().coerceIn(1, tw)
                     val ch = ((r.bottom - r.top) * th).roundToInt().coerceIn(1, th)
                     val left = (r.left * tw).roundToInt().coerceIn(0, tw - cw)
@@ -54,6 +55,26 @@ class BitmapLoader(context: Context) : ImageSource {
                 }
             } catch (e: FileNotFoundException) {
                 null
+            } catch (e: OutOfMemoryError) {
+                // Como una foto dañada: el motor se queda con lo que se ve y no la quita del carrusel.
+                throw IOException("Sin memoria para decodificar ${m.value}", e)
             }
         }
+}
+
+/** El intermedio del códec (la foto entera, muestreada) no pasa de 24 MP. */
+private const val MAX_DECODE_PX = 24_000_000.0
+
+/**
+ * Tamaño al que se escala la foto entera para que su parte visible [region] cubra la superficie de [w]×[h], sin
+ * ampliarla. Antes de escalar, el códec decodifica la foto entera con un paso entero que saca de este tamaño: por
+ * encima de 24 MP el factor se limita a 1/ceil(√(píxeles / 24 MP)), así que ese paso deja el intermedio en 24 MP como
+ * mucho. Si con ese límite la región ya no cubre la superficie (una panorámica, o una apaisada de 25 a 45 MP en una
+ * pantalla vertical), se verá algo ampliada.
+ */
+internal fun decodeSize(imageW: Int, imageH: Int, region: SrcRect, w: Int, h: Int): Pair<Int, Int> {
+    val f = minOf(1f, maxOf(w / ((region.right - region.left) * imageW), h / ((region.bottom - region.top) * imageH)))
+    val step = ceil(sqrt(imageW.toDouble() * imageH / MAX_DECODE_PX)).toInt().coerceAtLeast(1)
+    // División entera: así el paso del códec (foto ÷ tamaño, también entera) no baja de `step` al redondear.
+    return minOf((imageW * f).roundToInt(), imageW / step) to minOf((imageH * f).roundToInt(), imageH / step)
 }

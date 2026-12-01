@@ -235,8 +235,7 @@ class PaperCliffWallpaperService : WallpaperService() {
         override fun onReload() = serial {
             controller.contentChanged() // la edición o la foto pudo cambiar sin un Advance
             config = loadConfig()
-            shownKey = null // la misma foto puede verse distinta: se vuelve a mostrar
-            refresh(animate = false)
+            refresh(animate = false) // otra edición da otro fotograma (bitmap, filtro o atenuado): se ve al momento
             process(Tick) // «evaluar ahora» con los datos nuevos
             preload()
         }
@@ -282,19 +281,26 @@ class PaperCliffWallpaperService : WallpaperService() {
         private fun serial(block: suspend () -> Unit) {
             scope.launch {
                 jobs.withLock {
-                    try {
-                        block()
-                    } catch (e: SecurityException) {
-                        problem = EngineProblem.NO_PERMISSION
-                        Log.w(TAG, "Sin permiso de fotos", e)
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        // Un fallo (la base de datos, una foto dañada…) no puede tumbar el proceso, que es el de la app.
-                        Log.w(TAG, "Fallo en el motor", e)
-                    }
+                    guarded("Fallo en el motor") { block() }
                     publish()
                 }
+            }
+        }
+
+        /**
+         * Ejecuta [block] y, si falla, lo anota y sigue (sin permiso → `NO_PERMISSION`). Un fallo de la base de datos o
+         * de una foto dañada no puede tumbar el proceso, que es el de la app, ni dejar sin hacer lo que viene detrás.
+         */
+        private inline fun guarded(what: String, block: () -> Unit) {
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: SecurityException) {
+                problem = EngineProblem.NO_PERMISSION
+                Log.w(TAG, "Sin permiso de fotos", e)
+            } catch (e: Exception) {
+                Log.w(TAG, what, e)
             }
         }
 
@@ -308,22 +314,25 @@ class PaperCliffWallpaperService : WallpaperService() {
             run(controller.handle(e, config ?: return))
         }
 
+        /** Cada acción por separado: el controlador ya las dio por hechas, y el temporizador se programa siempre. */
         private suspend fun run(actions: List<EngineAction>) {
-            for (a in actions) when (a) {
-                is Advance -> advance(a)
-                is ResetClock -> {
-                    app.carousels.resetClock(a.carouselIds)
-                    config = loadConfig()
+            for (a in actions) guarded("No se pudo ejecutar $a") {
+                when (a) {
+                    is Advance -> advance(a)
+                    is ResetClock -> {
+                        app.carousels.resetClock(a.carouselIds)
+                        config = loadConfig()
+                    }
+                    is BatteryPaused -> batteryPaused = a.paused
+                    WriteStaticLock -> writeStaticLock()
+                    NotifyColors -> notifyColorsChanged()
+                    // En tiempo de reloj, y Handler cuenta en uptimeMillis: se programa la espera que falta.
+                    is ScheduleTick -> {
+                        handler.removeCallbacks(tick)
+                        handler.postDelayed(tick, maxOf(0L, a.atMillis - clock.now()))
+                    }
+                    CancelTick -> handler.removeCallbacks(tick)
                 }
-                is BatteryPaused -> batteryPaused = a.paused
-                WriteStaticLock -> writeStaticLock()
-                NotifyColors -> notifyColorsChanged()
-                // En tiempo de reloj, y Handler cuenta en uptimeMillis: se programa la espera que falta.
-                is ScheduleTick -> {
-                    handler.removeCallbacks(tick)
-                    handler.postDelayed(tick, maxOf(0L, a.atMillis - clock.now()))
-                }
-                CancelTick -> handler.removeCallbacks(tick)
             }
         }
 
@@ -347,9 +356,9 @@ class PaperCliffWallpaperService : WallpaperService() {
         }
 
         /**
-         * Muestra el fondo actual de la pantalla que dibuja este motor si cambió (otra foto, otra pantalla u otro
-         * tamaño): mostrar lo mismo otra vez cortaría una transición en marcha. Sin fotos o sin permiso, el fondo
-         * liso: nunca negro.
+         * Muestra el fondo actual de la pantalla que dibuja este motor si lo que se dibuja cambió: mostrar lo mismo
+         * otra vez cortaría una transición en marcha. Sin fotos o sin permiso, el fondo liso: nunca negro. Si la foto
+         * no se puede cargar (dañada, sin memoria), no hay nada nuevo: se queda lo que se ve.
          */
         private suspend fun refresh(animate: Boolean, transition: Transition = Transition.CUT) {
             val w = render.width
@@ -359,24 +368,33 @@ class PaperCliffWallpaperService : WallpaperService() {
             val f = try {
                 frames.current(screen, w, h, screen == Screen.HOME && homeBlur)
                     .also { problem = if (it == null) EngineProblem.NO_ITEMS else null }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: SecurityException) {
                 Log.w(TAG, "Sin permiso de fotos", e)
                 problem = EngineProblem.NO_PERMISSION
                 null
+            } catch (e: Exception) {
+                Log.w(TAG, "No se pudo cargar la foto", e)
+                if (shownFrame != null) return
+                null // aún no hay nada: el fondo liso
             }
-            val key = listOf(screen, f?.media, w, h)
-            if (key == shownKey) return
             val frame = f?.frame ?: bgFrame
+            // Lo que se dibuja, no la pantalla: bloqueo e inicio con el mismo carrusel dan el mismo fotograma.
+            val key = listOf(frame.bitmap, frame.src, frame.steps.map { it.toList() }, frame.dim)
+            if (key == shownKey) return
             if (render.show(frame, transition, animate)) {
                 shownKey = key
                 shownFrame = frame
             }
         }
 
-        /** Deja preparada la siguiente foto de cada pantalla, para que el próximo cambio sea instantáneo. */
+        /** Deja preparada la siguiente foto de cada pantalla. Es opcional: si falla, se cargará al mostrarla. */
         private suspend fun preload() {
             if (render.width == 0) return
-            for (s in Screen.entries) frames.preloadNext(s, render.width, render.height)
+            for (s in Screen.entries) {
+                guarded("No se pudo preparar la siguiente foto") { frames.preloadNext(s, render.width, render.height) }
+            }
         }
 
         /** Qué carrusel dibuja este motor. Con STATIC, el del inicio: el bloqueo lo lleva el plan B. */
