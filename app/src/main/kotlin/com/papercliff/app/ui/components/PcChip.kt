@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.background
@@ -29,7 +30,7 @@ import com.papercliff.app.ui.theme.SpaceGrotesk
 enum class ChipStyle { Ink, Accent }
 
 /**
- * Prototipo: 36 de alto, relleno 14, radio 18, 14 sp peso 500. `Ink` seleccionado = fondo `ink` y texto `bg`;
+ * Prototipo: 36 de alto (38 en los intervalos, con [height]), relleno 14, radio 18, 14 sp peso 500. `Ink` seleccionado = fondo `ink` y texto `bg`;
  * `Accent` (no existe en el prototipo) = fondo `acc` y texto `onAcc`. `trailing` es el contador en mono 11 sp al 70 %.
  */
 @Composable
@@ -40,13 +41,14 @@ fun PcChip(
     style: ChipStyle = ChipStyle.Ink,
     icon: String? = null,
     trailing: String? = null,
+    height: Dp = 36.dp,
 ) {
     val c = Pc.colors
     val fill = if (!selected) Color.Transparent else if (style == ChipStyle.Ink) c.ink else c.acc
     val fg = if (!selected) c.ink else if (style == ChipStyle.Ink) c.bg else c.onAcc
     val shape = RoundedCornerShape(18.dp)
     Row(
-        Modifier.height(36.dp).clip(shape).background(fill)
+        Modifier.height(height).clip(shape).background(fill)
             .border(BorderStroke(1.dp, if (selected) fill else c.line), shape)
             .selectable(selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 14.dp),

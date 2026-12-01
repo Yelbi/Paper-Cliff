@@ -27,6 +27,7 @@ import com.papercliff.app.ui.components.LocalToasts
 import com.papercliff.app.ui.components.Placeholder
 import com.papercliff.app.ui.components.ToastHost
 import com.papercliff.app.ui.components.ToastState
+import com.papercliff.app.ui.create.CreateRoute
 import com.papercliff.app.ui.home.HomeRoute
 import com.papercliff.app.ui.nav.AppNavigator
 import com.papercliff.app.ui.nav.BottomBar
@@ -95,6 +96,7 @@ private fun Shell(settings: Settings, onExit: () -> Unit) {
                             onEdit = { nav.go(Route.Create(editId = it)) },
                             onSettings = { nav.tab(Route.Settings) },
                         )
+                        is Route.Create -> CreateRoute(route.editId, route.preselected, onClose = { nav.back() }, onDone = { nav.tab(Route.Home) })
                         Route.Incompatible -> IncompatibleScreen()
                         Route.Explore -> Placeholder(stringResource(R.string.explore_soon))
                         Route.Schedule -> Placeholder(stringResource(R.string.schedule_soon))
@@ -103,7 +105,7 @@ private fun Shell(settings: Settings, onExit: () -> Unit) {
                 }
                 if (route in TabRoutes) BottomBar(route, nav::tab)
             }
-            ToastHost(toasts, bottom = if (route in TabRoutes) 100.dp else 28.dp)
+            ToastHost(toasts, bottom = if (route in TabRoutes) 100.dp else if (route is Route.Create) 112.dp else 28.dp)
         }
     }
 }

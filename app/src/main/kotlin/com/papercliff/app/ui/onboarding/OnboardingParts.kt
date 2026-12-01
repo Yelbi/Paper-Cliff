@@ -49,20 +49,20 @@ internal fun sg(
     lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
 )
 
-/** Título de 40 sp: peso 500, -0,05 em, `line-height: 1`, líneas equilibradas (`text-wrap: balance`). */
+/** Título de 40 sp (o [size]): peso 500, -0,05 em, `line-height: 1`, líneas equilibradas (`text-wrap: balance`). */
 @Composable
-internal fun OnbTitle(text: String) {
+internal fun OnbTitle(text: String, size: Float = 40f) {
     var lines by remember { mutableIntStateOf(1) }
     BasicText(
         text,
         // Compose no recorta la primera línea por debajo de su altura natural: la caja se fuerza a `líneas × 40` y el texto se centra en ella.
         Modifier.layout { m, c ->
             val p = m.measure(c)
-            val h = lines * 40.sp.roundToPx()
+            val h = lines * size.sp.roundToPx()
             layout(p.width, h) { p.placeRelative(0, (h - p.height) / 2) }
         },
         onTextLayout = { lines = it.lineCount },
-        style = sg(40f, FontWeight.Medium, Pc.colors.ink, -.05f, 1.em, LineBreak.Heading),
+        style = sg(size, FontWeight.Medium, Pc.colors.ink, -.05f, 1.em, LineBreak.Heading),
     )
 }
 
