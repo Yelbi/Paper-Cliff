@@ -185,9 +185,10 @@ class CarouselRepository(
         }
     }
 
-    suspend fun resetClock(carouselIds: Set<Long>) {
+    /** [at] permite fijar un instante distinto de ahora (al reanudar tras una pausa, para seguir la cuenta atrás). */
+    suspend fun resetClock(carouselIds: Set<Long>, at: Long = clock.now()) {
         if (carouselIds.isEmpty()) return
-        rotDao.resetClock(carouselIds, clock.now())
+        rotDao.resetClock(carouselIds, at)
     }
 
     suspend fun applyMedia(media: MediaKey, screens: Set<Screen>, keep: Boolean) {

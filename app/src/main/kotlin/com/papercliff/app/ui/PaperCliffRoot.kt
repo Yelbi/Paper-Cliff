@@ -8,10 +8,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -21,7 +23,11 @@ import androidx.compose.ui.res.stringResource
 import com.papercliff.app.R
 import com.papercliff.app.data.Settings
 import com.papercliff.app.graph
+import com.papercliff.app.ui.components.LocalToasts
 import com.papercliff.app.ui.components.Placeholder
+import com.papercliff.app.ui.components.ToastHost
+import com.papercliff.app.ui.components.ToastState
+import com.papercliff.app.ui.home.HomeRoute
 import com.papercliff.app.ui.nav.AppNavigator
 import com.papercliff.app.ui.nav.BottomBar
 import com.papercliff.app.ui.nav.Route
@@ -69,23 +75,35 @@ private fun Shell(settings: Settings, onExit: () -> Unit) {
     val stack by nav.stack.collectAsState()
     val route = stack.last()
     BackHandler { if (!nav.back()) onExit() }
-    Column(Modifier.fillMaxSize()) {
-        Box(Modifier.weight(1f)) {
-            // Tareas 15-18 sustituyen estos marcadores por las pantallas reales.
-            when (route) {
-                Route.Welcome -> WelcomeRoute(onStart = { nav.go(Route.Perms) })
-                Route.Perms -> PermsScreen(onboarding, onBack = { nav.back() }, onContinue = { nav.go(Route.Start) })
-                Route.Start -> StartScreen(
-                    onBack = { nav.back() },
-                    onPhotos = { onboarding.finish { nav.replaceAll(Route.Home); nav.go(Route.Create()) } },
-                    onSkip = { onboarding.finish { nav.replaceAll(Route.Home) } },
-                )
-                Route.Incompatible -> IncompatibleScreen()
-                Route.Explore -> Placeholder(stringResource(R.string.explore_soon))
-                Route.Schedule -> Placeholder(stringResource(R.string.schedule_soon))
-                else -> Placeholder(stringResource(R.string.screen_pending))
+    val toasts = remember { ToastState() }
+    CompositionLocalProvider(LocalToasts provides toasts) {
+        Box(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize()) {
+                Box(Modifier.weight(1f)) {
+                    // Tareas 15-18 sustituyen estos marcadores por las pantallas reales.
+                    when (route) {
+                        Route.Welcome -> WelcomeRoute(onStart = { nav.go(Route.Perms) })
+                        Route.Perms -> PermsScreen(onboarding, onBack = { nav.back() }, onContinue = { nav.go(Route.Start) })
+                        Route.Start -> StartScreen(
+                            onBack = { nav.back() },
+                            onPhotos = { onboarding.finish { nav.replaceAll(Route.Home); nav.go(Route.Create()) } },
+                            onSkip = { onboarding.finish { nav.replaceAll(Route.Home) } },
+                        )
+                        Route.Home -> HomeRoute(
+                            onPreview = { nav.go(Route.Preview(it, Route.Home)) },
+                            onCreate = { nav.go(Route.Create()) },
+                            onEdit = { nav.go(Route.Create(editId = it)) },
+                            onSettings = { nav.tab(Route.Settings) },
+                        )
+                        Route.Incompatible -> IncompatibleScreen()
+                        Route.Explore -> Placeholder(stringResource(R.string.explore_soon))
+                        Route.Schedule -> Placeholder(stringResource(R.string.schedule_soon))
+                        else -> Placeholder(stringResource(R.string.screen_pending))
+                    }
+                }
+                if (route in TabRoutes) BottomBar(route, nav::tab)
             }
+            ToastHost(toasts, bottom = if (route in TabRoutes) 100.dp else 28.dp)
         }
-        if (route in TabRoutes) BottomBar(route, nav::tab)
     }
 }

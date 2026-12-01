@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +37,9 @@ class ToastState {
     private var n = 0
     fun show(text: String) { current = ++n to text }
 }
+
+/** Los avisos de la app: los crea `PaperCliffRoot` y cualquier pantalla puede mostrar uno. */
+val LocalToasts = staticCompositionLocalOf { ToastState() }
 
 /** Prototipo: 16 de margen lateral, relleno 14/16, radio 16, `ink` sobre `bg`, 14 sp; dura 2,6 s. */
 @Composable
