@@ -1,0 +1,119 @@
+# SDD ledger — plan: docs/superpowers/plans/2026-11-30-fase1-nucleo.md
+
+Spec: docs/superpowers/specs/2026-11-27-paper-cliff-design.md (aprobado 30/11/2026). Rama: fase1-nucleo (sale de fase0-sonda; plan actualizado con la Fase 0 en ee26eed). Forma de ejecutar elegida por el usuario: subagentes.
+
+## Pre-flight (pares que comparten archivo o interfaz)
+| Productor → consumidor | Qué | Resultado |
+|---|---|---|
+| T1 → T8, T9, T12, T13 | AppGraph / MainActivity | OK (cada tarea añade lo suyo) |
+| T2 → T8, T13–T18 | ThemeMode, PcColors, PaperCliffTheme, PcIcon, MonoLabel | OK (T2 va antes) |
+| T3 → T14–T18 | ReferenceCompare + 24 capturas (bienvenida, permisos, primer-paso, inicio-bloqueo, inicio-inicio, crear-1/2/3, vista-previa-bloqueo/inicio, aplicar, ajustes) | OK, los nombres coinciden |
+| T4 → T5–T19 | Modelo, formatos, TriggerKind (movido a T4) | OK |
+| T5 → T8, T12, T15 | Rotation.next/current/upcoming/applyMedia/reconcile | OK |
+| T6 → T10, T12, T15, T17 | FilterName.steps, applySteps, composeForCompose | OK |
+| T7 → T10, T12, T17 | SrcRect, visibleSourceRect, gaussianBlur, blurSigmaPx | OK (comprobé a mano las 5 pruebas de encuadre) |
+| T8 → T9 | interfaz MediaRepository (T8) e implementación (T9) | CONFLICTO: AppGraph de T8 no puede crear CarouselRepository sin MediaRepository → Ruling abajo |
+| T8 → T11 | LockScreenMode | OK |
+| T8 → T12, T15–T19 | repositorios, Settings, UsageDao | OK |
+| T9 → T14, T16, T18 | MediaPermissions, albums/items/access | OK |
+| T10 → T12, T17 | WallpaperRenderer, EglCore, RenderFrame | OK |
+| T11 → T12 | EngineController, DoubleTapDetector, LockPlacement, LockMode | OK |
+| T12 → T15–T19 | EngineHub, EngineStatus, StaticLockWriter, BitmapLoader | OK (T18 crea StaticLockWriter(context) directamente) |
+| T13 → T14–T18 | Route, AppNavigator, componentes, LocalMediaPainter, ToastState, PaperCliffRoot | OK |
+| T14 → T15, T18, T19 | LiveWallpaper; testing/ScreenshotRule (matches) | OK |
+| T15 → T16–T18 | DemoState (pruebas); T18 modifica HomeViewModel | OK |
+| T18, T19 → T12 | modifican PaperCliffWallpaperService | OK (después de T12) |
+
+## Pre-flight (coherencia interna de cada tarea)
+- T1 ✓ (SmokeTest ↔ Text "Paper Cliff"; T14 la ajusta). T2 ✓. T3 ✗ (prueba de relleno, ver Ruling). T4 ✓ (7). T5 ✓ (10). T6 ✓ (4). T7 ✓ (9). T8 ✓ (10). T9 ✓ (5+1). T10 ✓ (5). T11 ✓ (23+4+5 = 32). T12 ✓ (4+2). T13 ✓ (4). T14 ✓ (11; ver Ruling de imágenes). T15 ✓ (11). T16 ✓ (15). T17 ✓ (15). T18 ✓ (10). T19 ✓ (5). T20: manual, con el usuario.
+
+## Rulings del pre-flight
+- Pre: Ruling: AppGraph — T8 añade db, edits y settings; `carousels` (que necesita MediaRepository) se añade en T9 junto con `media`, como ya dice T9 — evita una dependencia hacia delante — coste si es incorrecto: ninguno.
+- Pre: Ruling: T3 `onePixelShift_isTolerated` viene de relleno en el plan (assertEquals(0.0, 0.0)) — el implementador escribe la prueba real (línea negra de 1 px en x=50 frente a x=51 → diffRatio == 0.0) — coste: ninguno.
+- Pre: Ruling: T14 bienvenida — el diseño pide «imágenes del catálogo», que no existe hasta la Fase 3; en la Fase 1 se usan las 5 del prototipo (1050, 1022, 1043, 1055, 1041; licencia Unsplash, uso decorativo permitido) y se sustituyen por imágenes del catálogo en la Fase 3 — coste si es incorrecto: cambiar 5 archivos.
+- Pre: Ruling: las pruebas instrumentadas se lanzan con ANDROID_SERIAL=emulator-5554 — el POCO del usuario está conectado y connectedAndroidTest instalaría en él — coste: ninguno.
+
+## Tareas
+- Task 1: BASE ee26eed; implementador lanzado (sonnet).
+- Task 1: implementador DONE_WITH_CONCERNS (94e4731): compileSdk 37.1 con minorApiLevel (lo permite el plan), compose rule junit4.v2, .superpowers ya ignorado (preocupación sin efecto). Revisor lanzado (sonnet).
+- Task 1: review Approved (sin Critical/Important). Minors: gradlew 100644 (arreglado por el controlador: ff6cf6c, Ruling: +x en gradlew y spikes/sonda/gradlew — clones en Linux/macOS — coste: ninguno); gradle.properties con useAndroidX/nonTransitiveRClass redundantes; literal "Paper Cliff" en MainActivity (lo sustituye T13); icono sin capa monocroma (provisional).
+Task 1: complete (commits ee26eed..94e4731, review clean)
+- Task 2: BASE ff6cf6c; implementador lanzado (sonnet).
+- Task 2: implementador DONE_WITH_CONCERNS (335ddcc): @GraphicsMode(NATIVE) necesario para medir texto/iconos en Robolectric (avisar en T13–T18); JetBrains Mono estáticas del repo oficial de JetBrains (OFL); subconjunto de Material Symbols TTF 11,6 KB.
+- Task 2: review Approved, con ⚠️ resueltos por el controlador: (a) minSdk 29 ≥ 26 → FontVariation funciona, no es un hueco; (b) fontTools: las 37 ligaduras están, PERO material_symbols_rounded.ttf es estático (sin fvar, Light 300) → sin FILL 1 → HUECO REAL → fix round 1 (implementador reanudado).
+- Task 2: minor (deferred): PcIcon expone el nombre de la ligadura a TalkBack (llevar a T13: semántica de iconos decorativos).
+- Task 2: minor (deferred): MonoLabel sin parámetro Modifier y uppercase() con la configuración regional por defecto (llevar a T13).
+- Task 2: minor (deferred): la prueba de colores no cubre las alfas oscuras ni la resolución de PaperCliffTheme.
+- Task 2: minor (deferred): jetbrains_mono_medium.ttf tiene usWeightClass 436 (instancia «Medium» del repo de JetBrains); diferencia visual despreciable.
+Task 2: fix round 1/5 (1 addressed, 0 open — F1 fuente rellena: segunda instancia estática FILL 1 + prueba de píxeles; commits 335ddcc..0bf2a05)
+- Task 2: minor (deferred): PcIcon.kt no es UTF-8 válido (comentario «est?ticas» guardado en ANSI) — arreglar en la ola final; regla añadida a entorno.md.
+- Task 2: minor (deferred): PcThemeTest calcula po/pf sin usarlos.
+Task 2: complete (commits ff6cf6c..0bf2a05, review clean)
+- Task 3: BASE 0bf2a05; implementador lanzado (sonnet).
+- Task 3: implementador DONE (a0614b9). Preocupaciones: servidor HTTP local para el prototipo; setFixedTime + anula el setInterval (pausar colgaba); «ajustes» solo captura la parte de arriba (Pantalla de bloqueo/Permisos/Créditos no salen); capturas ≈17 MB.
+- Task 3: review Needs fixes — I1 el script no falla con una imagen rota (onload=onerror) ni cuenta los 24 PNG; I2 (plan-mandated) bienvenida y crear-1 dicen «videos y colecciones».
+- Task 3: Ruling (I2, plan-mandated): manda la restricción global (en la Fase 1 no aparecen videos ni colecciones) — en la referencia y luego en la app: bienvenida «Rota tus fotos en la pantalla de bloqueo y de inicio. Tú eliges el ritmo.»; crear paso 1 (nuevo) «Fotos de tus álbumes. El orden en que las tocas es el orden del carrusel.»; se restauran en las Fases 2 y 3 — coste si es incorrecto: dos textos.
+- Task 3: minor (deferred): ajustes solo captura la parte alta (Pantalla de bloqueo/Permisos/Créditos sin referencia); assertMatches repite valores por defecto; sin try/finally en capturas.mjs; navegación de permisos frágil (.first/.last); PNG ≈17 MB.
+Task 3: fix round 1/5 (2 addressed, 0 open — I1 capturas fallan con imagen rota + cuenta de 24; I2 textos sin videos/colecciones; commits a0614b9..147c7ab)
+- Task 3: minor (deferred): cuerpo del try de capturar sin reindentar.
+Task 3: complete (commits 0bf2a05..147c7ab, review clean)
+- Task 4: BASE 147c7ab; implementador lanzado (sonnet).
+- Task 4: implementador DONE_WITH_CONCERNS (52b5d12): 27/11/2026 es VIERNES (el prototipo dice «jueves, 27 nov», válido para 2025); usó 26/11/2026; JUnit 4 en lugar de kotlin.test; «días» plural para >1440 (extra inocuo).
+- Task 4: Ruling: fechas de pruebas y del DemoState = 2025-11-27 09:41 (jueves), para reproducir literalmente «jueves, 27 nov» de las capturas de referencia — llevar a T15 (DemoState decía 2026-11-27) — coste si es incorrecto: ninguno, solo afecta a pruebas. Implementador reanudado para cambiar la prueba antes de la revisión.
+- Task 4: revisión interrumpida por el límite de uso (5 h); revisor reanudado tras el «Continúa» del usuario (cuenta cambiada).
+- Task 4: review Approved. Minors (deferred): intervalLabel/intervalBig descartan el resto con división entera (sin efecto con los presets); decimalEs sin pruebas de negativos/NaN; pruebas densas (forma del plan).
+Task 4: complete (commits 147c7ab..8c903f5, review clean)
+- Task 5: BASE 8c903f5; implementador lanzado (sonnet).
+- Task 5: implementador DONE (7dac795), 10/10 RotationTest, 27 en total.
+- Task 5: review Approved. Minors (deferred): cobertura fina (avoidFirst determinista, upcoming vs next en RANDOM, reconcile con el actual borrado/RANDOM, next con lista vacía); reconcile IN_ORDER con el actual borrado puede apuntar mal si se insertan nuevos antes; IN_ORDER→RANDOM mantiene el orden hasta la vuelta siguiente; toSet() dentro del filtro (O(n²)); bagFor en IN_ORDER devuelve la misma lista del llamador (alias).
+Task 5: complete (commits 8c903f5..7dac795, review clean)
+- Task 6: BASE 7dac795; implementador lanzado (sonnet).
+- Task 6: implementador DONE (5980f32), 4/4; diferencia máxima con Chrome 0 por canal en sRGB; composeForCompose sin prueba propia.
+- Task 6: review Approved. Minors (deferred): composeForCompose sin prueba; la prueba no comprueba la forma del fixture (5×12); parámetro n sin usar en filtros.mjs.
+Task 6: complete (commits 7dac795..5980f32, review clean)
+- Task 7: BASE 5980f32; implementador lanzado (sonnet).
+- Task 7: implementador DONE (88a534d), 9/9, 40 en total; visibleSourceRect no recorta a 0..1 (con zoom >= 100 queda dentro).
+- Task 7: review Approved. Minors (deferred): gaussianBlur es O(w·h·r) sin tope — el llamador DEBE reducir a 1/4 con sigma/4 (llevar a T12, BlurCache); entradas degeneradas (0, NaN) sin guardas; ARGB sin premultiplicar (inocuo en fondos opacos); pruebas finas (pan 100 con blurred, energía del núcleo, alfa).
+Task 7: complete (commits 5980f32..88a534d, review clean)
+- Task 8: BASE 88a534d; implementador lanzado (sonnet), con los rulings de AppGraph (carousels en T9) y Settings sin lockPresence.
+- Task 8: implementador DONE (16e1f6c), 13/13 (10 + 3 extra); current() sin estado calcula Rotation.start sin guardar; screen_assignment sin FK (limpieza manual); FakeMediaRepository.accessLevel; intentó un git checkout -- . que fue denegado (sin efecto; árbol limpio).
+- Task 8: review Approved con 1 Important → fix round 1: I1 media.items() (MediaStore) dentro de las transacciones de Room.
+- Task 8: ⚠️ resueltos por el controlador: (a) assign no escribe Carousel.target — no hace falta, lo guarda save() (T16 llama save + assign); (b) 1.json existe → ubicación del esquema bien; (c) UsageDao.add sin probar — lo ejercita T18 (UsageMeterTest).
+- Task 8: minor (deferred): carrusel de álbum que se resuelve vacío pierde la posición de rotación (save/applyMedia/dropMissing reconcilian contra []); observeCarousels combina dos flows (emisión transitoria sin items); faltan pruebas (applyMedia temp, resetClock, EditRepository, UsageDao, LOCK_ONLY con el mismo carrusel); sin índice único (carousel_id, position); entidades con enums del dominio; assignmentOf carga todas las filas; current() de álbum sin reconciliar.
+Task 8: fix round 1/5 (1 addressed, 2 open — N1 escritura de una copia obsoleta en dropMissing/advance/assign; N2 applyMedia reconcilia un álbum no resuelto contra []; commits 16e1f6c..d62b201)
+- Task 8: minor (deferred): current() consulta MediaStore siempre para carruseles de álbum (antes solo sin estado); applyMedia/assign resuelven todos los carruseles asignados.
+- Task 8: implementador ronda 2 DONE (5159417): releer dentro de la transacción + listas de álbum por AlbumRef + gancho onGapForTest; re-revisión interrumpida por el límite de uso y reanudada tras el «Continúa» del usuario.
+Task 8: fix round 2/5 (2 addressed, 0 open — N1 relectura dentro de la transacción; N2 sin reconciliar álbumes no resueltos; commits d62b201..5159417)
+- Task 8: minor (deferred): en la ventana de carrera applyMedia omite en silencio una pantalla cuyo álbum no se resolvió; assign/resolveFrozen podría congelar a None en esa misma carrera (sin prueba); gancho onGapForTest (@VisibleForTesting, nulo en producción).
+Task 8: complete (commits 88a534d..5159417, review clean)
+- Task 9: BASE 5159417; implementador lanzado (sonnet); AppGraph añade media + carousels (ruling del pre-flight); prueba instrumentada solo en emulator-5554.
+- Task 9: implementador DONE (7decec3): 5 JVM + 1 instrumentada en el emulador; 63 JVM en total; items() propaga SecurityException; Favoritos solo API 30+.
+- Task 9: review Needs fixes → fix round 1: I1 items() sin permiso devuelve [] en silencio (API 29+ no lanza); I2 exists() devuelve false sin permiso.
+- Task 9: Ruling para T12 (llevar en su envío): BitmapLoader distingue «archivo borrado» (FileNotFoundException → null → dropMissing) de «sin permiso» (SecurityException → NO se borra nada; EngineProblem.NO_PERMISSION); con un permiso retirado, el motor nunca debe vaciar los carruseles — coste si es incorrecto: carruseles vaciados por un permiso.
+- Task 9: minor (deferred): albums() carga todas las filas en memoria; varios buckets DCIM/Camera (tarjeta SD) y coincidencia sensible a mayúsculas; MediaPermissionsTest con nombres q/t/u; faltan pruebas de Favoritos, acceso PARTIAL y DATE_TAKEN nulo; Dispatchers.IO fijo.
+Task 9: fix round 1/5 (2 addressed, 0 open — I1/I2 items() y exists() lanzan SecurityException sin permiso; commits 7decec3..079b788)
+Task 9: complete (commits 5159417..079b788, review clean)
+- Task 10: BASE 079b788; implementador lanzado (opus, renderizador GL); pruebas instrumentadas solo en emulator-5554.
+- Task 10: implementador DONE_WITH_CONCERNS (1b36ad2): 9/9 instrumentadas (5 del plan + 4), 68 JVM; 5 mutaciones detectadas; extras en EglCore/GlSurfaces; fundido lineal; captura a mitad de transición con el tamaño del último draw; notas para T12/T17 en su informe.
+- Task 10: Ruling: el Fundido sigue la curva CSS ease (cubic-bezier .25,.1,.25,1) como el prototipo («transition: opacity 1.1s ease»); la prueba del plan fadeHalfway_mixes (50/50 a 550 ms) era un defecto del plan → se espera ≈0,8024 — coste si es incorrecto: el fundido se vería distinto del prototipo. Implementador reanudado antes de la revisión.
+- Task 10: minor (deferred): la captura a mitad de transición usa el tamaño del último draw (si gira la pantalla en ese instante, esa transición sale estirada).
+- Task 10: seguimiento hecho (57992f9): fundido y aparición del Zoom suave con CSS ease; escala del zoom con ease-out cúbico; 9/9 instrumentadas, 70 JVM.
+- Task 10: revisor lanzado (opus) sobre 079b788..57992f9.
+- Task 11: brief generado; resoluciones del modelo en task-11-resoluciones.md (se lanza tras cerrar la revisión de T10).
+- Task 11: Ruling: «último cambio efectivo» = max(config, último Advance emitido por el controlador) — la config llega tarde tras repo.advance y sucesos seguidos (ScreenOn→Visible) darían dos cambios — coste si es incorrecto: ninguno visible.
+- Task 11: Ruling: UserPresent pone keyguard=false — en el POCO no llega otro Visible al desbloquear y el doble toque quedaría bloqueado — coste: ninguno.
+- Task 11: Ruling: plan B — la foto fija del bloqueo se escribe en ScreenOff también cuando está «desactualizada» (al empezar, al pasar a STATIC, al cambiar de carrusel, tras Skip(LOCK), tras avanzar un carrusel compartido con el inicio, tras contentChanged()); desbloqueo y cargador aplazan el bloqueo STATIC a ScreenOff — si no, el bloqueo del POCO no mostraría el carrusel hasta su primer vencimiento — coste si es incorrecto: una escritura de más en algún apagado.
+- Task 11: Ruling: método nuevo EngineController.contentChanged() (fuera de la interfaz del plan) para que T12 avise al recargar — una edición del bloqueo STATIC no se vería hasta el siguiente cambio — coste: una línea de API.
+- Task 11: Ruling: huecos del brief — Skip y DoubleTap funcionan en pausa; nada avanza con itemCount<2; animate = su pantalla se ve; cada handle() termina con ScheduleTick o CancelTick; ScreenOn/ScreenOff repetidos se ignoran; Tick con la pantalla apagada no hace nada; un cambio con la pantalla apagada notifica colores (y escribe el bloqueo STATIC) en el acto; R4 solo con el inicio a la vista — coste: bajo, comportamiento de bordes.
+- Task 11: Ruling: el brief pide 32 pruebas; se añaden 7 de las resoluciones con riesgo — coste: ninguno.
+- Para T12 (llevar en su envío): enviar al crear el motor ScreenOn/ScreenOff según isInteractive; llamar a controller.contentChanged() en reload(); DoubleTapDetector usa un solo slop (pasar getScaledDoubleTapSlop) para la distancia entre toques y el movimiento dentro del toque.
+- Task 10: review Needs fixes (spec ✅) → fix round 1 lanzado (implementador reanudado): I1 un error de GL en texImage2D deja una textura vacía (fondo negro) que además se reutiliza para el mismo bitmap; arreglo: show lanza y no cambia el estado, borra la textura a medias y no la guarda.
+- Task 10: ⚠️ resueltos por el controlador: (4) los dos commits llevan Co-Authored-By (comprobado con git log); (3) para T12: el desenfoque lo aplica quien construye el RenderFrame, y si cambia la proporción de la superficie hay que volver a llamar a show con el src recalculado (el plan ya recarga en onSurfaceChanged).
+- Task 10: Ruling: Zoom suave — opacidad con la ease de CSS (como el Fundido) y escala 1,08→1,0 con ease-out cúbica — el prototipo no dibuja el zoom (cTrans se guarda y no se usa) y el diseño solo fija extremos y duración — coste si es incorrecto: cambiar una función de curva.
+- Task 10: Ruling: el Fundido es una disolución limpia (la saliente queda opaca debajo), no la pila CSS del prototipo, donde la saliente también se desvanece y a mitad asoma ≈16 % del fondo de la tarjeta — en un fondo de pantalla eso sería un destello hacia el color de fondo — coste si es incorrecto: la mitad del fundido algo distinta del prototipo.
+- Task 10: minor (deferred): Zoom suave sin prueba en la GPU (la escala solo se prueba en la JVM); EglCore.swap traga el código de error (T12 puede necesitar distinguir superficie perdida de EGL_CONTEXT_LOST — llevar a T12); fuera de transiciones el shader filtra dos veces la misma capa (8 mat4 siempre; rendimiento en la vista previa de T17); cubicBezier/cssEase estarían mejor junto a CssFilters.
+Task 10: fix round 1/5 (1 addressed, 0 open — I1 subida fallida dejaba el fondo negro: ahora show lanza GLException sin cambiar nada y reintenta; commits 57992f9..d83b437)
+- Para T12 (llevar en su envío): capturar android.opengl.GLException alrededor de WallpaperRenderer.show (subida fallida: se conserva el fondo actual).
+Task 10: complete (commits 079b788..d83b437, review clean)
+- Task 11: BASE d83b437; implementador lanzado (opus) con task-11-resoluciones.md.
+- 30/11 (noche): la carpeta se copió a la laptop personal (CachyOS, `/home/yelbi/Descargas/Paper-Cliff`). Arreglos locales: `local.properties` (raíz y sonda) → `/home/yelbi/Android/Sdk`; `gradlew` +x; git `core.filemode=true`, `core.ignorecase=false`, `core.symlinks=true`; 8 archivos con CRLF pasados a LF (mismo contenido que el índice). Commit f3c024d: CLAUDE.md y TRASPASO con el estado real. Nota 18 en task-12-notas.md (`ScheduleTick` en tiempo de reloj ≠ `postAtTime`). AVD `papercliff_a16` creado (Android 16, arranca en ≈34 s, bloqueo activado). Pendiente del usuario: `platforms;android-37.1` y el plugin superpowers (no está instalado aquí). Sin compilar todavía en esta máquina.

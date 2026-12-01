@@ -28,3 +28,6 @@ desktop.ini
 
 # Node (scripts de capturas / catálogo)
 node_modules/
+
+# Kotlin 2.x (datos de sesión del compilador)
+.kotlin/
