@@ -8,6 +8,7 @@ import com.papercliff.app.data.CarouselRepository
 import com.papercliff.app.data.EditRepository
 import com.papercliff.app.data.PaperCliffDb
 import com.papercliff.app.data.SettingsRepository
+import com.papercliff.app.engine.EngineHub
 import com.papercliff.app.media.MediaRepository
 import com.papercliff.app.media.MediaStoreRepository
 
@@ -22,6 +23,7 @@ class AppGraph(val context: Context) {
     val settings: SettingsRepository by lazy { SettingsRepository(context.applicationContext.settingsStore) }
     val media: MediaRepository by lazy { MediaStoreRepository(context) }
     val carousels: CarouselRepository by lazy { CarouselRepository(db, media, SystemClockSource) }
+    val engineHub: EngineHub by lazy { EngineHub() }
 }
 
 fun Context.graph(): AppGraph = (applicationContext as PaperCliffApp).graph

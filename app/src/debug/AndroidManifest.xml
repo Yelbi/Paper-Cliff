@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- Solo en depuración: crea un carrusel de prueba sin pasar por la interfaz. Exportado para `adb shell am broadcast`. -->
+        <receiver
+            android:name=".debug.DebugSeedReceiver"
+            android:exported="true" />
+    </application>
+</manifest>
