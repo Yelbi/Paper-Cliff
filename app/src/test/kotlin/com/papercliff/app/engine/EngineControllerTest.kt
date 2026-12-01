@@ -62,6 +62,13 @@ class EngineControllerTest {
         assertEquals(listOf(Advance(setOf(2L), animate = false, Transition.FADE)), ctl.handle(ScreenOn, cfg).filterIsInstance<Advance>())
     }
 
+    // R3 solo si la pantalla venía apagada: al crear el motor puede llevar rato encendida con el inicio a la vista.
+    @Test fun screenOnAtCreation_dueWait_pendingUntilScreenOff() {
+        val ctl = EngineController(FakeClock(10 * MIN)); val cfg = config(home = plan(id = 2, wait = true))
+        assertEquals(emptyList<Advance>(), ctl.handle(ScreenOn, cfg).filterIsInstance<Advance>()); assertEquals(setOf(2L), ctl.pending)
+        assertEquals(listOf(Advance(setOf(2L), animate = false, Transition.FADE)), ctl.handle(ScreenOff, cfg).filterIsInstance<Advance>())
+    }
+
     @Test fun dueDuringOff_noWait_animatedAtVisible() {
         val clock = FakeClock(0); val ctl = EngineController(clock); val cfg = config(home = plan(id = 2, wait = false))
         ctl.handle(ScreenOn, cfg); ctl.handle(Visible(true, keyguard = false), cfg); ctl.handle(ScreenOff, cfg); clock.t = 10 * MIN

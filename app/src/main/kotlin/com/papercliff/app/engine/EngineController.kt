@@ -94,7 +94,8 @@ class EngineController(private val clock: Clock) {
         }
 
         if (!repeated) when (e) {
-            ScreenOn -> plans.filter { due(it) && waits(it) && it.carouselId != staticLock }.forEach { silent += it.carouselId }   // R3
+            // R3 solo si la pantalla venía apagada: al crear el motor (null) puede llevar rato encendida y a la vista.
+            ScreenOn -> if (wasOn == false) plans.filter { due(it) && waits(it) && it.carouselId != staticLock }.forEach { silent += it.carouselId }
             ScreenOff -> {
                 plans.filter(::due).forEach(::advance)
                 if (lockRequest != null && !blocked) advance(c.lock)
