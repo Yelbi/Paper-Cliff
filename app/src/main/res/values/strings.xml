@@ -2,4 +2,11 @@
 <resources>
     <string name="app_name">Paper Cliff</string>
     <string name="wallpaper_description">Fondos que cambian solos</string>
+    <string name="tab_home">Inicio</string>
+    <string name="tab_explore">Explorar</string>
+    <string name="tab_schedule">Horario</string>
+    <string name="tab_settings">Ajustes</string>
+    <string name="explore_soon">Explorar llega en una próxima versión.</string>
+    <string name="schedule_soon">Horario llega en una próxima versión.</string>
+    <string name="screen_pending">Pantalla en construcción</string>
 </resources>

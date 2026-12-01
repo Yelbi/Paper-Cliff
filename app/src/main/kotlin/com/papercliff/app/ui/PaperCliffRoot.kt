@@ -1,0 +1,61 @@
+package com.papercliff.app.ui
+
+import android.app.Activity
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.papercliff.app.R
+import com.papercliff.app.data.Settings
+import com.papercliff.app.graph
+import com.papercliff.app.ui.components.Placeholder
+import com.papercliff.app.ui.nav.AppNavigator
+import com.papercliff.app.ui.nav.BottomBar
+import com.papercliff.app.ui.nav.Route
+import com.papercliff.app.ui.theme.PaperCliffTheme
+import com.papercliff.app.ui.theme.Pc
+import com.papercliff.app.ui.theme.ThemeMode
+
+private val TabRoutes = setOf(Route.Home, Route.Explore, Route.Schedule, Route.Settings)
+
+@Composable
+fun PaperCliffRoot() {
+    val context = LocalContext.current
+    val settings by remember { context.graph().settings.settings }.collectAsState(initial = null)
+    PaperCliffTheme(settings?.themeMode ?: ThemeMode.SYSTEM) {
+        Box(Modifier.fillMaxSize().background(Pc.colors.bg).statusBarsPadding()) {
+            // Hasta leer los ajustes no se sabe si falta la bienvenida: se muestra el nombre, como pantalla de carga.
+            val s = settings
+            if (s == null) Placeholder(stringResource(R.string.app_name)) else Shell(s, onExit = { (context as? Activity)?.finish() })
+        }
+    }
+}
+
+@Composable
+private fun Shell(settings: Settings, onExit: () -> Unit) {
+    val nav = remember { AppNavigator(if (settings.onboardingDone) Route.Home else Route.Welcome) }
+    val stack by nav.stack.collectAsState()
+    val route = stack.last()
+    BackHandler { if (!nav.back()) onExit() }
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.weight(1f)) {
+            // Tareas 14-18 sustituyen estos marcadores por las pantallas reales.
+            when (route) {
+                Route.Welcome -> Placeholder(stringResource(R.string.app_name))
+                Route.Explore -> Placeholder(stringResource(R.string.explore_soon))
+                Route.Schedule -> Placeholder(stringResource(R.string.schedule_soon))
+                else -> Placeholder(stringResource(R.string.screen_pending))
+            }
+        }
+        if (route in TabRoutes) BottomBar(route, nav::tab)
+    }
+}

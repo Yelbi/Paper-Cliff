@@ -2,6 +2,7 @@ package com.papercliff.app.ui.theme
 
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -12,6 +13,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.papercliff.app.R
+import java.util.Locale
 
 /** Space Grotesk: una sola fuente variable, pesos 300 a 700. */
 val SpaceGrotesk: FontFamily = FontFamily(
@@ -36,9 +38,11 @@ fun MonoLabel(
     size: TextUnit = 11.sp,
     trackingEm: Float = 0.12f,
     color: Color = Pc.colors.ink2,
+    modifier: Modifier = Modifier,
 ) {
     BasicText(
-        text = text.uppercase(),
+        text = text.uppercase(Locale.ROOT),
+        modifier = modifier,
         style = TextStyle(
             fontFamily = JetBrainsMono,
             fontWeight = FontWeight.Medium,
