@@ -1,7 +1,6 @@
 package com.papercliff.app.engine
 
 import android.graphics.Bitmap
-import com.papercliff.app.domain.MediaKey
 import com.papercliff.app.render.gaussianBlur
 
 /**
@@ -10,12 +9,15 @@ import com.papercliff.app.render.gaussianBlur
  * Guarda las 2 últimas (LRU). Un solo hilo a la vez: `FrameSource` la usa dentro de un motor, de una en una.
  */
 class BlurCache {
-    private val cache = object : LinkedHashMap<Pair<MediaKey, Float>, Bitmap>(4, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Pair<MediaKey, Float>, Bitmap>) = size > 2
+    private val cache = object : LinkedHashMap<Pair<Any, Float>, Bitmap>(4, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Pair<Any, Float>, Bitmap>) = size > 2
     }
 
-    /** [src] desenfocada con [sigmaPx] (en píxeles de [src]). */
-    fun blurred(m: MediaKey, src: Bitmap, sigmaPx: Float): Bitmap = cache.getOrPut(m to sigmaPx) {
+    /**
+     * [src] desenfocada con [sigmaPx] (en píxeles de [src]). [key] dice qué es [src]: la foto, la superficie y la
+     * región decodificadas. Con otro encuadre, la misma foto es otro bitmap.
+     */
+    fun blurred(key: Any, src: Bitmap, sigmaPx: Float): Bitmap = cache.getOrPut(key to sigmaPx) {
         val w = (src.width / 4).coerceAtLeast(1)
         val h = (src.height / 4).coerceAtLeast(1)
         val small = Bitmap.createScaledBitmap(src, w, h, true)

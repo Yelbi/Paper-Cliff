@@ -348,15 +348,22 @@ class PaperCliffWallpaperService : WallpaperService() {
 
         /**
          * Muestra el fondo actual de la pantalla que dibuja este motor si cambió (otra foto, otra pantalla u otro
-         * tamaño): mostrar lo mismo otra vez cortaría una transición en marcha. Sin fotos, el fondo liso.
+         * tamaño): mostrar lo mismo otra vez cortaría una transición en marcha. Sin fotos o sin permiso, el fondo
+         * liso: nunca negro.
          */
         private suspend fun refresh(animate: Boolean, transition: Transition = Transition.CUT) {
             val w = render.width
             val h = render.height
             if (w == 0) return
             val screen = drawnScreen()
-            val f = frames.current(screen, w, h, screen == Screen.HOME && homeBlur)
-            problem = if (f == null) EngineProblem.NO_ITEMS else null
+            val f = try {
+                frames.current(screen, w, h, screen == Screen.HOME && homeBlur)
+                    .also { problem = if (it == null) EngineProblem.NO_ITEMS else null }
+            } catch (e: SecurityException) {
+                Log.w(TAG, "Sin permiso de fotos", e)
+                problem = EngineProblem.NO_PERMISSION
+                null
+            }
             val key = listOf(screen, f?.media, w, h)
             if (key == shownKey) return
             val frame = f?.frame ?: bgFrame
