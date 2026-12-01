@@ -66,7 +66,7 @@
   - `notifyColorsChanged()` con la pantalla apagada no da problemas.
   - **Cambio respecto al diseño original del plan:** «visible con el bloqueo activo» **no** sirve para saber si el motor está en el bloqueo (en HyperOS ocurre durante la animación de desbloqueo). Se usa `LockPlacement` (Tarea 11), que se basa en `getWallpaperFlags()` (API 34+) o en `WallpaperManager.getWallpaperId(FLAG_LOCK)`.
   - **Cambio:** el receptor de sucesos se registra con `RECEIVER_EXPORTED` (Tarea 12); con `NOT_EXPORTED` no llega `USER_PRESENT`.
-  - **Pendiente:** los coeficientes `k` y `p` (§8), que salen de la noche del 30/11. Hasta tenerlos, la Tarea 18 usa valores provisionales.
+  - Los coeficientes `k` y `p` ya están en la §8 de los resultados, medidos con el día de uso del 30/11. La Tarea 18 los copia de ahí.
 
 ## Review Focus
 

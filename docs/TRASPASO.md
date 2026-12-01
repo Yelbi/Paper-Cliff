@@ -31,8 +31,6 @@
 7. **Los teléfonos sin fondos animados quedan fuera**, sin un modo reducido.
 8. Guardar todo en GitHub para seguir en su laptop personal.
 
-Lo que propuso Claude y el usuario no ha revisado todavía: la §11 del diseño.
-
 ## Hallazgos que condicionan el diseño
 
 - **Pexels prohíbe las apps de fondos.** Sus [normas de la API](https://www.pexels.com/api/documentation/) dicen: «You may not copy or replicate core functionality of Pexels (including making Pexels content available as a wallpaper app)». Su [licencia](https://www.pexels.com/license/) dice: «Don't redistribute or sell the photos and videos on other stock photo or wallpaper platforms».
