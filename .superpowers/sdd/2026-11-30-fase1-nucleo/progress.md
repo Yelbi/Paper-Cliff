@@ -163,3 +163,21 @@ Task 12: fix round 1/5 (3 addressed, 0 open — I1 acciones aisladas y fallo de 
 - Task 12: minor (deferred): decodeSize con step mayor que una dimensión (imagen de 1 px de ancho y >24 MP) da tamaño 0 y setTargetSize lanza; lo capturan refresh/guarded, pero `.coerceAtLeast(1)` lo evitaría.
 - Task 12: minor (deferred): I2 sin prueba ni línea de log (verificado solo leyendo el código).
 Task 12: complete (commits 262334a..80a613e, review clean) — 120 JVM, 2 instrumentadas, comprobación a mano en el emulador.
+- Task 13: BASE efdb358; implementador lanzado (sonnet) con los minors de T2 (PcIcon y TalkBack, MonoLabel con Modifier y locale explícito) y la regla de mantener SmokeTest en verde con un Placeholder temporal.
+- Task 13: implementador DONE_WITH_CONCERNS (14aabbe): 124 JVM (AppNavigatorTest 3, PcSwitchTest 1; SmokeTest sin tocar y en verde). Sin RED previo (escribió la implementación antes de la primera ejecución). PcIcon.kt pasado a UTF-8 (cierra el minor de T2). Trailer «Claude Sonnet 5.5» por el aviso de atribución de su sesión — Ruling: se deja así (atribuye al modelo que escribió el código; reescribir el commit no aporta nada) — coste: ninguno.
+- Task 13: Ruling: BottomBar sin desenfoque real del fondo (Compose no difumina lo que hay detrás), solo bg al 94 % — casi opaco, la diferencia no se ve — coste: un detalle visual frente al prototipo.
+- Para T14/T15 (llevar en su envío): ToastState aún no se crea en PaperCliffRoot (ninguna pantalla lo usa); la primera tarea que muestre avisos lo crea y lo provee con ToastHost. LocalMediaPainter usa Coil por defecto; el pintor de pruebas «demo:<id>» llega en T15 con test/resources/demo/*.webp.
+- Task 13: revisor lanzado (sonnet) sobre efdb358..14aabbe.
+- Task 13: review Needs fixes (spec ❌). I1: back() desde Welcome o Incompatible va a Inicio y se salta la bienvenida (la regla del brief es solo para pestañas). I2: la pila de navegación se pierde al recrear la actividad (giro, cambio de tema claro/oscuro del sistema), también a mitad de Crear.
+- Task 13: Ruling (I2): el AppNavigator vive en un ViewModel de la actividad — sobrevive a los cambios de configuración; tras la muerte del proceso se vuelve a la ruta inicial, aceptable — coste: unas líneas.
+- Para T15–T18 (llevar en su envío): con el navegador propio, los ViewModel de pantalla que se piden con viewModel() quedan ligados a la actividad, no a la ruta: hay que darles una clave por instancia de ruta (p. ej. Create con su editId) para que abrir Crear otra vez no reutilice el estado viejo. Y las pantallas sin barra inferior (Welcome, Create, Preview…) aplican ellas el margen de la barra de navegación: la raíz solo pone statusBarsPadding.
+- Task 13: ⚠️ resueltos: SmokeTest — Robolectric parte de datos limpios en cada prueba y T14 la cambia; márgenes de navegación y posiciones de los avisos → notas para T14–T18; pintor demo:<id> → T15.
+- Task 13: minor (deferred): PcIcon.kt:675, comentario con doble codificación («descripciÃ³n»).
+- Task 13: minor (deferred): ACCESIBILIDAD, prioridad en la revisión final: zonas táctiles de menos de 48 dp (PcSwitch 46×28, PcChip y Segmented de 36); minimumInteractiveComponentSize o ampliar solo la zona de toque.
+- Task 13: minor (deferred): Segmented sin selectableGroup y con selección por texto (dos etiquetas iguales se marcarían a la vez); PcChip con Role.RadioButton donde varios pueden estar activos.
+- Task 13: minor (deferred): PcIcon con contentDescription conserva el nombre de la ligadura como texto (clearAndSetSemantics { contentDescription = it }).
+- Task 13: minor (deferred): BackHandler siempre activo (se pierde la animación de atrás predictiva en Inicio); go() no evita apilar dos veces la misma ruta; PcSwitchTest solo comprueba el estado final (falta assertIsOn).
+Task 13: fix round 1/5 (2 addressed, 0 open — I1 atrás solo vuelve a Inicio desde una pestaña, I2 navegador en un ViewModel de la actividad; commits 14aabbe..a117c48)
+- Task 13: minor (deferred): Incompatible sin prueba propia de atrás (mismo camino que Welcome); imports de androidx.lifecycle desordenados en PaperCliffRoot.kt.
+Task 13: complete (commits efdb358..a117c48, review clean) — 125 JVM.
+- Controlador: cambios (a)–(g) de la Tarea 3 copiados a cambios-tarea3.md para los envíos de T14–T18.
