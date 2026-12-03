@@ -273,7 +273,8 @@ class PaperCliffWallpaperService : WallpaperService() {
                 else -> Unit
             }
             process(e)
-            if (e == Tick) updateWidget() // aquí el cambio puede quedar pendiente
+            // En Tick el cambio puede quedar pendiente; al encender o desbloquear, la cuenta del widget puede llevar rato quieta.
+            if (e == Tick || e == ScreenOn || e == UserPresent) updateWidget()
             guarded("No se pudo anotar el uso de CPU") { app.usage.sample() }
             when (e) {
                 ScreenOff -> {

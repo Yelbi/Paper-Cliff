@@ -144,13 +144,22 @@ class EngineControllerTest {
         assertEquals(listOf(BatteryPaused(false), Advance(setOf(2L), animate = true, Transition.FADE), ScheduleTick(20 * MIN)), ctl.handle(Battery(10, charging = true), cfg))
     }
 
-    // R11
-    @Test fun tick_onlyForVisibleNoWait_atNextDue() {
+    // R11: con la pantalla encendida, en el próximo vencimiento futuro de cualquier plan, se vea o no.
+    @Test fun tick_screenOn_atNextFutureDue() {
         val clock = FakeClock(0); val ctl = EngineController(clock); val cfg = config(home = plan(id = 2))
-        assertEquals(listOf(CancelTick), ctl.handle(ScreenOn, cfg))   // aún no se ve
+        assertEquals(listOf(ScheduleTick(10 * MIN)), ctl.handle(ScreenOn, cfg))   // aún no se ve: Inicio y el widget también cuentan
         clock.t = 2 * MIN; assertEquals(listOf(ScheduleTick(10 * MIN)), ctl.handle(Visible(true, keyguard = false), cfg))
-        assertEquals(listOf(CancelTick), ctl.handle(Tick, config(home = plan(id = 2, wait = true))))
         assertEquals(listOf(CancelTick), ctl.handle(ScreenOff, cfg))
+    }
+
+    // R11 con «Esperar»: un Tick en cada vencimiento futuro deja el cambio pendiente; uno ya vencido no se programa (bucle).
+    @Test fun tick_wait_atEachFutureDue_neverPast() {
+        val clock = FakeClock(0); val ctl = EngineController(clock)
+        val cfg = config(lock = plan(id = 1, interval = 5, wait = true), home = plan(id = 2, interval = 10, wait = true))
+        ctl.handle(ScreenOn, cfg)
+        assertEquals(listOf(ScheduleTick(5 * MIN)), ctl.handle(Visible(true, keyguard = true), cfg))
+        clock.t = 5 * MIN; assertEquals(listOf(ScheduleTick(10 * MIN)), ctl.handle(Tick, cfg)); assertEquals(setOf(1L), ctl.pending)
+        clock.t = 10 * MIN; assertEquals(listOf(CancelTick), ctl.handle(Tick, cfg)); assertEquals(setOf(1L, 2L), ctl.pending)
     }
 
     @Test fun singleItem_noTick_noAdvance() {

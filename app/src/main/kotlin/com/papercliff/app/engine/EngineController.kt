@@ -132,8 +132,10 @@ class EngineController(private val clock: Clock) {
             if (lockMoved) staleLock = true
         }
         pending = plans.filter(::due).map { it.carouselId }.toSet() + listOfNotNull(lockRequest)
-        val sp = shownScreen?.let(::plan)
-        out += if (sp != null && auto(sp) && !waits(sp)) ScheduleTick(last(sp) + interval(sp)) else CancelTick   // R11
+        // R11: con la pantalla encendida, en el próximo vencimiento futuro de cualquier plan, para que el cambio pendiente
+        // (y el widget) se vea a su hora aunque espere o no se vea. Nunca en uno ya vencido: sería un bucle.
+        val next = if (on) plans.filter(::auto).map { last(it) + interval(it) }.filter { it > now }.minOrNull() else null
+        out += if (next != null) ScheduleTick(next) else CancelTick
         return out
     }
 }

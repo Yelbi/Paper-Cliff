@@ -28,6 +28,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /** Construye y publica el widget con el carrusel del bloqueo: nombre, foto actual y tiempo hasta el siguiente cambio. */
 object WidgetUpdater {
@@ -36,6 +38,7 @@ object WidgetUpdater {
     private const val IMAGE_PX = 512
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val refreshing = Mutex()
 
     /**
      * [running] false deja la cuenta quieta en [remainingMs] (cambio pendiente, pausa o batería baja): el
@@ -68,7 +71,7 @@ object WidgetUpdater {
     /** Lo que falta para el próximo cambio del carrusel [c], en ms; 0 sin carrusel. */
     fun remainingMs(c: Carousel?, changedAt: Long?, now: Long): Long = (mockRemainingSec(c, changedAt, now) * 1000).toLong()
 
-    /** Lo que enseña la cuenta atrás: [remainingMs] y si corre. Parada (pendiente, pausa o batería), nunca baja de ahí. */
+    /** Lo que enseña la cuenta atrás: [remainingMs] y si corre. Parada (pendiente, pausa, batería o en 0), nunca baja de ahí. */
     data class Countdown(val remainingMs: Long, val running: Boolean)
 
     fun countdown(
@@ -80,7 +83,7 @@ object WidgetUpdater {
             paused && pausedRemainingSec >= 0 -> pausedRemainingSec * 1000L
             else -> remainingMs(c, changedAt, now)
         }
-        return Countdown(remaining, active && !paused && !batteryPaused && !lockPending)
+        return Countdown(remaining, active && remaining > 0 && !paused && !batteryPaused && !lockPending)
     }
 
     /** Refresca los widgets sin bloquear a quien llama (el motor, en el hilo principal). Nunca lanza. */
@@ -95,10 +98,11 @@ object WidgetUpdater {
         }
     }
 
-    internal suspend fun refresh(context: Context) {
+    /** De una en una: si no, una actualización con el estado viejo podría llegar la última. */
+    internal suspend fun refresh(context: Context): Unit = refreshing.withLock {
         val manager = AppWidgetManager.getInstance(context)
         val ids = manager.getAppWidgetIds(ComponentName(context, NextChangeWidget::class.java))
-        if (ids.isEmpty()) return
+        if (ids.isEmpty()) return@withLock
         val g = context.graph()
         val active = LiveWallpaper.isActive(context)
         val ref = g.carousels.observeAssignments().first()[Screen.LOCK] as? ScreenAssignment.CarouselRef

@@ -672,7 +672,7 @@ class WallpaperRendererTest {
   - **R8.** `Skip(screens)` → `Advance(animate = visible)`, también en pausa.
   - **R9.** En pausa no hay ningún avance automático (intervalo, desbloqueo ni cargador).
   - **R10.** `Battery(pct < umbral, charging = false)` con `lowBatteryPause` → `BatteryPaused(true)` y se comporta como R9. Al cargar o al pasar del umbral → `BatteryPaused(false)`.
-  - **R11.** `ScheduleTick` solo con pantalla encendida y visible, para pantallas que no esperan, en el próximo vencimiento. Si no aplica, `CancelTick`.
+  - **R11.** Con la pantalla encendida, `ScheduleTick` en el próximo vencimiento futuro de cualquier plan, se vea o no y espere o no: así el cambio que queda pendiente se ve a su hora en Inicio y en el widget. Nunca en un vencimiento ya pasado, para no entrar en un bucle. Si no hay ninguno, `CancelTick`. (Cambiada en la revisión final: antes era solo para la pantalla visible que no espera, y con «Esperar», que viene activado por defecto, no había ningún `Tick` con la pantalla encendida.)
   - **R12.** Un cambio con la pantalla encendida deja los colores pendientes, y `ScreenOff` emite `NotifyColors`. Un cambio en `ScreenOff` emite `NotifyColors` en ese momento.
   - **R13.** Con `lockMode = STATIC`, el bloqueo solo avanza en `ScreenOff` y, después de ese `Advance`, emite `WriteStaticLock`.
   - **R14.** Si `now < lastChangeAt − 60 000` (el reloj fue hacia atrás) → `ResetClock`, y no vence.
@@ -689,7 +689,7 @@ class WallpaperRendererTest {
   - `skip_worksWhilePaused` (R8)
   - `paused_blocksAutomatic` (R9)
   - `lowBattery_pausesAndResumesOnCharge` (R10)
-  - `tick_onlyForVisibleNoWait_atNextDue` y `singleItem_noTick_noAdvance` (R11)
+  - `tick_screenOn_atNextFutureDue`, `tick_wait_atEachFutureDue_neverPast` y `singleItem_noTick_noAdvance` (R11; las dos primeras sustituyen en la revisión final a `tick_onlyForVisibleNoWait_atNextDue`)
   - `colors_notifiedAtScreenOff` y `changeAtScreenOff_notifiesNow` (R12)
   - `staticLock_advancesOnlyAtScreenOff_thenWrites` (R13)
   - `clockBackwards_resetsLastChange` (R14)
