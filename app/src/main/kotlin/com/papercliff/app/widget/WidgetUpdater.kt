@@ -45,12 +45,15 @@ object WidgetUpdater {
         val v = RemoteViews(context.packageName, R.layout.widget_next_change)
         val open = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         v.setOnClickPendingIntent(R.id.widget_root, open)
-        image?.let { v.setImageViewBitmap(R.id.widget_image, it) }
+        // Todo explícito en las dos ramas: updateAppWidget reaplica la vista y lo no fijado se queda como estaba.
+        v.setImageViewBitmap(R.id.widget_image, image)
         if (!active) {
             v.setTextViewText(R.id.widget_title, context.getString(R.string.widget_activate))
             for (id in intArrayOf(R.id.widget_carousel, R.id.widget_label, R.id.widget_countdown, R.id.widget_skip)) v.setViewVisibility(id, View.GONE)
             return v
         }
+        v.setTextViewText(R.id.widget_title, context.getString(R.string.widget_title))
+        for (id in intArrayOf(R.id.widget_carousel, R.id.widget_label, R.id.widget_countdown, R.id.widget_skip)) v.setViewVisibility(id, View.VISIBLE)
         val skip = PendingIntent.getBroadcast(context, 0, Intent(context, SkipReceiver::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         v.setOnClickPendingIntent(R.id.widget_skip, skip)
         v.setTextViewText(R.id.widget_carousel, carouselName)
@@ -64,6 +67,21 @@ object WidgetUpdater {
 
     /** Lo que falta para el próximo cambio del carrusel [c], en ms; 0 sin carrusel. */
     fun remainingMs(c: Carousel?, changedAt: Long?, now: Long): Long = (mockRemainingSec(c, changedAt, now) * 1000).toLong()
+
+    /** Lo que enseña la cuenta atrás: [remainingMs] y si corre. Parada (pendiente, pausa o batería), nunca baja de ahí. */
+    data class Countdown(val remainingMs: Long, val running: Boolean)
+
+    fun countdown(
+        c: Carousel?, changedAt: Long?, now: Long, active: Boolean,
+        paused: Boolean, pausedRemainingSec: Int, batteryPaused: Boolean, lockPending: Boolean,
+    ): Countdown {
+        val remaining = when {
+            lockPending -> 0L
+            paused && pausedRemainingSec >= 0 -> pausedRemainingSec * 1000L
+            else -> remainingMs(c, changedAt, now)
+        }
+        return Countdown(remaining, active && !paused && !batteryPaused && !lockPending)
+    }
 
     /** Refresca los widgets sin bloquear a quien llama (el motor, en el hilo principal). Nunca lanza. */
     fun updateAll(context: Context) {
@@ -89,12 +107,7 @@ object WidgetUpdater {
         val settings = g.settings.settings.first()
         val status = g.engineHub.status.value
         val now = SystemClockSource.now()
-        val running = active && !settings.paused && !status.batteryPaused && Screen.LOCK !in status.pending
-        val remaining = when {
-            Screen.LOCK in status.pending -> 0L
-            settings.paused && settings.pausedRemainingSec >= 0 -> settings.pausedRemainingSec * 1000L
-            else -> remainingMs(carousel, rotation?.lastChangeAt, now)
-        }
+        val cd = countdown(carousel, rotation?.lastChangeAt, now, active, settings.paused, settings.pausedRemainingSec, status.batteryPaused, Screen.LOCK in status.pending)
         val image = if (!active) null else (rotation?.let(Rotation::current) ?: carousel?.items?.firstOrNull())?.let { key ->
             try {
                 BitmapLoader(context).load(key, IMAGE_PX, IMAGE_PX) { _, _ -> SrcRect(0f, 0f, 1f, 1f) }?.capped()
@@ -103,7 +116,7 @@ object WidgetUpdater {
                 null
             }
         }
-        manager.updateAppWidget(ids, build(context, carousel?.name.orEmpty(), image, remaining, active, running))
+        manager.updateAppWidget(ids, build(context, carousel?.name.orEmpty(), image, cd.remainingMs, active, cd.running))
     }
 
     /** Una panorámica decodificada para cubrir 512×512 puede pasar de 512 px de largo: se reduce el lado largo. */

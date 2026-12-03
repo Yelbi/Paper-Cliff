@@ -137,6 +137,7 @@ class PaperCliffWallpaperService : WallpaperService() {
         private var lastBattery: Battery? = null
         private var batteryPaused = false // cada motor empieza sin pausa, igual que su controlador
         private var problem: EngineProblem? = null
+        private var widgetDirty = false // el widget se refresca al terminar el bloque, con el estado ya publicado
         private var shownKey: List<Any?>? = null
         private var shownFrame: RenderFrame? = null
         private var goingAwayAt = -GOING_AWAY_MS
@@ -157,6 +158,7 @@ class PaperCliffWallpaperService : WallpaperService() {
                 controller.contentChanged()
                 // El controlador no sabe si la pantalla está encendida hasta el primer ScreenOn o ScreenOff.
                 send(if (getSystemService(PowerManager::class.java).isInteractive) ScreenOn else ScreenOff)
+                updateWidget() // vuelve a ser el fondo: el widget deja el «Activa Paper Cliff»
             }
         }
 
@@ -166,6 +168,7 @@ class PaperCliffWallpaperService : WallpaperService() {
                 app.engineHub.detach(this)
                 if (engines.none { !it.isPreview }) {
                     app.engineHub.publish(app.engineHub.status.value.copy(active = false))
+                    WidgetUpdater.updateAll(this@PaperCliffWallpaperService) // sin motor, el widget deja de contar
                     guarded("No se pudo encolar la comprobación del fondo") { WallpaperCheckWorker.schedule(this@PaperCliffWallpaperService) }
                 }
             }
@@ -292,6 +295,7 @@ class PaperCliffWallpaperService : WallpaperService() {
                 jobs.withLock {
                     guarded("Fallo en el motor") { block() }
                     publish()
+                    flushWidget()
                 }
             }
         }
@@ -363,7 +367,14 @@ class PaperCliffWallpaperService : WallpaperService() {
 
         /** El widget decodifica en otro hilo; aquí solo se lanza. */
         private fun updateWidget() {
-            if (!isPreview) guarded("No se pudo actualizar el widget") { WidgetUpdater.updateAll(this@PaperCliffWallpaperService) }
+            widgetDirty = !isPreview
+        }
+
+        /** Tras `publish()`: el widget lee el estado del motor del hub, que hasta entonces es el del suceso anterior. */
+        private fun flushWidget() {
+            if (!widgetDirty) return
+            widgetDirty = false
+            guarded("No se pudo actualizar el widget") { WidgetUpdater.updateAll(this@PaperCliffWallpaperService) }
         }
 
         private suspend fun writeStaticLock() {
