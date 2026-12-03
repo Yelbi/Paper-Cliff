@@ -55,4 +55,13 @@ class ImportCopierTest {
     @Test fun ignoresNonImage() = runTest {
         assertTrue(copier.copy(listOf(shared("doc.pdf", byteArrayOf(4))), resolver).isEmpty())
     }
+
+    // Tope por archivo (50 MB en la app; aquí 3 bytes): lo que pasa se salta y no deja la copia a medias.
+    @Test fun overCap_skippedWithoutLeftover() = runTest {
+        val dir = File(ctx.filesDir, "imported")
+        val before = dir.list().orEmpty().toSet()
+        val out = ImportCopier(ctx, maxBytes = 3).copy(listOf(shared("justa.png", byteArrayOf(1, 2, 3)), shared("grande.png", byteArrayOf(1, 2, 3, 4))), resolver)
+        assertEquals(1, out.size)
+        assertEquals(setOf(File(URI(out.single().value)).name), dir.list().orEmpty().toSet() - before)
+    }
 }
