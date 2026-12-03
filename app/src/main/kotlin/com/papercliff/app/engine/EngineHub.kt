@@ -8,14 +8,14 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 enum class EngineProblem { NO_ITEMS, NO_PERMISSION }
 
-/** Lo que la app muestra del fondo animado. Sin motor, `active = false`. */
+/** Lo que la app muestra del fondo animado. Sin motor, `active = false`. [problems]: el de cada pantalla que lo tiene. */
 data class EngineStatus(
     val active: Boolean,
     val paused: Boolean = false,
     val batteryPaused: Boolean = false,
     val pending: Set<Screen> = emptySet(),
     val lockMode: LockMode = LockMode.ANIMATED,
-    val problem: EngineProblem? = null,
+    val problems: Map<Screen, EngineProblem> = emptyMap(),
 )
 
 interface EngineListener {

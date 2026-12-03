@@ -136,7 +136,7 @@ class PaperCliffWallpaperService : WallpaperService() {
         private var locked = false // el bloqueo está delante: decide qué carrusel dibuja un motor que está en las dos
         private var lastBattery: Battery? = null
         private var batteryPaused = false // cada motor empieza sin pausa, igual que su controlador
-        private var problem: EngineProblem? = null
+        private val problems = ScreenProblems() // por pantalla: el bloqueo con foto fija lo anota writeStaticLock
         private var widgetDirty = false // el widget se refresca al terminar el bloque, con el estado ya publicado
         private var shownKey: List<Any?>? = null
         private var shownFrame: RenderFrame? = null
@@ -302,8 +302,9 @@ class PaperCliffWallpaperService : WallpaperService() {
         }
 
         /**
-         * Ejecuta [block] y, si falla, lo anota y sigue (sin permiso → `NO_PERMISSION`). Un fallo de la base de datos o
-         * de una foto dañada no puede tumbar el proceso, que es el de la app, ni dejar sin hacer lo que viene detrás.
+         * Ejecuta [block] y, si falla, lo anota y sigue (sin permiso → `NO_PERMISSION` en las pantallas con carrusel, que
+         * son las que consultan la galería). Un fallo de la base de datos o de una foto dañada no puede tumbar el
+         * proceso, que es el de la app, ni dejar sin hacer lo que viene detrás.
          */
         private inline fun guarded(what: String, block: () -> Unit) {
             try {
@@ -311,7 +312,7 @@ class PaperCliffWallpaperService : WallpaperService() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: SecurityException) {
-                problem = EngineProblem.NO_PERMISSION
+                noPermission(Screen.entries.filter { plan(it) != null })
                 Log.w(TAG, "Sin permiso de fotos", e)
             } catch (e: Exception) {
                 Log.w(TAG, what, e)
@@ -382,7 +383,7 @@ class PaperCliffWallpaperService : WallpaperService() {
             val w = render.width
             val h = render.height
             if (w == 0) return
-            val f = frames.current(Screen.LOCK, w, h, homeBlur = false) ?: return
+            val f = frames.current(Screen.LOCK, w, h, homeBlur = false).also { loaded(Screen.LOCK, it) } ?: return
             val b = render.snapshot(f.frame, w, h) ?: return
             Log.i(TAG, "planB escrito=${withContext(Dispatchers.IO) { lockWriter.write(b) }}")
         }
@@ -398,17 +399,12 @@ class PaperCliffWallpaperService : WallpaperService() {
             if (w == 0) return
             val screen = drawnScreen()
             val f = try {
-                frames.current(screen, w, h, screen == Screen.HOME && homeBlur)
-                    .also {
-                        val before = problem
-                        problem = if (it == null) EngineProblem.NO_ITEMS else null
-                        if (problem == EngineProblem.NO_ITEMS && before != problem) alertNoItems(screen)
-                    }
+                frames.current(screen, w, h, screen == Screen.HOME && homeBlur).also { loaded(screen, it) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: SecurityException) {
                 Log.w(TAG, "Sin permiso de fotos", e)
-                problem = EngineProblem.NO_PERMISSION
+                noPermission(listOf(screen))
                 null
             } catch (e: Exception) {
                 Log.w(TAG, "No se pudo cargar la foto", e)
@@ -425,12 +421,19 @@ class PaperCliffWallpaperService : WallpaperService() {
             }
         }
 
-        /** Avisa al entrar en NO_ITEMS (no en cada recarga), con el nombre del carrusel de [screen]. */
-        private suspend fun alertNoItems(screen: Screen) {
-            if (isPreview) return
-            val id = (if (screen == Screen.LOCK) config?.lock else config?.home)?.carouselId ?: return
+        /** El plan de [screen]: solo si tiene carrusel. */
+        private fun plan(screen: Screen): ScreenPlan? = if (screen == Screen.LOCK) config?.lock else config?.home
+
+        /** Anota el problema de [screen] tras cargar su foto ([f]) y avisa al entrar en NO_ITEMS, con el nombre del carrusel. */
+        private suspend fun loaded(screen: Screen, f: LoadedFrame?) {
+            val id = plan(screen)?.carouselId
+            if (!problems.loaded(screen, hasCarousel = id != null, hasPhoto = f != null) || isPreview || id == null) return
             val name = app.carousels.get(id)?.name ?: return
             Alerts.noItems(this@PaperCliffWallpaperService, name)
+        }
+
+        private fun noPermission(screens: Collection<Screen>) {
+            problems.noPermission(screens)
         }
 
         /** Deja preparada la siguiente foto de cada pantalla. Es opcional: si falla, se cargará al mostrarla. */
@@ -489,7 +492,7 @@ class PaperCliffWallpaperService : WallpaperService() {
                 listOfNotNull(Screen.LOCK.takeIf { c?.lock?.carouselId == id }, Screen.HOME.takeIf { c?.home?.carouselId == id })
             }.toSet()
             app.engineHub.publish(
-                EngineStatus(true, settings.paused, batteryPaused, pending, c?.lockMode ?: LockMode.ANIMATED, problem),
+                EngineStatus(true, settings.paused, batteryPaused, pending, c?.lockMode ?: LockMode.ANIMATED, problems.snapshot()),
             )
         }
     }

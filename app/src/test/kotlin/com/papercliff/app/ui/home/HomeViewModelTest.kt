@@ -124,13 +124,23 @@ class HomeViewModelTest {
 
     @Test fun noItems_showsReason() = runTest {
         val vm = vmWith(DemoState)
-        hub.publish(EngineStatus(active = true, problem = EngineProblem.NO_ITEMS))
+        hub.publish(EngineStatus(active = true, problems = mapOf(LOCK to EngineProblem.NO_ITEMS)))
         assertEquals(Banner.NoItems("Costa al amanecer"), vm.state.first { it.banner != null }.banner)
+    }
+
+    // Cada pestaña enseña el problema de su pantalla: el inicio sin fotos no se atribuye al carrusel del bloqueo.
+    @Test fun noItems_onlyOnItsTab() = runTest {
+        val vm = vmWith(DemoState)
+        hub.publish(EngineStatus(active = true, problems = mapOf(HOME to EngineProblem.NO_ITEMS)))
+        vm.setTarget(HOME)
+        assertEquals(Banner.NoItems("Calma"), vm.state.first { it.target == HOME && it.banner != null }.banner)
+        vm.setTarget(LOCK)
+        assertEquals(null, vm.state.first { it.target == LOCK }.banner)
     }
 
     @Test fun noPermission_showsBanner() = runTest {
         val vm = vmWith(DemoState)
-        hub.publish(EngineStatus(active = true, problem = EngineProblem.NO_PERMISSION))
+        hub.publish(EngineStatus(active = true, problems = mapOf(LOCK to EngineProblem.NO_PERMISSION, HOME to EngineProblem.NO_PERMISSION)))
         assertEquals(Banner.NoPermission, vm.state.first { it.banner != null }.banner)
     }
 

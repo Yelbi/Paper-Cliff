@@ -112,10 +112,11 @@ internal fun buildHomeUi(i: HomeInputs, edits: Map<MediaKey, Edit>, now: Long, r
     val paused = i.settings.paused
     val total = (c?.rhythm?.intervalMin ?: 0) * 60.0
     val remaining = i.remainingSec(now)
+    val problem = i.engine.problems[i.target] // el de la pantalla de esta pestaña
     val banner = when {
         !i.wallpaperActive -> Banner.NotActive
-        i.engine.problem == EngineProblem.NO_PERMISSION -> Banner.NoPermission
-        i.engine.problem == EngineProblem.NO_ITEMS && c != null -> Banner.NoItems(c.name)
+        problem == EngineProblem.NO_PERMISSION -> Banner.NoPermission
+        problem == EngineProblem.NO_ITEMS && c != null -> Banner.NoItems(c.name)
         i.engine.batteryPaused -> Banner.BatteryPaused
         !paused && i.target in i.engine.pending -> Banner.PendingScreenOff
         else -> null
