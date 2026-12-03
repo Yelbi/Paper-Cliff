@@ -38,15 +38,17 @@ import com.papercliff.app.ui.theme.PcIcon
 internal fun CountdownBlock(ui: HomeUiState, a: HomeActions) {
     val c = Pc.colors
     val paused = ui.live == LiveState.PAUSED
-    // En «Al apagar la pantalla» la etiqueta sustituye a los dígitos y no cabe a 60 sp.
-    val size = if (ui.banner == Banner.PendingScreenOff) 28f else 60f
+    // En «Al apagar la pantalla» la etiqueta sustituye a los dígitos y no cabe a 60 sp; a 28 puede partirse en dos líneas,
+    // y con la caja de una línea (fixedLine) la segunda pisaría la etiqueta de arriba.
+    val pending = ui.banner == Banner.PendingScreenOff
+    val size = if (pending) 28f else 60f
     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Bottom) {
             Column(Modifier.weight(1f)) {
                 MonoLabel(ui.countdownLabel, trackingEm = .1f)
                 Spacer(Modifier.height(8.dp))
                 BasicText(
-                    ui.countdown, Modifier.fixedLine(size.sp),
+                    ui.countdown, if (pending) Modifier else Modifier.fixedLine(size.sp),
                     style = sg(size, FontWeight.Medium, c.ink, -.05f).copy(fontFeatureSettings = "tnum"),
                 )
             }
