@@ -40,6 +40,12 @@ class ImportCopier(context: Context) {
         }
     }
 
+    /** Si [key] es una de estas copias: lo único que la app acepta de un intent, que otra app puede mandar con cualquier clave. */
+    fun isCopy(key: MediaKey): Boolean = runCatching {
+        val uri = Uri.parse(key.value)
+        uri.scheme == "file" && File(uri.path!!).canonicalFile.parentFile == dir.canonicalFile
+    }.getOrDefault(false)
+
     private companion object {
         const val TAG = "PaperCliff"
     }

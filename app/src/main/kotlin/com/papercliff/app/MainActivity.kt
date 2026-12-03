@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.papercliff.app.domain.MediaKey
 import com.papercliff.app.share.ImportActivity
+import com.papercliff.app.share.ImportCopier
 import com.papercliff.app.ui.PaperCliffRoot
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -30,14 +31,14 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun takeImports(i: Intent) {
-        importedKeys(i)?.let { imports.trySend(it) }
+        importedKeys(i, ImportCopier(this))?.let { imports.trySend(it) }
     }
 }
 
 /**
  * Las fotos que trae [i] desde `ImportActivity`. Ninguna si Android lo relanza desde Recientes: ahí repite el intent con
- * el que se creó la tarea, y la foto ya se abrió.
+ * el que se creó la tarea, y la foto ya se abrió. La actividad es exportada: solo valen las copias de [copier].
  */
-internal fun importedKeys(i: Intent): List<MediaKey>? =
+internal fun importedKeys(i: Intent, copier: ImportCopier): List<MediaKey>? =
     if (i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) null
-    else i.getStringArrayListExtra(ImportActivity.EXTRA_IMPORTED)?.takeIf { it.isNotEmpty() }?.map(::MediaKey)
+    else i.getStringArrayListExtra(ImportActivity.EXTRA_IMPORTED)?.map(::MediaKey)?.filter(copier::isCopy)?.takeIf { it.isNotEmpty() }
