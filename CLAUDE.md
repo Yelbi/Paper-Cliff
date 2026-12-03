@@ -26,9 +26,8 @@ App Android de fondos de pantalla que cambian solos. Se hace en Kotlin con Jetpa
 
 Forma de ejecutar elegida por el usuario: la Fase 1 por subagentes (`superpowers:subagent-driven-development`), retomando desde `progress.md`.
 
-1. Tarea 20b, con el usuario y el POCO conectado: instalar con `adb -s UWI749MFCMH6LN8H install -r app/build/outputs/apk/release/app-release.apk` (HyperOS pide confirmar en el teléfono), repasar los puntos de `docs/superpowers/fase1-verificacion.md` y hacer el commit «Fase 1: versión firmada y verificación en el POCO».
+1. Tarea 20b, con el usuario: la APK firmada ya está instalada en el POCO (3/12, 00:06; para reinstalar, `adb -s UWI749MFCMH6LN8H install -r app/build/outputs/apk/release/app-release.apk`, y HyperOS pide confirmar en el teléfono). Falta repasar los puntos de `docs/superpowers/fase1-verificacion.md` y hacer el commit «Fase 1: versión firmada y verificación en el POCO».
 2. Después, `superpowers:finishing-a-development-branch` (push o merge solo si el usuario lo pide), con la lista de rulings de `progress.md`.
-3. Falta saber si el fondo del POCO lo cambió el usuario o HyperOS (30/11 a las 18:50 y 1/12 a las 08:33; fila «extra» de los resultados de la Fase 0).
 
 ## Ya decidido (no volver a plantearlo)
 
