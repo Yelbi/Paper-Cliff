@@ -81,7 +81,11 @@ private fun Shell(settings: Settings, imports: Flow<List<MediaKey>>, onExit: () 
     }
     val nav = viewModel<NavViewModel>(factory = viewModelFactory { initializer { NavViewModel(start) } }).nav
     val onboarding = viewModel<OnboardingViewModel>(factory = viewModelFactory {
-        initializer { OnboardingViewModel(context.applicationContext.resources) { context.graph().settings.update { it.copy(onboardingDone = true) } } }
+        initializer {
+            // La lambda vive en el ViewModel, que sobrevive a la actividad: nada de capturarla.
+            val app = context.applicationContext
+            OnboardingViewModel(app.resources) { app.graph().settings.update { it.copy(onboardingDone = true) } }
+        }
     })
     val stack by nav.stack.collectAsState()
     val route = stack.last()
