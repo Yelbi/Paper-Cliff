@@ -45,8 +45,11 @@ import com.papercliff.app.engine.EngineEvent.Tick
 import com.papercliff.app.engine.EngineEvent.UserPresent
 import com.papercliff.app.engine.EngineEvent.Visible
 import com.papercliff.app.graph
+import com.papercliff.app.notify.Alerts
+import com.papercliff.app.notify.WallpaperCheckWorker
 import com.papercliff.app.render.RenderFrame
 import com.papercliff.app.render.SrcRect
+import com.papercliff.app.widget.WidgetUpdater
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
@@ -161,7 +164,10 @@ class PaperCliffWallpaperService : WallpaperService() {
             engines -= this
             if (!isPreview) {
                 app.engineHub.detach(this)
-                if (engines.none { !it.isPreview }) app.engineHub.publish(app.engineHub.status.value.copy(active = false))
+                if (engines.none { !it.isPreview }) {
+                    app.engineHub.publish(app.engineHub.status.value.copy(active = false))
+                    guarded("No se pudo encolar la comprobación del fondo") { WallpaperCheckWorker.schedule(this@PaperCliffWallpaperService) }
+                }
             }
             handler.removeCallbacks(tick)
             scope.cancel()
@@ -235,6 +241,7 @@ class PaperCliffWallpaperService : WallpaperService() {
         override fun onReload() = serial {
             controller.contentChanged() // la edición o la foto pudo cambiar sin un Advance
             config = loadConfig()
+            updateWidget()
             refresh(animate = false) // otra edición da otro fotograma (bitmap, filtro o atenuado): se ve al momento
             process(Tick) // «evaluar ahora» con los datos nuevos
             preload()
@@ -263,6 +270,7 @@ class PaperCliffWallpaperService : WallpaperService() {
                 else -> Unit
             }
             process(e)
+            if (e == Tick) updateWidget() // aquí el cambio puede quedar pendiente
             guarded("No se pudo anotar el uso de CPU") { app.usage.sample() }
             when (e) {
                 ScreenOff -> {
@@ -324,7 +332,11 @@ class PaperCliffWallpaperService : WallpaperService() {
                         app.carousels.resetClock(a.carouselIds)
                         config = loadConfig()
                     }
-                    is BatteryPaused -> batteryPaused = a.paused
+                    is BatteryPaused -> {
+                        // Solo al entrar en la pausa; el id fijo evita que dos motores apilen el aviso.
+                        if (a.paused && !batteryPaused && !isPreview) Alerts.batteryPaused(this@PaperCliffWallpaperService, config?.lowBatteryThreshold ?: 0)
+                        batteryPaused = a.paused
+                    }
                     WriteStaticLock -> writeStaticLock()
                     NotifyColors -> notifyColorsChanged()
                     // En tiempo de reloj, y Handler cuenta en uptimeMillis: se programa la espera que falta.
@@ -345,7 +357,13 @@ class PaperCliffWallpaperService : WallpaperService() {
             config = loadConfig() // sin contentChanged(): este cambio ya lo cuenta el controlador
             // Sin animar (R3 al encender, o con la pantalla apagada), con Corte en cuanto carga: antes de que se vea.
             refresh(a.animate, if (a.animate) a.transition else Transition.CUT)
+            updateWidget()
             preload()
+        }
+
+        /** El widget decodifica en otro hilo; aquí solo se lanza. */
+        private fun updateWidget() {
+            if (!isPreview) guarded("No se pudo actualizar el widget") { WidgetUpdater.updateAll(this@PaperCliffWallpaperService) }
         }
 
         private suspend fun writeStaticLock() {
@@ -369,7 +387,11 @@ class PaperCliffWallpaperService : WallpaperService() {
             val screen = drawnScreen()
             val f = try {
                 frames.current(screen, w, h, screen == Screen.HOME && homeBlur)
-                    .also { problem = if (it == null) EngineProblem.NO_ITEMS else null }
+                    .also {
+                        val before = problem
+                        problem = if (it == null) EngineProblem.NO_ITEMS else null
+                        if (problem == EngineProblem.NO_ITEMS && before != problem) alertNoItems(screen)
+                    }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: SecurityException) {
@@ -389,6 +411,14 @@ class PaperCliffWallpaperService : WallpaperService() {
                 shownKey = key
                 shownFrame = frame
             }
+        }
+
+        /** Avisa al entrar en NO_ITEMS (no en cada recarga), con el nombre del carrusel de [screen]. */
+        private suspend fun alertNoItems(screen: Screen) {
+            if (isPreview) return
+            val id = (if (screen == Screen.LOCK) config?.lock else config?.home)?.carouselId ?: return
+            val name = app.carousels.get(id)?.name ?: return
+            Alerts.noItems(this@PaperCliffWallpaperService, name)
         }
 
         /** Deja preparada la siguiente foto de cada pantalla. Es opcional: si falla, se cargará al mostrarla. */

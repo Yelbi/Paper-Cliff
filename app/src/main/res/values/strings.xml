@@ -195,4 +195,17 @@
     <string name="credits_kotlin">Kotlin</string>
     <string name="credits_coil">Coil</string>
     <string name="credits_error">No se pudo abrir el texto.</string>
+    <string name="widget_title">PAPER CLIFF</string>
+    <string name="widget_label">Siguiente fondo en</string>
+    <string name="widget_activate">Activa Paper Cliff como fondo</string>
+    <string name="widget_description">Muestra cuánto falta para el próximo fondo y lo cambia al tocar el botón.</string>
+    <string name="skip_description">Cambiar fondo</string>
+    <string name="tile_inactive">Activa Paper Cliff</string>
+    <string name="alerts_channel">Avisos</string>
+    <string name="alert_not_active_title">Paper Cliff dejó de ser tu fondo</string>
+    <string name="alert_not_active_text">Toca para activarlo otra vez.</string>
+    <string name="alert_battery_title">Carrusel en pausa por batería baja</string>
+    <string name="alert_battery_text">Vuelve a cambiar al cargar o al pasar del %1$d %%.</string>
+    <string name="alert_no_items_title">«%1$s» se quedó sin fotos</string>
+    <string name="alert_no_items_text">Revisa el álbum o el permiso de fotos.</string>
 </resources>

@@ -191,9 +191,12 @@ class PreviewViewModel(
     }
 }
 
-/** La cuenta atrás de la tarjeta del carrusel del bloqueo (vista previa y Ajustes); vacía sin carrusel. */
-internal fun mockCountdown(lock: Carousel?, changedAt: Long?, now: Long): String {
+/** Lo que falta para el próximo cambio del carrusel del bloqueo, sin contar pausas ni «Esperar»; 0 sin carrusel. */
+internal fun mockRemainingSec(lock: Carousel?, changedAt: Long?, now: Long): Double {
     val total = (lock?.rhythm?.intervalMin ?: 0) * 60.0
-    val left = changedAt?.let { (total - (now - it) / 1000.0).coerceIn(0.0, total) } ?: total
-    return if (lock == null) "" else countdownLabel(left)
+    return changedAt?.let { (total - (now - it) / 1000.0).coerceIn(0.0, total) } ?: total
 }
+
+/** La cuenta atrás de la tarjeta del carrusel del bloqueo (vista previa y Ajustes); vacía sin carrusel. */
+internal fun mockCountdown(lock: Carousel?, changedAt: Long?, now: Long): String =
+    if (lock == null) "" else countdownLabel(mockRemainingSec(lock, changedAt, now))

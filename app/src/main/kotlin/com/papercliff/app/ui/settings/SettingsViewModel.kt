@@ -33,9 +33,11 @@ import com.papercliff.app.engine.EngineHub
 import com.papercliff.app.engine.StaticLockWriter
 import com.papercliff.app.media.MediaPermissions
 import com.papercliff.app.system.LiveWallpaper
+import com.papercliff.app.tile.ChangeWallpaperTileService
 import com.papercliff.app.ui.home.everySecond
 import com.papercliff.app.ui.preview.mockCountdown
 import com.papercliff.app.ui.theme.ThemeMode
+import com.papercliff.app.widget.NextChangeWidget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -221,20 +223,18 @@ class AndroidSettingsSystem(private val context: Context) : SettingsSystem {
 
     override fun clearStaticLock() { StaticLockWriter(context).clear() }
 
-    // La clase del widget llega en la Tarea 19: hasta entonces falla y sale el aviso de respaldo.
     override fun pinWidget(): Boolean = try {
         val m = AppWidgetManager.getInstance(context)
-        m.isRequestPinAppWidgetSupported && m.requestPinAppWidget(ComponentName(context, "com.papercliff.app.widget.NextChangeWidget"), null, null)
+        m.isRequestPinAppWidgetSupported && m.requestPinAppWidget(ComponentName(context, NextChangeWidget::class.java), null, null)
     } catch (_: Exception) {
         false
     }
 
-    // Igual con el mosaico: la clase llega en la Tarea 19.
     override fun requestTile(onResult: (TileResult) -> Unit) {
         if (Build.VERSION.SDK_INT < 33) return onResult(TileResult.UNAVAILABLE)
         try {
             context.getSystemService(StatusBarManager::class.java).requestAddTileService(
-                ComponentName(context, "com.papercliff.app.tile.ChangeWallpaperTileService"),
+                ComponentName(context, ChangeWallpaperTileService::class.java),
                 context.getString(R.string.settings_tile_name),
                 Icon.createWithResource(context, R.mipmap.ic_launcher),
                 ContextCompat.getMainExecutor(context),
