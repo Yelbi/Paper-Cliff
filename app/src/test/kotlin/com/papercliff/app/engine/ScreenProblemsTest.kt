@@ -29,15 +29,17 @@ class ScreenProblemsTest {
         assertEquals(emptyMap<Screen, EngineProblem>(), p.snapshot())
     }
 
-    // Sin permiso se entra si ninguna pantalla lo tenía: un fallo más no vuelve a avisar.
-    @Test fun noPermission_entersOnlyFromNone() {
-        assertTrue(p.noPermission(listOf(LOCK, HOME)))
-        assertFalse(p.noPermission(listOf(HOME)))
+    // El permiso es de toda la app: va a las dos pestañas aunque solo se haya dibujado una (en HyperOS el bloqueo con un
+    // álbum ni se carga). Se entra una vez; lo quita una carga sin fallo de permiso, pero no una pantalla vacía.
+    @Test fun noPermission_bothScreens_entersOnce() {
+        assertTrue(p.noPermission())
+        assertFalse(p.noPermission())
+        val both = mapOf(LOCK to NO_PERMISSION, HOME to NO_PERMISSION)
+        assertEquals(both, p.snapshot())
+        p.loaded(LOCK, hasCarousel = false, hasPhoto = false)   // nada asignado: no prueba que haya permiso
+        assertEquals(both, p.snapshot())
         p.loaded(HOME, hasCarousel = true, hasPhoto = true)
-        assertFalse(p.noPermission(listOf(LOCK)))   // el bloqueo seguía sin permiso
-        p.loaded(LOCK, hasCarousel = true, hasPhoto = true)
-        assertTrue(p.noPermission(listOf(LOCK)))
-        assertEquals(mapOf(LOCK to NO_PERMISSION), p.snapshot())
-        assertFalse(ScreenProblems().noPermission(emptyList()))
+        assertEquals(emptyMap<Screen, EngineProblem>(), p.snapshot())
+        assertTrue(p.noPermission())   // se volvió a perder: otro aviso
     }
 }

@@ -136,7 +136,7 @@ class PaperCliffWallpaperService : WallpaperService() {
         private var locked = false // el bloqueo está delante: decide qué carrusel dibuja un motor que está en las dos
         private var lastBattery: Battery? = null
         private var batteryPaused = false // cada motor empieza sin pausa, igual que su controlador
-        private val problems = ScreenProblems() // por pantalla: el bloqueo con foto fija lo anota writeStaticLock
+        private val problems = ScreenProblems() // NO_ITEMS por pantalla: el del bloqueo con foto fija lo anota writeStaticLock
         private var widgetDirty = false // el widget se refresca al terminar el bloque, con el estado ya publicado
         private var shownKey: List<Any?>? = null
         private var shownFrame: RenderFrame? = null
@@ -302,9 +302,8 @@ class PaperCliffWallpaperService : WallpaperService() {
         }
 
         /**
-         * Ejecuta [block] y, si falla, lo anota y sigue (sin permiso → `NO_PERMISSION` en las pantallas con carrusel, que
-         * son las que consultan la galería). Un fallo de la base de datos o de una foto dañada no puede tumbar el
-         * proceso, que es el de la app, ni dejar sin hacer lo que viene detrás.
+         * Ejecuta [block] y, si falla, lo anota y sigue (sin permiso → `NO_PERMISSION`). Un fallo de la base de datos o
+         * de una foto dañada no puede tumbar el proceso, que es el de la app, ni dejar sin hacer lo que viene detrás.
          */
         private inline fun guarded(what: String, block: () -> Unit) {
             try {
@@ -312,7 +311,7 @@ class PaperCliffWallpaperService : WallpaperService() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: SecurityException) {
-                noPermission(Screen.entries.filter { plan(it) != null })
+                noPermission()
                 Log.w(TAG, "Sin permiso de fotos", e)
             } catch (e: Exception) {
                 Log.w(TAG, what, e)
@@ -404,7 +403,7 @@ class PaperCliffWallpaperService : WallpaperService() {
                 throw e
             } catch (e: SecurityException) {
                 Log.w(TAG, "Sin permiso de fotos", e)
-                noPermission(listOf(screen))
+                noPermission()
                 null
             } catch (e: Exception) {
                 Log.w(TAG, "No se pudo cargar la foto", e)
@@ -432,9 +431,9 @@ class PaperCliffWallpaperService : WallpaperService() {
             Alerts.noItems(this@PaperCliffWallpaperService, name)
         }
 
-        /** Sin permiso de fotos en [screens]. Al entrar en el estado avisa, solo un motor real (el id fijo evita duplicados). */
-        private fun noPermission(screens: Collection<Screen>) {
-            if (problems.noPermission(screens) && !isPreview) Alerts.noPermission(this@PaperCliffWallpaperService)
+        /** Sin permiso de fotos. Al entrar en el estado avisa, solo un motor real (el id fijo evita duplicados). */
+        private fun noPermission() {
+            if (problems.noPermission() && !isPreview) Alerts.noPermission(this@PaperCliffWallpaperService)
         }
 
         /** Deja preparada la siguiente foto de cada pantalla. Es opcional: si falla, se cargará al mostrarla. */

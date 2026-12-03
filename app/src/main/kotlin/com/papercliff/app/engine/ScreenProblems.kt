@@ -3,30 +3,31 @@ package com.papercliff.app.engine
 import com.papercliff.app.domain.Screen
 
 /**
- * El problema de cada pantalla, que el motor publica en [EngineStatus.problems]. Cada cambio dice si se acaba de entrar
- * en el problema, para avisar una sola vez y no en cada recarga.
+ * Los problemas que el motor publica en [EngineStatus.problems]: NO_ITEMS es de cada pantalla, y NO_PERMISSION, de toda
+ * la app (va a las dos, aunque solo se haya cargado una). Cada cambio dice si se acaba de entrar en el problema, para
+ * avisar una sola vez y no en cada recarga.
  */
 class ScreenProblems {
-    private val map = mutableMapOf<Screen, EngineProblem>()
+    private var noPermission = false
+    private val noItems = mutableSetOf<Screen>()
 
-    fun snapshot(): Map<Screen, EngineProblem> = map.toMap()
+    fun snapshot(): Map<Screen, EngineProblem> =
+        if (noPermission) Screen.entries.associateWith { EngineProblem.NO_PERMISSION } else noItems.associateWith { EngineProblem.NO_ITEMS }
 
     /**
-     * Se cargó, con permiso, la foto de [screen]: sin foto y con carrusel es NO_ITEMS. Sin carrusel (nada asignado o una
-     * foto fija) no hay problema: es el fondo liso de siempre. True si entra en NO_ITEMS.
+     * Se cargó sin fallo de permiso la foto de [screen]: sin foto y con carrusel es NO_ITEMS. Sin carrusel (nada asignado
+     * o una foto fija) no hay problema: es el fondo liso de siempre. True si entra en NO_ITEMS. Quita NO_PERMISSION salvo
+     * si la pantalla no tenía nada que leer, que no prueba que haya permiso.
      */
     fun loaded(screen: Screen, hasCarousel: Boolean, hasPhoto: Boolean): Boolean {
+        if (hasCarousel || hasPhoto) noPermission = false
         if (hasPhoto || !hasCarousel) {
-            map -= screen
+            noItems -= screen
             return false
         }
-        return map.put(screen, EngineProblem.NO_ITEMS) != EngineProblem.NO_ITEMS
+        return noItems.add(screen)
     }
 
-    /** Sin permiso de fotos en [screens]. True si entra en NO_PERMISSION: ninguna pantalla lo tenía ya. */
-    fun noPermission(screens: Collection<Screen>): Boolean {
-        val entered = screens.isNotEmpty() && EngineProblem.NO_PERMISSION !in map.values
-        screens.forEach { map[it] = EngineProblem.NO_PERMISSION }
-        return entered
-    }
+    /** Sin permiso de fotos. True si entra en NO_PERMISSION. */
+    fun noPermission(): Boolean = !noPermission.also { noPermission = true }
 }
