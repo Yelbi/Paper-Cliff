@@ -17,6 +17,7 @@ import com.papercliff.app.domain.MediaKey
 import com.papercliff.app.domain.Screen
 import com.papercliff.app.domain.ScreenAssignment
 import com.papercliff.app.engine.EngineHub
+import com.papercliff.app.engine.blurPx
 import com.papercliff.app.ui.home.everySecond
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -50,6 +51,8 @@ data class PreviewUi(
     val keepEnabled: Boolean,
     val keepLabel: String,
     val frameHint: String,
+    /** Lo que dibuja la superficie: [edit] y, en el inicio con «Desenfocar en el inicio», el desenfoque del motor. */
+    val spec: PreviewSpec = PreviewSpec(media, edit),
 )
 
 /** Lo que enseñan las maquetas: el reloj del bloqueo y la tarjeta del inicio, con el carrusel del bloqueo (como el widget). */
@@ -164,7 +167,10 @@ class PreviewViewModel(
 
     private fun update(change: PreviewUi.() -> PreviewUi) = _ui.update { it.change().derived() }
 
-    /** «Añadir también» va al carrusel del inicio si el destino es el inicio y, si no, al del bloqueo; no a uno de álbum entero. */
+    /**
+     * «Añadir también» va al carrusel del inicio si el destino es el inicio y, si no, al del bloqueo; no a uno de álbum
+     * entero. En el inicio, la superficie se dibuja con el desenfoque del motor; los deslizadores siguen con [PreviewUi.edit].
+     */
     private fun PreviewUi.derived(): PreviewUi {
         val c = if (applyTarget == ApplyTarget.HOME) home else lock
         val enabled = c != null && c.album == null
@@ -173,6 +179,7 @@ class PreviewViewModel(
             keepEnabled = enabled,
             keepLabel = c?.let { res.getString(R.string.apply_keep, it.name) } ?: res.getString(R.string.apply_keep_none),
             frameHint = res.getString(if (edit.zoomPct > 100) R.string.preview_hint_drag else R.string.preview_hint_zoom),
+            spec = PreviewSpec(media, if (mode == Screen.HOME) edit.copy(blurPx = blurPx(edit, home?.blurOnHome == true)) else edit),
         )
     }
 

@@ -12,6 +12,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -94,8 +95,9 @@ private fun Shell(settings: Settings, imports: Flow<List<MediaKey>>, onExit: () 
             Column(Modifier.fillMaxSize()) {
                 // La vista previa ocupa toda la pantalla, como el fondo real: ella misma deja sitio a la barra de estado.
                 Box(Modifier.weight(1f).then(if (route is Route.Preview) Modifier else Modifier.statusBarsPadding())) {
-                    // Tareas 15-18 sustituyen estos marcadores por las pantallas reales.
-                    when (route) {
+                    // Tareas 15-18 sustituyen estos marcadores por las pantallas reales. Cada ruta es su propia composición:
+                    // de Preview(A) a Preview(B) (o de un Crear a otro) no se reutiliza el estado ni el modelo de la anterior.
+                    key(route) { when (route) {
                         Route.Welcome -> WelcomeRoute(onStart = { nav.go(Route.Perms) })
                         Route.Perms -> PermsScreen(onboarding, onBack = { nav.back() }, onContinue = { nav.go(Route.Start) })
                         Route.Start -> StartScreen(
@@ -115,7 +117,7 @@ private fun Shell(settings: Settings, imports: Flow<List<MediaKey>>, onExit: () 
                         Route.Explore -> Placeholder(stringResource(R.string.explore_soon))
                         Route.Schedule -> Placeholder(stringResource(R.string.schedule_soon))
                         else -> Placeholder(stringResource(R.string.screen_pending))
-                    }
+                    } }
                 }
                 if (route in TabRoutes) BottomBar(route, nav::tab)
             }

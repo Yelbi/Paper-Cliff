@@ -134,7 +134,7 @@ fun PreviewScreen(ui: PreviewUi, mock: PreviewMock, a: PreviewActions = PreviewA
     val bottom = bottomPad(30.dp)
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         Box(Modifier.fillMaxSize().then(if (ui.applyOpen) Modifier.clearAndSetSemantics {} else Modifier)) {
-            LocalPreviewSurface.current(PreviewSpec(ui.media, ui.edit), Modifier.fillMaxSize())
+            LocalPreviewSurface.current(ui.spec, Modifier.fillMaxSize())
             if (ui.tool == PreviewTool.FRAME) {
                 Box(Modifier.fillMaxSize().pointerInput(a) { detectDragGestures { change, drag -> change.consume(); a.onPan(drag.x / size.width, drag.y / size.width) } })
             }

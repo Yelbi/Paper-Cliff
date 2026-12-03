@@ -19,6 +19,12 @@ import kotlinx.coroutines.withContext
 
 data class LoadedFrame(val media: MediaKey, val frame: RenderFrame)
 
+/** «Desenfocar en el inicio»: el desenfoque mínimo de la pantalla de inicio. */
+internal const val HOME_BLUR_PX = 12
+
+/** El desenfoque con el que se dibuja [e]: con «Desenfocar en el inicio» ([homeBlur]), al menos [HOME_BLUR_PX]. La vista previa usa este mismo. */
+internal fun blurPx(e: Edit, homeBlur: Boolean) = if (homeBlur) maxOf(e.blurPx, HOME_BLUR_PX) else e.blurPx
+
 /**
  * Prepara el fondo de cada pantalla para el renderizador: la parte visible de la foto actual (su encuadre) al tamaño de
  * la superficie, con su filtro, desenfoque y atenuado. No necesita superficie. En memoria guarda solo la foto actual y
@@ -89,12 +95,7 @@ class FrameSource(
         return RenderFrame(bitmap, WHOLE, e.filter.steps(), e.dimPct / 100f)
     }
 
-    private fun blurPx(e: Edit, homeBlur: Boolean) = if (homeBlur) maxOf(e.blurPx, HOME_BLUR_PX) else e.blurPx
-
     private companion object {
-        /** «Desenfocar en el inicio». */
-        const val HOME_BLUR_PX = 12
-
         /** El bitmap ya es la parte visible: se dibuja entero. */
         val WHOLE = SrcRect(0f, 0f, 1f, 1f)
     }

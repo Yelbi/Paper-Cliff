@@ -30,6 +30,14 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun takeImports(i: Intent) {
-        i.getStringArrayListExtra(ImportActivity.EXTRA_IMPORTED)?.takeIf { it.isNotEmpty() }?.let { imports.trySend(it.map(::MediaKey)) }
+        importedKeys(i)?.let { imports.trySend(it) }
     }
 }
+
+/**
+ * Las fotos que trae [i] desde `ImportActivity`. Ninguna si Android lo relanza desde Recientes: ahí repite el intent con
+ * el que se creó la tarea, y la foto ya se abrió.
+ */
+internal fun importedKeys(i: Intent): List<MediaKey>? =
+    if (i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) null
+    else i.getStringArrayListExtra(ImportActivity.EXTRA_IMPORTED)?.takeIf { it.isNotEmpty() }?.map(::MediaKey)
