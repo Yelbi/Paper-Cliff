@@ -61,7 +61,7 @@ Completan las reglas R1–R15 del brief donde este no decide. Si algo de aquí c
     4. `WriteStaticLock`.
     5. `NotifyColors`.
     6. **Exactamente una** acción de temporizador, al final: `ScheduleTick(at)` o `CancelTick` (R11). Así T12 siempre reprograma.
-18. **R11:** `ScheduleTick(últimoCambioEfectivo + intervalo)` del plan de la pantalla que se ve, si no espera, tiene `itemCount ≥ 2` y no hay pausa. Si no se cumple, `CancelTick`. Tras un `Advance` en esa misma llamada, cuenta desde `now` (punto 3).
+18. **R11:** `ScheduleTick(últimoCambioEfectivo + intervalo)` del plan de la pantalla que se ve, si no espera, tiene `itemCount ≥ 2` y no hay pausa. Si no se cumple, `CancelTick`. Tras un `Advance` en esa misma llamada, cuenta desde `now` (punto 3). **Cambiado en la revisión final (Important 3):** con la pantalla encendida, `ScheduleTick` en el próximo vencimiento futuro de cualquier plan, también con «Esperar» (nunca en uno ya vencido); ver commit 562663b.
 19. **`pending`** se recalcula en cada `handle()`: ids con un cambio decidido pero aplazado.
     - Lo vencido que espera a `ScreenOff`.
     - El inicio vencido que espera a verse.
