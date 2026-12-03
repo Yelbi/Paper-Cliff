@@ -33,7 +33,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.math.ceil
 
-private fun everySecond(): Flow<Unit> = flow { while (true) { emit(Unit); delay(1_000) } }
+internal fun everySecond(): Flow<Unit> = flow { while (true) { emit(Unit); delay(1_000) } }
 
 /**
  * Combina carruseles, asignaciones, rotaciones, ajustes, estado del motor y un reloj de 1 s. El reloj solo corre

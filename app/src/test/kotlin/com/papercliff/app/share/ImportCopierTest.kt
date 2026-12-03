@@ -1,0 +1,58 @@
+package com.papercliff.app.share
+
+import android.content.ContentProvider
+import android.content.ContentValues
+import android.content.Context
+import android.database.Cursor
+import android.net.Uri
+import android.os.ParcelFileDescriptor
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import java.io.File
+import java.net.URI
+
+@RunWith(AndroidJUnit4::class)
+class ImportCopierTest {
+    private val ctx = ApplicationProvider.getApplicationContext<Context>()
+    private val resolver = ctx.contentResolver
+    private val copier = ImportCopier(ctx)
+
+    /** La app que comparte: sirve archivos de la caché con el tipo que dice su extensión. */
+    class SharedFiles : ContentProvider() {
+        override fun onCreate() = true
+        override fun getType(uri: Uri) = if (uri.lastPathSegment!!.endsWith(".png")) "image/png" else "application/pdf"
+        override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor =
+            ParcelFileDescriptor.open(File(context!!.cacheDir, uri.lastPathSegment!!), ParcelFileDescriptor.MODE_READ_ONLY)
+        override fun query(uri: Uri, projection: Array<out String>?, selection: String?, args: Array<out String>?, sort: String?): Cursor? = null
+        override fun insert(uri: Uri, values: ContentValues?): Uri? = null
+        override fun update(uri: Uri, values: ContentValues?, selection: String?, args: Array<out String>?) = 0
+        override fun delete(uri: Uri, selection: String?, args: Array<out String>?) = 0
+    }
+
+    @Before fun setUp() { Robolectric.setupContentProvider(SharedFiles::class.java, "shared.test") }
+
+    private fun shared(name: String, bytes: ByteArray): Uri {
+        File(ctx.cacheDir, name).writeBytes(bytes)
+        return Uri.parse("content://shared.test/$name")
+    }
+
+    @Test fun copiesImage() = runTest {
+        val out = copier.copy(listOf(shared("foto.png", byteArrayOf(1, 2, 3))), resolver)
+        val file = File(URI(out.single().value))
+        assertTrue(file.exists())
+        assertArrayEquals(byteArrayOf(1, 2, 3), file.readBytes())
+        assertEquals(File(ctx.filesDir, "imported").canonicalPath, file.parentFile!!.canonicalPath)
+    }
+
+    @Test fun ignoresNonImage() = runTest {
+        assertTrue(copier.copy(listOf(shared("doc.pdf", byteArrayOf(4))), resolver).isEmpty())
+    }
+}

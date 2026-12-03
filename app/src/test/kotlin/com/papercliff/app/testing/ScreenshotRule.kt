@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.papercliff.app.ui.theme.PaperCliffTheme
 import com.papercliff.app.ui.theme.Pc
@@ -19,13 +20,14 @@ import java.io.File
 import javax.imageio.ImageIO
 
 /**
- * Dibuja [content] como en la app (tema según el sufijo `-oscuro` del nombre, 36 dp de barra de estado), lo captura en
- * `build/capturas/<name>.png` y lo compara con `design/referencia/capturas/<name>.png`. Gradle corre desde `app/`.
+ * Dibuja [content] como en la app (tema según el sufijo `-oscuro` del nombre, [top] de barra de estado: 0 para una
+ * pantalla que llega hasta arriba), lo captura en `build/capturas/<name>.png` y lo compara con
+ * `design/referencia/capturas/<name>.png`. Gradle corre desde `app/`.
  */
-fun ComposeContentTestRule.matches(name: String, content: @Composable () -> Unit) {
+fun ComposeContentTestRule.matches(name: String, top: Dp = 36.dp, content: @Composable () -> Unit) {
     setContent {
         PaperCliffTheme(if (name.endsWith("-oscuro")) ThemeMode.DARK else ThemeMode.LIGHT) {
-            Box(Modifier.fillMaxSize().background(Pc.colors.bg).padding(top = 36.dp)) { content() }
+            Box(Modifier.fillMaxSize().background(Pc.colors.bg).padding(top = top)) { content() }
         }
     }
     waitForIdle()
