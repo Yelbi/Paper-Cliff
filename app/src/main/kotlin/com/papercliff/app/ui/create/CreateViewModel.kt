@@ -115,6 +115,8 @@ class CreateViewModel(
         val home = (assignments[Screen.HOME] as? ScreenAssignment.CarouselRef)?.carouselId?.takeIf { it != editId }?.let { id -> all.firstOrNull { it.id == id } }
         homeName = home?.name
         homeCover = home?.items?.firstOrNull()
+        // Sin carrusel en el inicio, con «Uno distinto en cada una» el inicio se quedaría sin fondo: el nuevo va a las dos.
+        if (editId == null && home == null) target = Target.BOTH
         val c = editId?.let { id -> all.firstOrNull { it.id == id } } ?: return publish()
         editName = c.name
         typedName = c.name

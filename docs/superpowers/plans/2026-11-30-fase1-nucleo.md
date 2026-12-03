@@ -56,7 +56,7 @@
   - Transiciones: Fundido (1,1 s), Corte y Zoom suave (1,1 s; la entrante pasa de escala 1,08 a 1,0 mientras aparece).
 - **Edición:** encuadre de 100 a 200 %; desenfoque de 0 a 24 px, con escala ×1,06 cuando hay desenfoque; atenuado de 0 a 60 %. El desenfoque en píxeles del dispositivo es `px × anchoSuperficie / 412`.
 - **Batería baja:** umbrales de 10, 15, 20 o 30 %, con 20 % por defecto.
-- **Carrusel nuevo por defecto:** cada 10 min, Aleatorio, Fundido, «Al desbloquear» y «Doble toque» activados, «Al conectar el cargador» desactivado, «Esperar a que se apague la pantalla» activado, destino «Uno distinto en cada una».
+- **Carrusel nuevo por defecto:** cada 10 min, Aleatorio, Fundido, «Al desbloquear» y «Doble toque» activados, «Al conectar el cargador» desactivado, «Esperar a que se apague la pantalla» activado, destino «Uno distinto en cada una» (si el inicio aún no tiene carrusel, «Bloqueo e inicio»: Ruling 4 de la revisión final).
 - **Fuera de la Fase 1 (no aparecen):** videos, Explorar y «Galería», Horario, reglas, «Hoy» y ubicación. Las pestañas Explorar y Horario muestran «Explorar llega en una próxima versión.» y «Horario llega en una próxima versión.».
 - **Git:** rama `fase1-nucleo`, un commit local por tarea con la identidad del repositorio. Push y merge solo con el visto bueno del usuario.
 - **Comandos:** desde la raíz del repositorio, `./gradlew` en Git Bash (en PowerShell, `.\gradlew.bat`). Las pruebas instrumentadas necesitan el emulador con Android 16 encendido.

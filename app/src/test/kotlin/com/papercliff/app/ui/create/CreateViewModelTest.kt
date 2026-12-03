@@ -78,7 +78,17 @@ class CreateViewModelTest {
         assertEquals("Crear y aplicar", vm.ui.value.nextLabel)
     }
 
-    @Test fun defaults_matchSpec() { assertEquals(Rhythm(), vm.ui.value.rhythm); assertEquals(Target.DISTINCT, vm.ui.value.target) }
+    @Test fun defaults_matchSpec() = runTest {
+        carousels.assignScreen(Screen.HOME, carousels.save(Carousel(name = "Calma", items = listOf(k1, k2))))
+        val v = newVm()
+        v.ui.first { it.homeCarouselName != null }
+        assertEquals(Rhythm(), v.ui.value.rhythm); assertEquals(Target.DISTINCT, v.ui.value.target)
+    }
+
+    // Ruling 4: sin carrusel en el inicio, «Uno distinto en cada una» lo dejaría sin fondo; el nuevo va a las dos.
+    @Test fun defaultTarget_withoutHomeCarousel_isBoth() = runTest {
+        assertEquals(Target.BOTH, vm.ui.first { it.target != Target.DISTINCT }.target)
+    }
 
     @Test fun defaultName() {
         vm.pickAlbum(viajes); vm.toggleWholeAlbum()
