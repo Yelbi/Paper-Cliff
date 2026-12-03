@@ -43,6 +43,8 @@ import com.papercliff.app.ui.onboarding.PermsScreen
 import com.papercliff.app.ui.onboarding.StartScreen
 import com.papercliff.app.ui.onboarding.WelcomeRoute
 import com.papercliff.app.ui.preview.PreviewRoute
+import com.papercliff.app.ui.settings.CreditsScreen
+import com.papercliff.app.ui.settings.SettingsRoute
 import com.papercliff.app.ui.theme.PaperCliffTheme
 import com.papercliff.app.ui.theme.Pc
 import com.papercliff.app.ui.theme.ThemeMode
@@ -113,6 +115,8 @@ private fun Shell(settings: Settings, imports: Flow<List<MediaKey>>, onExit: () 
                         )
                         is Route.Create -> CreateRoute(route.editId, route.preselected, onClose = { nav.back() }, onDone = { nav.tab(Route.Home) })
                         is Route.Preview -> PreviewRoute(route.media, onBack = { nav.back() }, onApplied = { nav.tab(Route.Home) })
+                        Route.Settings -> SettingsRoute(onCredits = { nav.go(Route.Credits) })
+                        Route.Credits -> CreditsScreen(onBack = { nav.back() })
                         Route.Incompatible -> IncompatibleScreen()
                         Route.Explore -> Placeholder(stringResource(R.string.explore_soon))
                         Route.Schedule -> Placeholder(stringResource(R.string.schedule_soon))

@@ -49,6 +49,8 @@ class HomeViewModel(
     private val res: Resources,
     private val isWallpaperActive: () -> Boolean,
     ticks: Flow<*> = everySecond(),
+    /** La batería estimada de las últimas 24 h (%), la misma cifra que enseña Ajustes. */
+    batteryPct: Flow<Double> = flowOf(0.0),
 ) : ViewModel() {
     private val target = MutableStateFlow(Screen.LOCK)
     private val wallpaperActive = MutableStateFlow(true)
@@ -60,10 +62,11 @@ class HomeViewModel(
         carousels.observeCarousels(), carousels.observeAssignments(), carousels.observeRotations(), settings.settings, engine.status,
     ) { c, a, r, s, e -> HomeInputs(c, a, r, s, e, Screen.LOCK, true) }
 
-    val state: StateFlow<HomeUiState> = combine(data, target, wallpaperActive) { d, t, w -> d.copy(target = t, wallpaperActive = w) }
+    private val inputs = combine(data, target, wallpaperActive) { d, t, w -> d.copy(target = t, wallpaperActive = w) }
         .onEach { latest = it }
         .flatMapLatest { i -> editsOf(i.shown).map { i to it } }
-        .combine(ticks) { (i, e), _ -> buildHomeUi(i, e, clock.now(), res) }
+
+    val state: StateFlow<HomeUiState> = combine(inputs, ticks, batteryPct) { (i, e), _, pct -> buildHomeUi(i, e, clock.now(), res, pct) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState.Initial)
 
     init { onResume() }

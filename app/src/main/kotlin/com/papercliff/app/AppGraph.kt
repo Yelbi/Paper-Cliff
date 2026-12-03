@@ -3,6 +3,7 @@ package com.papercliff.app
 import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.Room
+import com.papercliff.app.battery.UsageMeter
 import com.papercliff.app.core.SystemClockSource
 import com.papercliff.app.data.CarouselRepository
 import com.papercliff.app.data.EditRepository
@@ -24,6 +25,8 @@ class AppGraph(val context: Context) {
     val media: MediaRepository by lazy { MediaStoreRepository(context) }
     val carousels: CarouselRepository by lazy { CarouselRepository(db, media, SystemClockSource) }
     val engineHub: EngineHub by lazy { EngineHub() }
+    /** Una sola instancia por proceso: guarda en memoria la última CPU leída. */
+    val usage: UsageMeter by lazy { UsageMeter(db.usage(), SystemClockSource) }
 }
 
 fun Context.graph(): AppGraph = (applicationContext as PaperCliffApp).graph

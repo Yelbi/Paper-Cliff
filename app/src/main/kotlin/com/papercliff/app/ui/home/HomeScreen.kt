@@ -54,7 +54,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import kotlinx.coroutines.flow.map
 import com.papercliff.app.R
+import com.papercliff.app.battery.BatteryModel
 import com.papercliff.app.core.SystemClockSource
 import com.papercliff.app.domain.MediaKey
 import com.papercliff.app.domain.Screen
@@ -90,7 +92,8 @@ fun HomeRoute(onPreview: (MediaKey) -> Unit, onCreate: () -> Unit, onEdit: (Long
         initializer {
             val g = context.graph()
             val app: Context = context.applicationContext
-            HomeViewModel(g.carousels, g.edits, g.settings, g.engineHub, SystemClockSource, app.resources, isWallpaperActive = { LiveWallpaper.isActive(app) })
+            HomeViewModel(g.carousels, g.edits, g.settings, g.engineHub, SystemClockSource, app.resources, isWallpaperActive = { LiveWallpaper.isActive(app) },
+                batteryPct = g.usage.last24h().map(BatteryModel::dayPct))
         }
     })
     val ui by vm.state.collectAsStateWithLifecycle()

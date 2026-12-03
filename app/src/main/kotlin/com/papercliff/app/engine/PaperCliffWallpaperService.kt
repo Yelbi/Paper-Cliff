@@ -263,6 +263,7 @@ class PaperCliffWallpaperService : WallpaperService() {
                 else -> Unit
             }
             process(e)
+            guarded("No se pudo anotar el uso de CPU") { app.usage.sample() }
             when (e) {
                 ScreenOff -> {
                     refresh(animate = false)
@@ -340,6 +341,7 @@ class PaperCliffWallpaperService : WallpaperService() {
             for (id in a.carouselIds) {
                 Log.i(TAG, "cambio carrusel=$id item=${app.carousels.advance(id)?.value} animado=${a.animate}")
             }
+            guarded("No se pudo anotar el cambio") { app.usage.onChange() }
             config = loadConfig() // sin contentChanged(): este cambio ya lo cuenta el controlador
             // Sin animar (R3 al encender, o con la pantalla apagada), con Corte en cuanto carga: antes de que se vea.
             refresh(a.animate, if (a.animate) a.transition else Transition.CUT)

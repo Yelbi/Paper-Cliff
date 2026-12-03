@@ -187,9 +187,13 @@ class PreviewViewModel(
     // una maqueta, usar el cálculo de Inicio (`HomeInputs.remainingSec`).
     private fun mockAt(now: Long): PreviewMock {
         val at = Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault())
-        val c = lock
-        val total = (c?.rhythm?.intervalMin ?: 0) * 60.0
-        val left = lockChangedAt?.let { (total - (now - it) / 1000.0).coerceIn(0.0, total) } ?: total
-        return PreviewMock(lockDateLong(at.toLocalDate()), clockLabel(at.toLocalTime()), c?.name.orEmpty(), if (c == null) "" else countdownLabel(left))
+        return PreviewMock(lockDateLong(at.toLocalDate()), clockLabel(at.toLocalTime()), lock?.name.orEmpty(), mockCountdown(lock, lockChangedAt, now))
     }
+}
+
+/** La cuenta atrás de la tarjeta del carrusel del bloqueo (vista previa y Ajustes); vacía sin carrusel. */
+internal fun mockCountdown(lock: Carousel?, changedAt: Long?, now: Long): String {
+    val total = (lock?.rhythm?.intervalMin ?: 0) * 60.0
+    val left = changedAt?.let { (total - (now - it) / 1000.0).coerceIn(0.0, total) } ?: total
+    return if (lock == null) "" else countdownLabel(left)
 }
