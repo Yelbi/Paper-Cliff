@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     // AGP 9 trae Kotlin integrado: no se aplica org.jetbrains.kotlin.android.
     alias(libs.plugins.android.application)
@@ -22,9 +24,29 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // La clave vive fuera del repositorio: -Ppapercliff.keystoreProperties=<ruta a firma.properties>.
+    val firmaRuta = providers.gradleProperty("papercliff.keystoreProperties").orNull
+    if (firmaRuta != null) {
+        signingConfigs {
+            create("release") {
+                val archivo = file(firmaRuta)
+                require(archivo.isFile) { "No existe el archivo de firma: $archivo" }
+                val props = Properties().apply { archivo.inputStream().use { load(it) } }
+                fun dato(clave: String) =
+                    props.getProperty(clave)?.takeIf { it.isNotBlank() }
+                        ?: error("Falta '$clave' en $archivo")
+                storeFile = File(dato("storeFile")).let { if (it.isAbsolute) it else File(archivo.parentFile, it.path) }
+                storePassword = dato("storePassword")
+                keyAlias = dato("keyAlias")
+                keyPassword = dato("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (firmaRuta != null) signingConfig = signingConfigs.getByName("release")
         }
     }
 
@@ -84,4 +106,11 @@ dependencies {
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.uiautomator)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+}
+
+// Sin la propiedad solo fallan las tareas que producen la versión release; debug y pruebas siguen.
+gradle.taskGraph.whenReady {
+    if (!providers.gradleProperty("papercliff.keystoreProperties").isPresent &&
+        allTasks.any { it.project == project && it.name.matches(Regex("(assemble|bundle|package)Release")) }
+    ) throw GradleException("Falta papercliff.keystoreProperties")
 }
