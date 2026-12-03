@@ -33,12 +33,15 @@ class RenderLoop {
     var height = 0
         private set
 
-    /** Superficie nueva o de otro tamaño. Las texturas siguen en el contexto: basta con otra `WindowSurface`. */
+    /**
+     * Superficie nueva o de otro tamaño. Las texturas siguen en el contexto: basta con otra `WindowSurface`. Aquí y en
+     * [draw] y [surfaceDestroyed], un fallo de EGL solo se anota: el proceso es a la vez la app y el fondo.
+     */
     fun surfaceChanged(holder: SurfaceHolder, w: Int, h: Int) {
-        window?.release()
+        releaseWindow()
         window = try {
             WindowSurface(egl, holder)
-        } catch (e: IllegalStateException) {
+        } catch (e: RuntimeException) { // IllegalStateException de EglCore, o IllegalArgumentException con una ventana no válida
             Log.w(TAG, "Sin superficie EGL para el fondo", e)
             null
         }
@@ -50,7 +53,15 @@ class RenderLoop {
     /** Suelta la ventana antes de que `onSurfaceDestroyed` vuelva. */
     fun surfaceDestroyed() {
         choreographer.removeFrameCallback(nextFrame)
-        window?.release()
+        releaseWindow()
+    }
+
+    private fun releaseWindow() {
+        try {
+            window?.release()
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "No se pudo soltar la superficie EGL", e)
+        }
         window = null
     }
 
@@ -73,11 +84,15 @@ class RenderLoop {
 
     fun draw() {
         val win = window ?: return
-        win.makeCurrent()
-        val transitioning = renderer.draw(width, height, System.nanoTime())
-        win.swap()
-        choreographer.removeFrameCallback(nextFrame)
-        if (transitioning) choreographer.postFrameCallback(nextFrame)
+        try {
+            win.makeCurrent()
+            val transitioning = renderer.draw(width, height, System.nanoTime())
+            win.swap()
+            choreographer.removeFrameCallback(nextFrame)
+            if (transitioning) choreographer.postFrameCallback(nextFrame)
+        } catch (e: RuntimeException) { // sin contexto o sin ventana: se pierde este fotograma, no el proceso
+            Log.w(TAG, "No se pudo dibujar el fondo", e)
+        }
     }
 
     /**
