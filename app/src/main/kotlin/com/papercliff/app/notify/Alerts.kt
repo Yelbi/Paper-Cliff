@@ -12,12 +12,13 @@ import com.papercliff.app.MainActivity
 import com.papercliff.app.R
 import com.papercliff.app.system.LiveWallpaper
 
-/** Los tres avisos. Un id fijo por tipo: si llega otra vez, sustituye al anterior en vez de apilarse. */
+/** Los cuatro avisos. Un id fijo por tipo: si llega otra vez, sustituye al anterior en vez de apilarse. */
 object Alerts {
     const val CHANNEL = "avisos"
     private const val ID_NOT_ACTIVE = 1
     private const val ID_BATTERY = 2
     private const val ID_NO_ITEMS = 3
+    private const val ID_NO_PERMISSION = 4
 
     fun ensureChannel(c: Context) {
         c.getSystemService(NotificationManager::class.java)
@@ -33,6 +34,10 @@ object Alerts {
 
     fun noItems(c: Context, name: String) =
         post(c, ID_NO_ITEMS, 0, c.getString(R.string.alert_no_items_text), appIntent(c), c.getString(R.string.alert_no_items_title, name))
+
+    /** Abre la app: Inicio enseña la barra con «Abrir ajustes». */
+    fun noPermission(c: Context) =
+        post(c, ID_NO_PERMISSION, R.string.banner_no_permission, c.getString(R.string.alert_no_permission_text), appIntent(c))
 
     private fun appIntent(c: Context) = Intent(c, MainActivity::class.java)
 

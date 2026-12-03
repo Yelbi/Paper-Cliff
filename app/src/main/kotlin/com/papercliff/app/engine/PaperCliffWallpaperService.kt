@@ -432,8 +432,9 @@ class PaperCliffWallpaperService : WallpaperService() {
             Alerts.noItems(this@PaperCliffWallpaperService, name)
         }
 
+        /** Sin permiso de fotos en [screens]. Al entrar en el estado avisa, solo un motor real (el id fijo evita duplicados). */
         private fun noPermission(screens: Collection<Screen>) {
-            problems.noPermission(screens)
+            if (problems.noPermission(screens) && !isPreview) Alerts.noPermission(this@PaperCliffWallpaperService)
         }
 
         /** Deja preparada la siguiente foto de cada pantalla. Es opcional: si falla, se cargará al mostrarla. */
