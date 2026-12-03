@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -69,7 +70,10 @@ internal fun Modifier.fixedLine(size: TextUnit) = layout { m, c ->
     layout(p.width, h) { p.placeRelative(0, (h - p.height) / 2) }
 }
 
-/** Foto con su edición: filtro, desenfoque (API 31+, Compose lo ignora antes), escala `zoom × 1,06 si hay desenfoque` y origen. */
+/**
+ * Foto con su edición: filtro, desenfoque (API 31+, Compose lo ignora antes), escala `zoom × 1,06 si hay desenfoque`,
+ * origen y atenuado (negro encima con alfa `dimPct / 100`: `rgb × (1 − atenuado)`, como el motor).
+ */
 @Composable
 internal fun EditedImage(media: MediaKey, edit: Edit?, modifier: Modifier = Modifier) {
     val e = edit ?: Edit()
@@ -78,6 +82,7 @@ internal fun EditedImage(media: MediaKey, edit: Edit?, modifier: Modifier = Modi
     Image(
         LocalMediaPainter.current(media), contentDescription = null, colorFilter = filter, contentScale = ContentScale.Crop,
         modifier = modifier.fillMaxSize()
+            .then(if (e.dimPct > 0) Modifier.drawWithContent { drawContent(); drawRect(Color.Black.copy(alpha = e.dimPct / 100f)) } else Modifier)
             .then(if (e.blurPx > 0 && Build.VERSION.SDK_INT >= 31) Modifier.blur(e.blurPx.dp) else Modifier)
             .graphicsLayer { scaleX = scale; scaleY = scale; transformOrigin = TransformOrigin(e.panX / 100f, e.panY / 100f) },
     )
