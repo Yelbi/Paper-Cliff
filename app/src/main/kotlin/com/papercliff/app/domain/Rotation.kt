@@ -35,9 +35,10 @@ object Rotation {
     fun reconcile(s: RotationState, items: List<MediaKey>, order: Order): RotationState {
         val present = items.toSet()
         val survivors = s.bag.filter { it in present }
+        val kept = survivors.toSet() // una vez: dentro del filter sería cuadrático con un álbum entero
         val bag = when (order) {
             Order.IN_ORDER -> items
-            Order.RANDOM -> survivors + items.filter { it !in survivors.toSet() }
+            Order.RANDOM -> survivors + items.filter { it !in kept }
         }
         val cur = s.bag.getOrNull(s.index)
         val index = when {
