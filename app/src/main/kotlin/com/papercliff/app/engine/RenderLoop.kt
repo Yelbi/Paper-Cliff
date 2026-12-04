@@ -120,11 +120,22 @@ class RenderLoop {
         }
     }
 
-    /** Con la ventana ya suelta, `egl.release()` borra también las texturas y el programa. */
+    /**
+     * Con la ventana ya suelta, `egl.release()` borra también las texturas y el programa. Como en [draw], un fallo de
+     * EGL solo se anota, y el del renderizador no impide soltar el contexto.
+     */
     fun release() {
         surfaceDestroyed()
-        renderer.release()
-        egl.release()
+        try {
+            renderer.release()
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "No se pudo soltar el renderizador", e)
+        }
+        try {
+            egl.release()
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "No se pudo soltar el contexto EGL", e)
+        }
     }
 
     private companion object {
