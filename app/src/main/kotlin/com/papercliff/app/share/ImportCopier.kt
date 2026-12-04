@@ -59,7 +59,20 @@ class ImportCopier(context: Context, private val maxBytes: Long = 50L * 1024 * 1
         uri.scheme == "file" && File(uri.path!!).canonicalFile.parentFile == dir.canonicalFile
     }.getOrDefault(false)
 
+    /**
+     * Borra las copias de más de 24 h (lo que protege una vista previa abierta) que no están en [inUse]. Solo lo consulta
+     * si hay alguna así. Ante la duda se conserva: si [inUse] falla, el fallo sale y no se borra nada; y se compara por
+     * nombre (un uuid), no por la ruta entera.
+     */
+    suspend fun cleanUp(now: Long, inUse: suspend () -> Set<MediaKey>) = withContext(Dispatchers.IO) {
+        val old = dir.listFiles().orEmpty().filter { now - it.lastModified() > DAY_MS }
+        if (old.isEmpty()) return@withContext
+        val used = inUse().mapTo(HashSet()) { it.value.substringAfterLast('/') }
+        for (f in old) if (f.name !in used) f.delete()
+    }
+
     private companion object {
         const val TAG = "PaperCliff"
+        const val DAY_MS = 24 * 3_600_000L
     }
 }

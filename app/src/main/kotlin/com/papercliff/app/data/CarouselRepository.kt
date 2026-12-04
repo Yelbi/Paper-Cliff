@@ -15,6 +15,7 @@ import com.papercliff.app.domain.Triggers
 import com.papercliff.app.media.MediaRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 class CarouselRepository(
@@ -94,6 +95,12 @@ class CarouselRepository(
      */
     suspend fun resolvedItems(c: Carousel): List<MediaKey> =
         c.album?.let { media.items(it) } ?: c.items
+
+    /** Las fotos que usa algo: la lista de un carrusel, la foto fija de una pantalla o una rotación (bolsa y temporal). */
+    suspend fun mediaInUse(): Set<MediaKey> =
+        observeCarousels().first().flatMap { it.items }.toSet() +
+            observeAssignments().first().values.mapNotNull { (it as? ScreenAssignment.Fixed)?.media } +
+            observeRotations().first().values.flatMap { it.bag + listOfNotNull(it.temp) }
 
     // ---------- asignación ----------
     // Regla común de todas las operaciones con transacción:

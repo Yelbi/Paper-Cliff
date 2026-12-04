@@ -123,6 +123,15 @@ class CarouselRepositoryTest {
         assertEquals(MediaKey("m3"), repo.current(LOCK))
     }
 
+    // Lo que la limpieza de imported/ no puede borrar: la lista de un carrusel, una foto fija y la rotación (la temporal).
+    @Test fun mediaInUse_listsFixedAndRotation() = runTest {
+        val a = carousel("A", keys(2, "a"))
+        repo.assignScreen(LOCK, a)
+        repo.applyMedia(MediaKey("t"), setOf(LOCK), keep = false)   // «solo hasta el próximo cambio»: solo en la rotación
+        repo.assignFixed(HOME, MediaKey("f"))
+        assertEquals(setOf("a1", "a2", "t", "f"), repo.mediaInUse().map { it.value }.toSet())
+    }
+
     @Test fun delete_clearsAssignments() = runTest {
         val id = carousel("A", keys(2))
         repo.assign(id, Target.BOTH)
