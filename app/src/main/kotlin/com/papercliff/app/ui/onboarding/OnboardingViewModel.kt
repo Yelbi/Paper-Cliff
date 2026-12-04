@@ -4,8 +4,12 @@ import android.content.res.Resources
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.papercliff.app.R
+import com.papercliff.app.ui.components.errorToasts
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
 data class PermRow(val key: String, val title: String, val why: String, val granted: Boolean, val button: String)
@@ -18,6 +22,9 @@ const val PERM_NOTIFICATIONS = "notifications"
 class OnboardingViewModel(private val res: Resources, private val markDone: suspend () -> Unit = {}) : ViewModel() {
     private val _perms = MutableStateFlow(build(false, false, false))
     val perms: StateFlow<PermsUi> = _perms
+    private val _toasts = Channel<String>(Channel.BUFFERED)
+    val toasts: Flow<String> = _toasts.receiveAsFlow()
+    private val errors = errorToasts(_toasts, res)
 
     fun refresh(photosGranted: Boolean, wallpaperActive: Boolean, notificationsGranted: Boolean) {
         _perms.value = build(photosGranted, wallpaperActive, notificationsGranted)
@@ -25,7 +32,7 @@ class OnboardingViewModel(private val res: Resources, private val markDone: susp
 
     /** Guarda `onboardingDone` y, solo después, ejecuta [then] (la navegación). */
     fun finish(then: () -> Unit) {
-        viewModelScope.launch { markDone(); then() }
+        viewModelScope.launch(errors) { markDone(); then() }
     }
 
     private fun build(photos: Boolean, wallpaper: Boolean, notifications: Boolean): PermsUi {

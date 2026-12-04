@@ -96,6 +96,7 @@ private fun Shell(settings: Settings, imports: Flow<List<MediaKey>>, onExit: () 
         }
     }
     val toasts = remember { ToastState() }
+    LaunchedEffect(onboarding) { onboarding.toasts.collect { toasts.show(it) } }
     CompositionLocalProvider(LocalToasts provides toasts) {
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize()) {

@@ -78,6 +78,7 @@
     <string name="toast_skipped">Cambiado con doble toque</string>
     <string name="toast_dbl_hint">Activa «Doble toque» para cambiar así</string>
     <string name="toast_rotates">«%1$s» rota ahora en %2$s</string>
+    <string name="toast_error">Algo salió mal. Vuelve a intentarlo.</string>
     <string name="banner_not_active">Paper Cliff no es tu fondo ahora</string>
     <string name="banner_activate">Activar</string>
     <string name="banner_no_items">\"%1$s\" se quedó sin fotos</string>

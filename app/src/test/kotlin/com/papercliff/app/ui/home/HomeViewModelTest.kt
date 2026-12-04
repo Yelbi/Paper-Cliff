@@ -162,6 +162,16 @@ class HomeViewModelTest {
         assertEquals(CarouselRef(DemoState.CALMA), carousels.observeAssignments().first()[HOME])
     }
 
+    // Un fallo que no es de permiso (la base de datos, un repositorio) no cierra la app, que es también el fondo.
+    @Test fun pickCarousel_unexpectedError_toastsInsteadOfCrashing() = runTest {
+        val vm = vmWith(DemoState)
+        carousels.save(DemoState.carousels[2].copy(album = AlbumRef.Favorites))
+        media.itemsError = IllegalStateException("fallo del repositorio")
+        vm.pickCarousel(DemoState.CIUDAD)
+        assertEquals("Algo salió mal. Vuelve a intentarlo.", vm.toasts.first())
+        assertEquals(CarouselRef(DemoState.CALMA), carousels.observeAssignments().first()[HOME])
+    }
+
     @Test fun notActive_showsBanner() = runTest {
         val vm = vmWith(DemoState)
         wallpaperActive = false

@@ -1,5 +1,7 @@
 package com.papercliff.app.ui.components
 
+import android.content.res.Resources
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -26,7 +28,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.channels.SendChannel
 import kotlinx.coroutines.delay
+import com.papercliff.app.R
 import com.papercliff.app.ui.theme.Pc
 import com.papercliff.app.ui.theme.PcIcon
 import com.papercliff.app.ui.theme.SpaceGrotesk
@@ -36,6 +41,16 @@ class ToastState {
     internal var current by mutableStateOf<Pair<Int, String>?>(null)
     private var n = 0
     fun show(text: String) { current = ++n to text }
+}
+
+/**
+ * Para los `launch` de los ViewModel: un fallo inesperado (la base de datos, un repositorio) se anota y sale el aviso
+ * genérico en [toasts], en vez de cerrar el proceso, que es también el del fondo. Los avisos propios (sin permiso de
+ * fotos) se atrapan antes, dentro de cada acción; la cancelación nunca llega aquí.
+ */
+fun errorToasts(toasts: SendChannel<String>, res: Resources) = CoroutineExceptionHandler { _, e ->
+    Log.w("PaperCliff", "Fallo inesperado en una pantalla", e)
+    toasts.trySend(res.getString(R.string.toast_error))
 }
 
 /** Los avisos de la app: los crea `PaperCliffRoot` y cualquier pantalla puede mostrar uno. */

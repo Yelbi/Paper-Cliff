@@ -38,6 +38,7 @@ import com.papercliff.app.ui.home.everySecond
 import com.papercliff.app.ui.preview.mockCountdown
 import com.papercliff.app.ui.theme.ThemeMode
 import com.papercliff.app.widget.NextChangeWidget
+import com.papercliff.app.ui.components.errorToasts
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -113,6 +114,7 @@ class SettingsViewModel(
     private val perms = MutableStateFlow<PermState?>(null)
     private val _toasts = Channel<String>(Channel.BUFFERED)
     val toasts: Flow<String> = _toasts.receiveAsFlow()
+    private val errors = errorToasts(_toasts, res)
 
     private val inputs = combine(
         settings.settings, carousels.observeCarousels(), carousels.observeAssignments(), carousels.observeRotations(), meter.last24h(), ::Inputs,
@@ -124,11 +126,11 @@ class SettingsViewModel(
     init { onResume() }
 
     /** La consulta al sistema va fuera del hilo principal; se repite al volver a la app (el usuario pudo cambiar un permiso). */
-    fun onResume() { viewModelScope.launch(Dispatchers.Default) { perms.value = system.permissions() } }
+    fun onResume() { viewModelScope.launch(Dispatchers.Default + errors) { perms.value = system.permissions() } }
 
     /** Los ajustes que lee el motor lo recargan; el tema no (la raíz ya lo aplica). */
     private fun saveForEngine(change: (Settings) -> Settings) {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             settings.update(change)
             engine.reload()
         }
@@ -141,14 +143,14 @@ class SettingsViewModel(
 
     /** A mano a «Animada» se quita la foto fija que dejó el plan B; si falla, el sistema lo anota y se sigue. */
     fun setLockMode(m: LockScreenMode) {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             settings.update { it.copy(lockScreenMode = m) }
             if (m == LockScreenMode.ANIMATED) withContext(Dispatchers.IO) { system.clearStaticLock() }
             engine.reload()
         }
     }
 
-    fun setTheme(t: ThemeMode) { viewModelScope.launch { settings.update { it.copy(themeMode = t) } } }
+    fun setTheme(t: ThemeMode) { viewModelScope.launch(errors) { settings.update { it.copy(themeMode = t) } } }
 
     fun addWidget() { if (!system.pinWidget()) _toasts.trySend(res.getString(R.string.settings_widget_fallback)) }
 

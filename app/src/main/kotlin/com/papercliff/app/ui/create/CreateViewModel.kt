@@ -24,6 +24,7 @@ import com.papercliff.app.engine.EngineHub
 import com.papercliff.app.media.Album
 import com.papercliff.app.media.MediaAccess
 import com.papercliff.app.media.MediaRepository
+import com.papercliff.app.ui.components.errorToasts
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -79,6 +80,7 @@ class CreateViewModel(
     val done: Flow<String> = _done.receiveAsFlow()
     private val _toasts = Channel<String>(Channel.BUFFERED)
     val toasts: Flow<String> = _toasts.receiveAsFlow()
+    private val errors = errorToasts(_toasts, res)
 
     private var step = if (editId != null) 2 else 1
     private var albums = emptyList<Album>()
@@ -101,12 +103,12 @@ class CreateViewModel(
     val ui: StateFlow<CreateUi> = _ui
 
     init {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             partialNotice = if (media.access() == MediaAccess.PARTIAL) res.getString(R.string.create_partial_notice) else null
             albums = media.albums()
             if (editId == null && album == null && grid.isEmpty()) albums.firstOrNull()?.let { pickAlbum(it.ref) } else publish()
         }
-        viewModelScope.launch { loadScreens() }
+        viewModelScope.launch(errors) { loadScreens() }
     }
 
     private suspend fun loadScreens() {
@@ -185,7 +187,7 @@ class CreateViewModel(
 
     private fun loadGrid(ref: AlbumRef) {
         gridJob?.cancel()
-        gridJob = viewModelScope.launch {
+        gridJob = viewModelScope.launch(errors) {
             // Sin permiso, la galería lanza SecurityException.
             grid = try { media.items(ref) } catch (_: SecurityException) { _toasts.trySend(res.getString(R.string.banner_no_permission)); emptyList() }
             publish()
@@ -232,7 +234,7 @@ class CreateViewModel(
     private fun finish() {
         saving = true
         publish()
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             val items = selection()
             val name = (typedName ?: defaultName()).trim().ifEmpty { res.getString(R.string.create_default_name) }
             try {
@@ -246,10 +248,11 @@ class CreateViewModel(
                 )
                 // Al editar, la asignación solo se toca si el usuario cambió el destino: reasignar congelaría la otra pantalla.
                 if (editId == null || target != initialTarget) carousels.assign(id, target)
-            } catch (_: SecurityException) {
-                _toasts.trySend(res.getString(R.string.banner_no_permission))
-                saving = false
+            } catch (e: Exception) {
+                saving = false // se puede volver a intentar
                 publish()
+                if (e !is SecurityException) throw e // la cancelación sigue su curso; otro fallo lo avisa `errors`
+                _toasts.trySend(res.getString(R.string.banner_no_permission))
                 return@launch
             }
             engine.reload()
@@ -262,7 +265,7 @@ class CreateViewModel(
 
     fun delete() {
         val id = editId ?: return
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             carousels.delete(id)
             engine.reload()
             _done.send(res.getString(R.string.create_toast_deleted, editName))

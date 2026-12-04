@@ -14,6 +14,7 @@ import com.papercliff.app.domain.Screen
 import com.papercliff.app.domain.ScreenAssignment
 import com.papercliff.app.domain.TriggerKind
 import com.papercliff.app.engine.EngineHub
+import com.papercliff.app.ui.components.errorToasts
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
@@ -57,6 +58,7 @@ class HomeViewModel(
     private var latest: HomeInputs? = null
     private val _toasts = Channel<String>(Channel.BUFFERED)
     val toasts: Flow<String> = _toasts.receiveAsFlow()
+    private val errors = errorToasts(_toasts, res)
 
     private val data = combine(
         carousels.observeCarousels(), carousels.observeAssignments(), carousels.observeRotations(), settings.settings, engine.status,
@@ -77,13 +79,13 @@ class HomeViewModel(
     }
 
     /** La consulta al sistema va fuera del hilo principal. */
-    fun onResume() { viewModelScope.launch(Dispatchers.Default) { wallpaperActive.value = isWallpaperActive() } }
+    fun onResume() { viewModelScope.launch(Dispatchers.Default + errors) { wallpaperActive.value = isWallpaperActive() } }
 
     fun setTarget(s: Screen) { target.value = s }
 
     /** Al pausar guarda los segundos que quedaban; al reanudar, la cuenta sigue desde ahí (la otra pantalla vuelve a empezar). */
     fun togglePause() {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             val i = latest ?: return@launch
             val now = clock.now()
             if (!i.settings.paused) {
@@ -106,7 +108,7 @@ class HomeViewModel(
     fun skip() { engine.skip(setOf(target.value)) }
 
     fun toggleTrigger(t: TriggerKind) {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             val c = latest?.carousel ?: return@launch
             val tr = c.rhythm.triggers
             val new = when (t) {
@@ -122,7 +124,7 @@ class HomeViewModel(
     }
 
     fun pickCarousel(id: Long) {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             val i = latest ?: return@launch
             val name = i.carousels.firstOrNull { it.id == id }?.name ?: return@launch
             try { carousels.assignScreen(i.target, id) } catch (_: SecurityException) { noPermissionToast(); return@launch }

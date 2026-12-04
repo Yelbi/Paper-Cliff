@@ -19,6 +19,7 @@ import com.papercliff.app.domain.ScreenAssignment
 import com.papercliff.app.engine.EngineHub
 import com.papercliff.app.engine.blurPx
 import com.papercliff.app.ui.home.everySecond
+import com.papercliff.app.ui.components.errorToasts
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -92,8 +93,9 @@ class PreviewViewModel(
     val done: Flow<String> = _done.receiveAsFlow()
     private val _toasts = Channel<String>(Channel.BUFFERED)
     val toasts: Flow<String> = _toasts.receiveAsFlow()
+    private val errors = errorToasts(_toasts, res)
 
-    private val loading = viewModelScope.launch {
+    private val loading = viewModelScope.launch(errors) {
         val saved = edits.get(media)
         val all = carousels.observeCarousels().first()
         val assigned = carousels.observeAssignments().first()
@@ -154,7 +156,7 @@ class PreviewViewModel(
     fun confirmApply() {
         if (applying) return
         applying = true
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             try {
                 _done.send(apply())
             } catch (_: SecurityException) {

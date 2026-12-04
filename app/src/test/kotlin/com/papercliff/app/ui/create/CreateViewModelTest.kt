@@ -26,6 +26,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -99,6 +100,15 @@ class CreateViewModelTest {
     @Test fun finish_new_toast() = runTest {
         select(3); goTo(3); vm.setName("Viajes 2026"); vm.next()
         assertEquals("«Viajes 2026» aplicado · primer cambio en 10 min", vm.done.first())
+    }
+
+    // Un fallo inesperado al guardar: el aviso genérico, y «Crear y aplicar» sigue activo para volver a intentarlo.
+    @Test fun finish_unexpectedError_toastsAndAllowsRetry() = runTest {
+        vm.pickAlbum(viajes); vm.toggleWholeAlbum(); goTo(3)
+        media.itemsError = IllegalStateException("fallo del repositorio")
+        vm.next()
+        assertEquals("Algo salió mal. Vuelve a intentarlo.", vm.toasts.first())
+        assertTrue(vm.ui.value.nextEnabled)
     }
 
     @Test fun edit_startsAtStep2_andToastsUpdated() = runTest {
