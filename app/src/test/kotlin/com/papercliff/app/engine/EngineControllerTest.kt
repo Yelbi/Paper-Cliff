@@ -246,6 +246,15 @@ class EngineControllerTest {
         assertEquals(listOf(Advance(setOf(1L), animate = false, Transition.FADE), WriteStaticLock, NotifyColors, CancelTick), ctl.handle(ScreenOff, cfg))
     }
 
+    // Un bloqueo STATIC que se queda sin fotos se vuelve a escribir cuando las recupera, aunque sea una: así se quita su
+    // NO_ITEMS y deja de verse la foto de antes.
+    @Test fun staticLock_emptyThenRefilled_writesAgain() {
+        val ctl = EngineController(FakeClock(0)); val cfg = config(lock = plan(id = 1, items = 1), home = plan(id = 2), lockMode = LockMode.STATIC)
+        assertEquals(listOf(WriteStaticLock, CancelTick), ctl.handle(ScreenOff, cfg))
+        ctl.handle(ScreenOn, cfg); assertEquals(listOf(CancelTick), ctl.handle(ScreenOff, cfg.copy(lock = plan(id = 1, items = 0))))
+        ctl.handle(ScreenOn, cfg); assertEquals(listOf(WriteStaticLock, CancelTick), ctl.handle(ScreenOff, cfg))
+    }
+
     // Resolución 16
     @Test fun contentChanged_writesAndNotifiesAtScreenOff() {
         val ctl = EngineController(FakeClock(0)); val cfg = config(lock = plan(id = 1), home = plan(id = 2), lockMode = LockMode.STATIC)

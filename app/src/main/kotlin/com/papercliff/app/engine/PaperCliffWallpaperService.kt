@@ -136,7 +136,8 @@ class PaperCliffWallpaperService : WallpaperService() {
         private var locked = false // el bloqueo está delante: decide qué carrusel dibuja un motor que está en las dos
         private var lastBattery: Battery? = null
         private var batteryPaused = false // cada motor empieza sin pausa, igual que su controlador
-        private val problems = ScreenProblems() // NO_ITEMS por pantalla: el del bloqueo con foto fija lo anota writeStaticLock
+        private val problems = ScreenProblems() // NO_ITEMS por pantalla: el del bloqueo con foto fija, writeStaticLock y staticLock
+        private var uncounted = emptySet<Long>() // carruseles que loadConfig no pudo contar (sin permiso): su 0 no es «sin fotos»
         private var widgetDirty = false // el widget se refresca al terminar el bloque, con el estado ya publicado
         private var shownKey: List<Any?>? = null
         private var shownFrame: RenderFrame? = null
@@ -247,6 +248,7 @@ class PaperCliffWallpaperService : WallpaperService() {
             updateWidget()
             refresh(animate = false) // otra edición da otro fotograma (bitmap, filtro o atenuado): se ve al momento
             process(Tick) // «evaluar ahora» con los datos nuevos
+            staticLock()
             preload()
         }
 
@@ -279,6 +281,7 @@ class PaperCliffWallpaperService : WallpaperService() {
             when (e) {
                 ScreenOff -> {
                     refresh(animate = false)
+                    staticLock()
                     preload()
                 }
                 // Si el motor está en las dos pantallas, al desbloquear pasa del bloqueo al inicio con su transición.
@@ -426,7 +429,18 @@ class PaperCliffWallpaperService : WallpaperService() {
         /** Anota el problema de [screen] tras cargar su foto ([f]) y avisa al entrar en NO_ITEMS, con el nombre del carrusel. */
         private suspend fun loaded(screen: Screen, f: LoadedFrame?) {
             val id = plan(screen)?.carouselId
-            if (!problems.loaded(screen, hasCarousel = id != null, hasPhoto = f != null) || isPreview || id == null) return
+            if (problems.loaded(screen, hasCarousel = id != null, hasPhoto = f != null)) noItems(id)
+        }
+
+        /** Plan B: con 0 fotos nada carga ni escribe el bloqueo, así que su NO_ITEMS sale del plan (al apagar y al recargar). */
+        private suspend fun staticLock() {
+            val c = config ?: return
+            if (problems.staticLock(c, counted = c.lock == null || c.lock.carouselId !in uncounted)) noItems(c.lock?.carouselId)
+        }
+
+        /** Aviso de NO_ITEMS con el nombre del carrusel [id]; nunca desde la vista previa. */
+        private suspend fun noItems(id: Long?) {
+            if (isPreview || id == null) return
             val name = app.carousels.get(id)?.name ?: return
             Alerts.noItems(this@PaperCliffWallpaperService, name)
         }
@@ -470,9 +484,10 @@ class PaperCliffWallpaperService : WallpaperService() {
             val rotations = repo.observeRotations().first()
             suspend fun carousel(s: Screen): Carousel? =
                 (assigned[s] as? ScreenAssignment.CarouselRef)?.let { repo.get(it.carouselId) }
+            val unread = mutableSetOf<Long>()
             suspend fun plan(c: Carousel?): ScreenPlan? = c?.let {
                 // Sin permiso, 0 fotos: no avanza. NO_PERMISSION lo publica la carga de la foto, que lanza lo mismo.
-                val count = try { repo.resolvedItems(it).size } catch (e: SecurityException) { 0 }
+                val count = try { repo.resolvedItems(it).size } catch (e: SecurityException) { unread += it.id; 0 }
                 ScreenPlan(it.id, it.rhythm, rotations[it.id]?.lastChangeAt ?: clock.now(), count)
             }
             val home = carousel(Screen.HOME)
@@ -481,7 +496,7 @@ class PaperCliffWallpaperService : WallpaperService() {
             return EngineConfig(
                 plan(carousel(Screen.LOCK)), plan(home), s.paused, s.masterDoubleTap, s.masterScreenOffOnly,
                 s.lowBatteryPause, s.lowBatteryThreshold, lockMode(),
-            )
+            ).also { uncounted = unread }
         }
 
         private fun publish() {

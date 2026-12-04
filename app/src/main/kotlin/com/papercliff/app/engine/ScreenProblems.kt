@@ -28,6 +28,18 @@ class ScreenProblems {
         return noItems.add(screen)
     }
 
+    /**
+     * Plan B (STATIC): el motor no dibuja el bloqueo y, con 0 fotos, tampoco escribe su foto fija (resolución 15), así
+     * que nada carga su foto: su NO_ITEMS sale de su plan. Con carrusel y 0 fotos contadas, NO_ITEMS (true si entra);
+     * sin carrusel, ninguno. Con fotos lo decide la escritura. Si no se pudieron contar ([counted] false, sin permiso),
+     * ese 0 no dice nada. No toca NO_PERMISSION: una lista propia vacía no prueba que haya permiso.
+     */
+    fun staticLock(c: EngineConfig, counted: Boolean): Boolean {
+        if (c.lockMode != LockMode.STATIC || !counted) return false
+        if (c.lock == null) noItems -= Screen.LOCK
+        return c.lock?.itemCount == 0 && noItems.add(Screen.LOCK)
+    }
+
     /** Sin permiso de fotos. True si entra en NO_PERMISSION. */
     fun noPermission(): Boolean = !noPermission.also { noPermission = true }
 }

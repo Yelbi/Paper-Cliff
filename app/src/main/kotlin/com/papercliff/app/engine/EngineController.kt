@@ -61,6 +61,7 @@ class EngineController(private val clock: Clock) {
 
         val key = c.lockMode to c.lock?.carouselId
         if (key != lockKey) { lockKey = key; staleLock = true }
+        if (c.lock?.itemCount == 0) staleLock = true   // sin fotos no se escribe: cuando vuelva a tenerlas, toca escribirla
         // El bloqueo STATIC con carrusel propio; si comparte el del inicio, avanza con él.
         val staticLock = c.lock?.carouselId?.takeIf { c.lockMode == LockMode.STATIC && it != c.home?.carouselId }
         if (lockRequest != staticLock) lockRequest = null
