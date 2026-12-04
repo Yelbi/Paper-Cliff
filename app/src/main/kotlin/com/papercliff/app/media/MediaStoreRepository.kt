@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.ContentUris
 import android.content.Context
 import android.content.pm.PackageManager
+import android.database.ContentObserver
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
@@ -12,6 +13,8 @@ import com.papercliff.app.domain.AlbumRef
 import com.papercliff.app.domain.MediaKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Galería real vía MediaStore (solo imágenes en la Fase 1).
@@ -20,11 +23,26 @@ import kotlinx.coroutines.withContext
  * informan de un álbum vacío ni de una foto inexistente por falta de permiso: con acceso
  * NONE lanzan `SecurityException` (MediaStore no la lanza por sí solo en Android 10+,
  * devuelve un cursor vacío). Con acceso PARTIAL devuelven lo que es visible.
+ *
+ * La lista de cada álbum se guarda hasta que cambia la galería: un `ContentObserver` sobre sus imágenes la vacía con
+ * cualquier alta, baja o cambio. No caduca con el tiempo: al retirar un permiso, Android termina el proceso.
  */
 class MediaStoreRepository(context: Context) : MediaRepository {
     private val appContext = context.applicationContext
     private val resolver get() = appContext.contentResolver
     private val images: Uri = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+    /** Por acceso y álbum: al pasar de PARTIAL a FULL (sin reiniciar el proceso) se ven más fotos. */
+    private val lists = ConcurrentHashMap<Pair<MediaAccess, AlbumRef>, List<MediaKey>>()
+    private val changes = AtomicInteger() // una consulta que coincide con un cambio no se guarda: podría ser la de antes
+
+    init {
+        resolver.registerContentObserver(images, true, object : ContentObserver(null) {
+            override fun onChange(selfChange: Boolean) {
+                changes.incrementAndGet()
+                lists.clear()
+            }
+        })
+    }
 
     private fun granted(p: String) =
         ContextCompat.checkSelfPermission(appContext, p) == PackageManager.PERMISSION_GRANTED
@@ -80,18 +98,20 @@ class MediaStoreRepository(context: Context) : MediaRepository {
         orderAlbums(buckets, favs.size, favs.firstOrNull()?.let { key(it.id) })
     }
 
-    private suspend fun requireAccess() {
-        if (access() == MediaAccess.NONE) throw SecurityException("Sin permiso de fotos")
-    }
+    private suspend fun requireAccess(): MediaAccess =
+        access().also { if (it == MediaAccess.NONE) throw SecurityException("Sin permiso de fotos") }
 
-    /** @throws SecurityException si no hay permiso de fotos (nunca devuelve vacío por eso). */
+    /** @throws SecurityException si no hay permiso de fotos (nunca devuelve vacío por eso, ni aunque esté guardada). */
     override suspend fun items(ref: AlbumRef): List<MediaKey> = withContext(Dispatchers.IO) {
-        requireAccess()
+        val cacheKey = requireAccess() to ref
+        lists[cacheKey]?.let { return@withContext it }
+        val seen = changes.get()
         val rows = when (ref) {
             is AlbumRef.Bucket -> query("${MediaStore.Images.Media.BUCKET_ID} = ${ref.id}")
             AlbumRef.Favorites -> favoritesSelection()?.let { query(it) }.orEmpty()
         }
         rows.sortedWith(compareByDescending<Row> { it.taken }.thenByDescending { it.id }).map { key(it.id) }
+            .also { if (changes.get() == seen) lists[cacheKey] = it }
     }
 
     /** @throws SecurityException si no hay permiso de fotos (nunca devuelve false por eso). */
