@@ -91,3 +91,5 @@ Completan las reglas R1–R15 del brief donde este no decide. Si algo de aquí c
     - Punto 6: `DoubleTap` en pausa avanza.
 
     Di en el informe cuántas hay en total.
+
+- **Ronda 1.1 (3/12):** en el plan B, con el carrusel del bloqueo a 0 fotos, `staleLock = true` (commit 97d7357), para que la foto fija se reescriba en cuanto vuelva a haber una sola foto y se quite el NO_ITEMS del bloqueo.
